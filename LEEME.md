@@ -45,6 +45,11 @@ sube obras ni toca `obras.json`. Lo que el Atril tiene para Repertorio, y que ha
   **círculo del logo de Repertoriüm** (PNG 96 px recortado en círculo, incrustado en base64 en el propio `<img>`, sin archivo
   aparte), de 34 px, con un brillo ámbar muy suave (`box-shadow: 0 0 7px 0 #ffad2a40`), igual que el logo de la barra
   lateral de la app. El comportamiento no cambia:
+- **Programa nuevo con la página abierta** (desde 2026.11.30-02): la ventana del Atril de Repertoriüm se queda abierta (para
+  volver a la misma obra), así que no se enteraba de un `index.html` nuevo. Ahora, al volver a la página (como mucho cada
+  2 min, y cada 10 min con ella delante), se lee la `VERSION` de `/index.html` del servidor: si cambió y no suena, en una obra
+  se recarga sola (la dirección conserva la obra) y en el índice aparece «Hay una versión nueva del Atril · Recargar».
+  Vale también en un navegador normal. **Subir siempre `VERSION`** en cada cambio, que es lo que se compara.
   oculto por defecto; el script del final de `index.html` lo enseña solo si hay `window.RepertorioApp` *y* el
   user agent dice `Repertorio/`. Toque = `volver()`; mantenido 0,55 s = `dividir()`. Se ve en el índice y en
   las obras. No quitarlo ni moverlo dentro de `.opciones` (en el índice `.opciones` está oculto).

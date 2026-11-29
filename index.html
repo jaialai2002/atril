@@ -666,7 +666,34 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.11.30-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.11.30-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
+  // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
+  // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
+  // sale un aviso con «Recargar» (para no perder una organización a medias).
+  (() => {
+    let ultimo = 0;
+    const ocupado = () => { try { return !!sonando; } catch (e) { return false; } };
+    async function mirarPrograma() {
+      if (document.hidden || document.documentElement.dataset.manual != null || Date.now() - ultimo < 120000) return;
+      ultimo = Date.now();
+      try {
+        const t = await (await fetch('/index.html?p=' + Date.now(), { cache: 'no-store' })).text();
+        const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
+        if (!v || v === VERSION || ocupado()) return;
+        const enObra = /^\/[a-z0-9-]+\/?$/.test(location.pathname) && location.pathname !== '/' || /^#[a-z0-9-]+$/.test(location.hash);
+        if (enObra) return location.reload();
+        if (document.getElementById('nuevoPrograma')) return;
+        const d = document.createElement('div'); d.id = 'nuevoPrograma';
+        d.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99;background:#20232a;color:#e7e4dc;border:1px solid #d4b064;border-radius:12px;padding:8px 10px 8px 14px;display:flex;gap:12px;align-items:center;font:14px IBM Plex Sans,system-ui,sans-serif;box-shadow:0 6px 20px #0008';
+        d.innerHTML = '<span>Hay una versión nueva del Atril</span><button style="background:#d4b064;color:#16181d;border:0;border-radius:8px;padding:6px 12px;font:600 13px inherit;cursor:pointer">Recargar</button>';
+        d.querySelector('button').onclick = () => location.reload();
+        document.body.appendChild(d);
+      } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) mirarPrograma(); });
+    setInterval(mirarPrograma, 10 * 60000);
+  })();
   const VEROVIO = 'https://cdn.jsdelivr.net/npm/verovio@6.1.0/dist/verovio-toolkit-wasm.js';
   // mismas opciones que el antiguo render.js: con la misma semilla, las dos letras dan los mismos ids
   const OPC = { xmlIdSeed: 1, scale: 40, pageWidth: 2200, pageHeight: 3000, adjustPageHeight: true, breaks: 'auto', footer: 'none', header: 'auto', svgViewBox: true, condenseFirstPage: true, svgHtml5: true, svgRemoveXlink: true, lyricSize: 4.2, pageMarginTop: 40, pageMarginBottom: 20, pageMarginLeft: 40, pageMarginRight: 40 };
