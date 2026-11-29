@@ -176,6 +176,11 @@ body.anotando.herr-goma #paginas { cursor: cell; }
 #rotulador { flex: none; display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
 #rotulador:hover { border-color: var(--surco); }
 #rotulador.on { color: var(--laton); background: var(--consola); border-color: var(--surco); }
+#lineaMel { flex: none; display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
+#lineaMel svg { width: 20px; height: 20px; fill: currentColor; }
+#lineaMel:hover { border-color: var(--surco); }
+#lineaMel.on { color: var(--laton); background: var(--consola); border-color: var(--surco); }
+.at-melodia { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; mix-blend-mode: multiply; }
 .ico-rot { width: 20px; height: 20px; fill: currentColor; }
 .ens-cab label { flex: none; margin-right: 4px; white-space: nowrap; font: 600 10px var(--cuerpo); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
 .voz-sel { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: var(--consola); border: 1px solid var(--surco); border-radius: 7px; padding: 3px 4px 3px 8px; }
@@ -535,6 +540,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         
         <label for="miVoz">Mi voz</label>
         <span class="voz-sel"><i id="miVozColor"></i><select id="miVoz"></select></span>
+        <button id="lineaMel" aria-pressed="false" title="Línea melódica: une las notas de mi voz para ver cómo sube y baja"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 19 L8 9 L13 14 L18 5 L24 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2.5" cy="19" r="2"/><circle cx="8" cy="9" r="2"/><circle cx="13" cy="14" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="24" cy="11" r="2"/></svg></button>
         <button id="rotulador" aria-pressed="false" title="Marcar con rotulador la letra de mi voz"><svg class="ico-rot" viewBox="0 0 26 26.7" aria-hidden="true"><path d="M4,22.7C4,22.7,4.1,22.7,4,22.7l6.7-0.6c0.2,0,0.5-0.1,0.6-0.3l11.4-11.4c0,0,0,0,0,0s0,0,0,0l2.1-2.1 c1.2-1.2,1.1-3.1-0.1-4.3l-3-3C21.1,0.4,20.4,0,19.6,0c-0.8,0-1.6,0.3-2.2,0.8L3.9,14.3c-0.2,0.2-0.3,0.4-0.3,0.6L3,21.6 c0,0.3,0.1,0.6,0.3,0.8C3.5,22.5,3.7,22.7,4,22.7z M19.5,2c0.3,0,0.6,0.1,0.8,0.4l3,3c0.4,0.4,0.5,1.1,0.1,1.5L22,8.2l-4.6-4.6 l1.4-1.4C19,2,19.3,2,19.5,2z M5.6,15.5L16,5.1l4.6,4.6L10.1,20.1l-5,0.5L5.6,15.5z M26,25.7c0,0.6-0.4,1-1,1H1c-0.6,0-1-0.4-1-1 s0.4-1,1-1h24C25.6,24.7,26,25.1,26,25.7z"/></svg></button>
       </div>
       <div class="seg" role="group" aria-label="Modo de ensayo">
@@ -660,7 +666,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.11.28-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.11.29-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   const VEROVIO = 'https://cdn.jsdelivr.net/npm/verovio@6.1.0/dist/verovio-toolkit-wasm.js';
   // mismas opciones que el antiguo render.js: con la misma semilla, las dos letras dan los mismos ids
   const OPC = { xmlIdSeed: 1, scale: 40, pageWidth: 2200, pageHeight: 3000, adjustPageHeight: true, breaks: 'auto', footer: 'none', header: 'auto', svgViewBox: true, condenseFirstPage: true, svgHtml5: true, svgRemoveXlink: true, lyricSize: 4.2, pageMarginTop: 40, pageMarginBottom: 20, pageMarginLeft: 40, pageMarginRight: 40 };
@@ -1491,8 +1497,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (porNombre) return porNombre;
     return /^voice\./.test(i.sonido || '') || i.letra ? 'voz' : null;   // voz sin tipo conocido
   }
-  const pentagrama = {};
-  d0.paginas.forEach(s => { for (const m of s.matchAll(/data-id="([^"]+)" data-class="staff"/g)) { const pid = partes[+d0.tk.getElementAttr(m[1]).n - 1]; if (pistaDeParte[pid]) pentagrama[m[1]] = pistaDeParte[pid]; } });
+  const pentagrama = {}, parteDePentagrama = {};
+  d0.paginas.forEach(s => { for (const m of s.matchAll(/data-id="([^"]+)" data-class="staff"/g)) { const pid = partes[+d0.tk.getElementAttr(m[1]).n - 1]; parteDePentagrama[m[1]] = pid; if (pistaDeParte[pid]) pentagrama[m[1]] = pistaDeParte[pid]; } });
+  // voces que comparten pentagrama (Soprano/Alto en una parte): en orden, la primera es la de arriba
+  const vocesDeParte = {};
+  cfg.pistas.forEach(p => { const pid = p.parte || Object.keys(pistaDeParte).find(k => pistaDeParte[k] === p.id); if (pid && p.voz) (vocesDeParte[pid] = vocesDeParte[pid] || []).push(p.id); });
 
   // ---------- compases medidos en el audio (obra.json «compases», del Taller 2.88+): el tiempo de Verovio se estira
   // compás a compás para que cada uno empiece donde suena de verdad (calderones, ritardandos y tempos que Cantāmus toca
@@ -1555,7 +1564,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   let letra = ({ cze: 'orig', cat: 'cant' })[leer('letra', 'orig')] || leer('letra', 'orig'), mapa = new Map(), marcados = [], sistemaVisto = null;
   let compasVisto = null, bandas = [], cabeza = null, caja = null, firmaVista = ''; const xNota = new Map();
   let pintarNotas = () => {};   // anotaciones (se define más abajo)
-  let rotular = () => {}, firmaRotulador = '', conRotulador = false;   // botón del rotulador: la letra de tu voz marcada (se define con las pistas)
+  let rotular = () => {}, firmaRotulador = '', conRotulador = false, conLinea = false;   // botón del rotulador: la letra de tu voz marcada (se define con las pistas)
   // seguimiento y colores por voz (como la Multiconsola): azul = todo; cada voz, el suyo
   let seguimiento = leer('seg', 'linea'), colores = null, firma = '';
   // colores de las tiras del mezclador (los del usuario; el morado, aclarado para el fondo oscuro); instrumentos en gris claro
@@ -1925,10 +1934,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   const ROTULADOR = { soprano: '#ff8f8f', alto: '#d2a6ff', tenor: '#ffc266', bajo: '#8ef58a', voz: '#ffe45c' };
   rotular = function () {
     const yo = pistas.find(p => p.id === $('miVoz').value);
-    const f = (conRotulador && yo && yo.voz ? yo.id + '|' + yo.voz : '') + '|' + letra;
+    const f = (conRotulador && yo && yo.voz ? yo.id + '|' + yo.voz : '') + '|' + letra + '|' + (conLinea && yo ? 'L' + yo.id : '');
     if (f === firmaRotulador) return;
     firmaRotulador = f;
-    $('paginas').querySelectorAll('.at-rotulador').forEach(r => r.remove());
+    $('paginas').querySelectorAll('.at-rotulador, .at-melodia').forEach(r => r.remove());
+    if (conLinea && yo) lineaMelodica(yo);
     if (!conRotulador || !yo || !yo.voz) return;
     const color = ROTULADOR[yo.voz] || ROTULADOR.voz;
     $('paginas').querySelectorAll('g.system').forEach(sis => {
@@ -1975,6 +1985,54 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       });
     });
   };
+  // Línea melódica (botón junto al rotulador): une las cabezas de las notas de mi voz, sistema a sistema; se corta en
+  // los silencios. Si mi voz comparte pentagrama (Soprano/Alto): su capa si van en capas, o en los acordes la nota de
+  // arriba (la primera voz) o la de abajo (la segunda).
+  function lineaMelodica(yo) {
+    const color = ROTULADOR[yo.voz] || ROTULADOR.voz;
+    const mias = st => { const pid = parteDePentagrama[st.getAttribute('data-id')]; const vs = vocesDeParte[pid] || (pentagrama[st.getAttribute('data-id')] === yo.id ? [yo.id] : []); return vs.indexOf(yo.id) >= 0 ? { k: vs.indexOf(yo.id), n: vs.length } : null; };
+    const centro = nt => { const h = nt.querySelector('.notehead') || nt; try { const b = h.getBBox(); return b.width > 0 ? [b.x + b.width / 2, b.y + b.height / 2, b.height] : null; } catch (e) { return null; } };
+    $('paginas').querySelectorAll('g.system').forEach(sis => {
+      const tramos = []; let actual = null, alto = 0;
+      sis.querySelectorAll('g.measure').forEach(m => {
+        const st = [...m.querySelectorAll(':scope > g.staff')].find(x => mias(x));
+        if (!st) { actual = null; return; }
+        const { k, n } = mias(st);
+        const capas = [...st.querySelectorAll(':scope > g.layer')];
+        const capa = n > 1 && capas.length >= n ? capas[k] : null;
+        const sitios = capa ? [capa] : capas;
+        // en orden de aparición: notas sueltas, acordes y silencios de las capas que tocan
+        const evs = [];
+        sitios.forEach(cp => cp.querySelectorAll('g.chord, g.note, g.rest, g.mRest, g.multiRest').forEach(e => {
+          if (e.classList.contains('note') && e.closest('g.chord')) return;
+          if (e.closest('g.graceGrp') || e.classList.contains('grace')) return;
+          evs.push(e);
+        }));
+        if (!capa && sitios.length > 1) evs.sort((a, b) => { try { return a.getBBox().x - b.getBBox().x; } catch (e) { return 0; } });
+        if (!evs.length) { actual = null; return; }
+        evs.forEach(e => {
+          if (/rest/i.test(e.getAttribute('class') || '')) { actual = null; return; }
+          let nt = e;
+          if (e.classList.contains('chord')) {
+            const ns = [...e.querySelectorAll('g.note')].map(x => [x, centro(x)]).filter(x => x[1]).sort((a, b) => a[1][1] - b[1][1]);
+            if (!ns.length) return;
+            nt = ns[n > 1 && !capa ? Math.round(k * (ns.length - 1) / (n - 1)) : 0][0];
+          }
+          const c = centro(nt); if (!c) return;
+          if (!actual) tramos.push(actual = []);
+          actual.push(c); alto = Math.max(alto, c[2]);
+        });
+      });
+      tramos.forEach(pts => {
+        if (pts.length < 2) return;
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        el.setAttribute('class', 'at-melodia');
+        el.setAttribute('d', 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L'));
+        el.style.stroke = color; el.style.strokeWidth = (alto * .55).toFixed(1); el.style.opacity = .75;
+        sis.insertBefore(el, sis.firstChild);
+      });
+    });
+  }
   function ponerSeguimiento(v, recordar = true) {
     seguimiento = v; if (recordar) guardar('seg', v);   // solo se recuerda lo que elige quien la usa
     ['no', 'banda', 'voces', 'linea'].forEach(x => document.body.classList.toggle('seg-' + x, x === v));
@@ -1989,6 +2047,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   const ponerRotulador = v => { conRotulador = !!v; $('rotulador').classList.toggle('on', conRotulador); $('rotulador').setAttribute('aria-pressed', conRotulador); guardar('rotulador', conRotulador); rotular(); };
   $('rotulador').onclick = () => ponerRotulador(!conRotulador);
   ponerRotulador(leer('rotulador', false));
+  const ponerLinea = v => { conLinea = !!v; $('lineaMel').classList.toggle('on', conLinea); $('lineaMel').setAttribute('aria-pressed', conLinea); guardar('lineaMel', conLinea); rotular(); };
+  $('lineaMel').onclick = () => ponerLinea(!conLinea);
+  ponerLinea(leer('lineaMel', false));
 
   // ---------- anotaciones (notas.php): lápiz y texto encima de la partitura, en dos capas:
   // «mía» (de la cuenta de Google con la que se entra: la misma en el iMac, el iPad o la tableta) y «director» (la escriben
