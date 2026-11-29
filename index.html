@@ -666,7 +666,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.11.29-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.11.29-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   const VEROVIO = 'https://cdn.jsdelivr.net/npm/verovio@6.1.0/dist/verovio-toolkit-wasm.js';
   // mismas opciones que el antiguo render.js: con la misma semilla, las dos letras dan los mismos ids
   const OPC = { xmlIdSeed: 1, scale: 40, pageWidth: 2200, pageHeight: 3000, adjustPageHeight: true, breaks: 'auto', footer: 'none', header: 'auto', svgViewBox: true, condenseFirstPage: true, svgHtml5: true, svgRemoveXlink: true, lyricSize: 4.2, pageMarginTop: 40, pageMarginBottom: 20, pageMarginLeft: 40, pageMarginRight: 40 };
@@ -1976,9 +1976,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           else renglones.push({ x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height });
         });
         renglones.forEach(r => {
-          const h = r.y1 - r.y0, m = h * 0.16, el = rect('at-rotulador');
-          el.setAttribute('x', r.x0 - h * 0.35); el.setAttribute('width', r.x1 - r.x0 + h * 0.7);
-          el.setAttribute('y', r.y0 - m); el.setAttribute('height', h + 2 * m); el.setAttribute('rx', h * 0.22);
+          // franja algo más estrecha que la caja del texto (antes 1,32 veces su alto; ahora 0,92, 29-11)
+          const h = r.y1 - r.y0, m = -h * 0.04, el = rect('at-rotulador');
+          el.setAttribute('x', r.x0 - h * 0.3); el.setAttribute('width', r.x1 - r.x0 + h * 0.6);
+          el.setAttribute('y', r.y0 - m); el.setAttribute('height', h + 2 * m); el.setAttribute('rx', h * 0.18);
           el.style.fill = color;
           sis.insertBefore(el, sis.firstChild);
         });
