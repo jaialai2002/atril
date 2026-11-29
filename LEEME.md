@@ -41,7 +41,10 @@ sube obras ni toca `obras.json`. Lo que el Atril tiene para Repertorio, y que ha
   final del user agent y ofrece `window.RepertorioApp` con dos métodos: `volver()` (pasa a Repertorio; el Atril
   sigue abierto detrás tal como estaba) y `dividir()` (pantalla dividida Repertorio + Atril). En Chrome, Safari
   o WhatsApp no existe ninguno de los dos.
-- **Botón rojo de Repertorio en la barra** (`#aRepertorio`, en `index.html`, delante de `.opciones`):
+- **Botón de Repertoriüm en la barra** (`#aRepertorio`, en `index.html`, delante de `.opciones`). Desde 2026.11.30-01 es el
+  **círculo del logo de Repertoriüm** (PNG 96 px recortado en círculo, incrustado en base64 en el propio `<img>`, sin archivo
+  aparte), de 34 px, con un brillo ámbar muy suave (`box-shadow: 0 0 7px 0 #ffad2a40`), igual que el logo de la barra
+  lateral de la app. El comportamiento no cambia:
   oculto por defecto; el script del final de `index.html` lo enseña solo si hay `window.RepertorioApp` *y* el
   user agent dice `Repertorio/`. Toque = `volver()`; mantenido 0,55 s = `dividir()`. Se ve en el índice y en
   las obras. No quitarlo ni moverlo dentro de `.opciones` (en el índice `.opciones` está oculto).
