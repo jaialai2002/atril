@@ -439,6 +439,12 @@ body.con-fondo .obra:hover, body.con-fondo .obra:focus-visible { border-color: v
 .ix-escuchar { color: var(--laton) !important; }
 .ix-cat-conc { cursor: default; }
 /* barra del concierto: fija al pie de la pantalla (no se va al hacer scroll) */
+#ofertaConcierto { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 5; width: min(560px, calc(100vw - 32px)); box-sizing: border-box; background: #20232a; color: #e7e4dc; border: 1px solid #d4b064; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font: 13.5px 'IBM Plex Sans', system-ui, sans-serif; box-shadow: 0 8px 24px #0009; }
+#ofertaConcierto b { color: #d4b064; font-weight: 600; }
+#ofertaConcierto div { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+#ofertaConcierto a, #ofertaConcierto button { border-radius: 8px; padding: 6px 12px; font: 600 13px inherit; cursor: pointer; text-decoration: none; }
+#ofertaConcierto .oc-si { background: #d4b064; color: #16181d; }
+#ofertaConcierto .oc-no { background: none; color: #c9c6be; border: 1px solid #4a4f57; }
 #concierto { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 4; width: min(700px, calc(100vw - 64px)); box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 7px 7px; background: rgba(16, 30, 48, .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--surco); border-radius: 999px; color: var(--texto); font: 11px var(--cuerpo); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 body.en-concierto #hoja { padding-bottom: 80px; }
 @media print { #concierto, #siguiente { display: none !important; } }
@@ -666,7 +672,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.11.30-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.11.30-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1424,6 +1430,23 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   const concId = new URLSearchParams(location.search).get('c') || '';
   if (urlLimpia) history.replaceState(null, '', '/' + encodeURIComponent(cfg.id) + (concId ? '?c=' + encodeURIComponent(concId) : ''));
   if (concId && !modoManual) montarConcierto(concId, cfg.id);
+  else if (!modoManual && window.RepertorioApp) ofrecerConcierto(cfg.id);
+  // Abierta desde Repertoriüm sin concierto (?c): si la obra está en algún concierto del Atril, se ofrece abrirla en modo
+  // concierto (barra inferior). Una vez por obra y sesión. Los conciertos vienen de lista.php (solo con la cuenta admin).
+  async function ofrecerConcierto(id) {
+    const k = 'atril:ofrecido:' + id;
+    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+    let l = null;
+    try { const r = await fetch('lista.php', { cache: 'no-store', credentials: 'same-origin' }); if (r.ok) l = await r.json(); } catch (e) {}
+    const cs = ((l && l.conciertos) || []).filter(c => (c.obras || []).includes(id));
+    if (!cs.length || document.getElementById('concierto')) return;
+    const url = c => (/(^|\.)sigan\.me$/.test(location.hostname) ? '/' + encodeURIComponent(id) : '') + '?c=' + encodeURIComponent(c.id) + (/(^|\.)sigan\.me$/.test(location.hostname) ? '' : '#' + encodeURIComponent(id));
+    const d = document.createElement('div'); d.id = 'ofertaConcierto';
+    d.innerHTML = '<span>' + (cs.length > 1 ? 'Esta obra está en ' + cs.length + ' conciertos. ¿Abrirla en modo concierto?' : 'Esta obra está en el concierto <b>' + esc(cs[0].nombre) + '</b>. ¿Abrirla en modo concierto?') + '</span>'
+      + '<div>' + cs.map(c => '<a class="oc-si" href="' + url(c) + '">' + (cs.length > 1 ? esc(c.nombre) : 'Modo concierto') + '</a>').join('') + '<button class="oc-no">Ahora no</button></div>';
+    d.querySelector('.oc-no').onclick = () => d.remove();
+    document.body.appendChild(d);
+  }
   if (idPedido && !modoManual && !/claude/.test(location.hostname)) try {
     const k = 'atril:visto:' + cfg.id;
     if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); fetch('lista.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visita: cfg.id }), keepalive: true }).catch(() => {}); }

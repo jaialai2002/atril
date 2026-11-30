@@ -45,6 +45,10 @@ sube obras ni toca `obras.json`. Lo que el Atril tiene para Repertorio, y que ha
   **círculo del logo de Repertoriüm** (PNG 96 px recortado en círculo, incrustado en base64 en el propio `<img>`, sin archivo
   aparte), de 34 px, con un brillo ámbar muy suave (`box-shadow: 0 0 7px 0 #ffad2a40`), igual que el logo de la barra
   lateral de la app. El comportamiento no cambia:
+- **Ofrecer el modo concierto** (desde 2026.11.30-03): si la obra se abre desde Repertoriüm (`window.RepertorioApp`) sin `?c=`,
+  `ofrecerConcierto(id)` mira en `lista.php` los conciertos que la contienen (solo llegan con la cuenta admin) y muestra abajo
+  «Esta obra está en el concierto X. ¿Abrirla en modo concierto?» → enlace a `/<obra>?c=<concierto>` (uno por concierto si
+  está en varios) o «Ahora no». Una vez por obra y sesión (`sessionStorage atril:ofrecido:<id>`). En navegadores normales no sale.
 - **Programa nuevo con la página abierta** (desde 2026.11.30-02): la ventana del Atril de Repertoriüm se queda abierta (para
   volver a la misma obra), así que no se enteraba de un `index.html` nuevo. Ahora, al volver a la página (como mucho cada
   2 min, y cada 10 min con ella delante), se lee la `VERSION` de `/index.html` del servidor: si cambió y no suena, en una obra
