@@ -439,7 +439,7 @@ body.con-fondo .obra:hover, body.con-fondo .obra:focus-visible { border-color: v
 .ix-escuchar { color: var(--laton) !important; }
 .ix-cat-conc { cursor: default; }
 /* barra del concierto: fija al pie de la pantalla (no se va al hacer scroll) */
-#concierto { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 4; width: min(700px, calc(100vw - 64px)); box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 4px 5px; background: rgba(16, 30, 48, .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--surco); border-radius: 999px; color: var(--texto); font: 11px var(--cuerpo); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+#concierto { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 4; width: min(700px, calc(100vw - 64px)); box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 7px 7px; background: rgba(16, 30, 48, .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--surco); border-radius: 999px; color: var(--texto); font: 11px var(--cuerpo); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 body.en-concierto #hoja { padding-bottom: 80px; }
 @media print { #concierto, #siguiente { display: none !important; } }
 body.en-concierto #siguiente { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
@@ -666,7 +666,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.11.30-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.11.30-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
