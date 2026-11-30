@@ -666,7 +666,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.11.30-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.11.30-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1476,6 +1476,30 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   });
   // <sound tempo="…"/> suelto en el compás (fuera de <direction>): Cantāmus lo toca, Verovio no lo lee (en el Gloria,
   // los ritardandos de los c. 171, 173, 188 y 189). Se mete en una <direction> sin texto visible.
+  // Verovio solo oculta los pentagramas vacíos («condensar») si las voces van en un grupo. MuseScore a veces exporta
+  // sin grupos o con uno invisible que abarca también el piano (Gloria, 30-11), y entonces salían todos los pentagramas
+  // en todos los renglones. Se quitan los grupos invisibles y, si las voces (pistas con voz) van seguidas y fuera de
+  // cualquier grupo, se les pone uno invisible (sin corchete).
+  const agruparVoces = xml => {
+    const lista = /<part-list>[\s\S]*?<\/part-list>/.exec(xml); if (!lista) return xml;
+    let pl = lista[0];
+    const ids = [...pl.matchAll(/<score-part id="([^"]+)"/g)].map(m => m[1]);
+    const voces = cfg.pistas.filter(p => p.voz && p.parte).map(p => p.parte);
+    const pos = ids.map((id, k) => voces.includes(id) ? k : -1).filter(k => k >= 0);
+    if (pos.length < 2 || pos[pos.length - 1] - pos[0] + 1 !== pos.length) return xml;   // voces no seguidas: no se toca
+    // grupos invisibles (sin corchete) de MuseScore: fuera, con su cierre (no dibujan nada y estorban al condensar)
+    pl = pl.replace(/<part-group type="start" number="(\d+)">\s*<group-symbol>none<\/group-symbol>\s*<\/part-group>([\s\S]*?)<part-group type="stop" number="\1"\s*\/>/g, '$2');
+    // ¿alguna voz ya dentro de un grupo? entonces nada
+    let abiertos = 0, dentro = false;
+    pl.replace(/<part-group type="(start|stop)"|<score-part id="([^"]+)"/g, (m, t, id) => { if (t === 'start') abiertos++; else if (t === 'stop') abiertos--; else if (voces.includes(id) && abiertos > 0) dentro = true; return m; });
+    if (!dentro) {
+      const n = 90;
+      pl = pl.replace('<score-part id="' + ids[pos[0]] + '"', '<part-group type="start" number="' + n + '"><group-symbol>none</group-symbol></part-group><score-part id="' + ids[pos[0]] + '"');
+      const fin = ids[pos[pos.length - 1] + 1];
+      pl = fin ? pl.replace('<score-part id="' + fin + '"', '<part-group type="stop" number="' + n + '"/><score-part id="' + fin + '"') : pl.replace('</part-list>', '<part-group type="stop" number="' + n + '"/></part-list>');
+    }
+    return xml.replace(lista[0], pl);
+  };
   const tempoSuelto = xml => xml.replace(/<direction\b[\s\S]*?<\/direction>|(<sound\b[^>]*\btempo="[^"]*"[^>]*\/>)/g,
     (m, s) => s ? '<direction><direction-type><words print-object="no"></words></direction-type>' + s + '</direction>' : m);
   // letra del texto de la partitura: Termes por defecto; la cuenta admin puede probar otra por obra (se guarda en este dispositivo).
@@ -1486,7 +1510,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // el «‿» de Termes (y Times) ya es estrecho; el de Tinos, Gelasio y Georgia es ancho y se dibuja más pequeño
   document.documentElement.style.setProperty('--elis', ['termes', 'times'].includes(letraElegida) ? '1em' : '.65em');
   function dibujar(v) {
-    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, { breaks: conSaltos ? 'line' : 'auto' })); tk.loadData(tempoSuelto(unirElisiones(xmls[v])));
+    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, { breaks: conSaltos ? 'line' : 'auto' })); tk.loadData(tempoSuelto(agruparVoces(unirElisiones(xmls[v]))));
     // texto de la partitura (letra, títulos, indicaciones) en LETRA (Termes por defecto), la misma en todos los
     // sistemas (Android no trae Times); la música sigue en Leipzig
     const paginas = []; for (let i = 1, n = tk.getPageCount(); i <= n; i++) paginas.push(elisiones(tk.renderToSVG(i).replace(/font-family="Times, serif"/g, "font-family='" + LETRA + ", Times, serif'")));
