@@ -376,7 +376,7 @@ body.con-fondo .obra:hover, body.con-fondo .obra:focus-visible { border-color: v
 #faldonFondo .estado { margin: 0; font-size: 11px; color: var(--tenue); }
 #faldonFondo .estado.error { color: #ff8a9a; }
 /* ---------- índice: lista compacta por categorías (vista) y modo Organizar (solo admin) */
-.obras.ix { max-width: 760px; display: block; margin: 26px auto; }
+.obras.ix { max-width: 700px; width: calc(100% - 64px); display: block; margin: 24px auto; }   /* siempre 32 px de aire a cada lado */
 .ix-barra { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; flex-wrap: wrap; }
 .ix-buscar { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; background: rgba(34,35,39,.82); border: 1px solid rgba(255,255,255,.08); border-radius: 9px; padding: 0 12px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: var(--tenue); }
 .ix-buscar svg { width: 15px; height: 15px; flex: none; }
@@ -390,16 +390,16 @@ body.con-fondo .obra:hover, body.con-fondo .obra:focus-visible { border-color: v
 .ix-boton.dor { border-color: var(--laton); color: var(--laton); }
 .ix-boton.pri { background: var(--laton); color: var(--tinta); border-color: var(--laton); font-weight: 600; }
 .ix-boton:disabled { opacity: .45; cursor: default; }
-.ix-cat { display: flex; align-items: center; gap: 8px; width: 100%; margin: 18px 0 7px; padding: 0 2px; background: none; border: 0; font: 600 14px var(--cuerpo); letter-spacing: .13em; text-transform: uppercase; color: var(--tenue); cursor: pointer; text-align: left; }
+.ix-cat { display: flex; align-items: center; gap: 8px; width: 100%; margin: 18px 0 7px; padding: 0 2px; background: none; border: 0; font: 600 12px var(--cuerpo); letter-spacing: .13em; text-transform: uppercase; color: var(--tenue); cursor: pointer; text-align: left; }
 .ix-cat:first-child { margin-top: 4px; }
 .ix-cat .fl { color: var(--laton); width: 12px; font-size: 13px; }
 .ix-cat .n { font: 500 12px var(--mono); letter-spacing: 0; background: rgba(255,255,255,.06); border-radius: 10px; padding: 1px 7px; }
 .ix-cat::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.07); }
 .ix-cat:hover { color: var(--texto); }
-.ix .ix-fila { display: flex; align-items: baseline; gap: 14px; background: rgba(34,35,39,.82); border: 1px solid rgba(255,255,255,.07); border-radius: 9px; padding: 9px 16px; margin: 0 0 6px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-.ix .ix-fila b { display: block; font: italic 400 20px/1.25 "Times New Roman", Times, "Tinos", serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.ix .ix-fila .ix-autor { display: block; margin: 0 0 0 auto; font: 13px var(--cuerpo); color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42%; text-align: right; flex: none; }
-.ix .ix-fila .ix-voces { font: 400 13px var(--cuerpo); font-style: normal; letter-spacing: .07em; color: var(--laton); white-space: nowrap; flex: none; margin-left: -4px; }
+.ix .ix-fila { display: flex; align-items: baseline; gap: 14px; background: rgba(34,35,39,.82); border: 1px solid rgba(255,255,255,.07); border-radius: 9px; padding: 7px 14px; margin: 0 0 5px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.ix .ix-fila b { display: block; font: italic 400 17px/1.25 "Times New Roman", Times, "Tinos", serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ix .ix-fila .ix-autor { display: block; margin: 0 0 0 auto; font: 12px var(--cuerpo); color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42%; text-align: right; flex: none; }
+.ix .ix-fila .ix-voces { font: 400 12px var(--cuerpo); font-style: normal; letter-spacing: .07em; color: var(--laton); white-space: nowrap; flex: none; margin-left: -4px; }
 .ix .ix-fila .ix-voces::before { content: "•"; font-size: .7em; letter-spacing: 0; margin-right: .6em; position: relative; top: -.12em; }
 .ix .ix-fila .ix-idioma { color: var(--tenue); }   /* el idioma, en el color del autor (las voces, en latón) */
 .ix-fila.org input.voces { background: #2a2e37; border: 1px solid var(--surco); border-radius: 7px; color: var(--laton); font: 12px var(--cuerpo); padding: 4px 7px; width: 150px; flex: none; }
@@ -480,7 +480,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 .ix-fila.org input.autor { width: 130px; color: var(--texto); } .ix-fila.org input.idioma { width: 80px; }
 .ix-marca { font: 600 9.5px var(--cuerpo); font-style: normal; letter-spacing: .1em; color: var(--tinta); background: var(--laton); border-radius: 4px; padding: 1px 5px; align-self: center; flex: none; }
 .ix-marca.act { background: none; color: var(--laton); border: 1px solid var(--laton); }
-@media (max-width: 600px) { .ix .ix-fila { flex-wrap: wrap; row-gap: 2px; } .ix .ix-fila b { white-space: normal; } .ix .ix-fila .ix-autor { margin: 0; max-width: 100%; text-align: left; flex-basis: 100%; } }
+@media (max-width: 600px) { .obras.ix { width: calc(100% - 28px); } .ix .ix-fila { flex-wrap: wrap; row-gap: 2px; } .ix .ix-fila b { white-space: normal; } .ix .ix-fila .ix-autor { margin: 0; max-width: 100%; text-align: left; flex-basis: 100%; } }
 .ix-aviso { font: 12px var(--cuerpo); color: var(--tenue); margin: -4px 2px 12px; }
 .ix-cat.org { cursor: default; }
 .ix-cat.org input { flex: 0 1 280px; background: #2a2e37; border: 1px solid var(--laton); border-radius: 6px; color: var(--texto); font: 600 12px var(--cuerpo); letter-spacing: .06em; padding: 5px 8px; outline: 0; }
@@ -672,7 +672,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.11.30-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.01-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
