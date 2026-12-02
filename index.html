@@ -759,7 +759,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
             const tx = (/<text\b[^>]*>([^<]*)<\/text>/.exec(n) || [0, ''])[1], sy = (/<syllabic>(\w+)/.exec(n) || [0, ''])[1];
             let nuevo = prev.txt.replace(/<duration>\d+<\/duration>/, '<duration>' + tot + '</duration>').replace(/\s*<dot\/>/g, '')
               .replace(/<type>\w+<\/type>/, '<type>' + fig[1] + '</type>' + '<dot/>'.repeat(fig[2]))
-              .replace(/<text\b[^>]*>([^<]*)<\/text>/, (z, a) => '<text>' + a + tx + '</text>');
+              .replace(/<text\b[^>]*>([^<]*)<\/text>/, (z, a) => '<text>' + (/e$/.test(a) && /^é/.test(tx) ? a.slice(0, -1) : a) + tx + '</text>');   // bie+é -> bié
             const sp = (/<syllabic>(\w+)/.exec(prev.txt) || [0, ''])[1], j = JUNTA[sp + '|' + sy];
             if (j) nuevo = nuevo.replace(/<syllabic>\w+<\/syllabic>/, '<syllabic>' + j + '</syllabic>');
             // barras (Taller 3.07): la corchea partida vuelve a su sitio en la barra (begin+continue -> begin, continue+end -> end…)
