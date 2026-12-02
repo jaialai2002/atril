@@ -672,7 +672,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.01-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.02-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -762,6 +762,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
               .replace(/<text\b[^>]*>([^<]*)<\/text>/, (z, a) => '<text>' + a + tx + '</text>');
             const sp = (/<syllabic>(\w+)/.exec(prev.txt) || [0, ''])[1], j = JUNTA[sp + '|' + sy];
             if (j) nuevo = nuevo.replace(/<syllabic>\w+<\/syllabic>/, '<syllabic>' + j + '</syllabic>');
+            // barras (Taller 3.07): la corchea partida vuelve a su sitio en la barra (begin+continue -> begin, continue+end -> end…)
+            const bA = (/<beam number="1">(\w+)/.exec(prev.txt) || [])[1], bB = (/<beam number="1">(\w+)/.exec(n) || [])[1];
+            nuevo = nuevo.replace(/\s*<beam\b[^>]*>[^<]*<\/beam>/g, '');
+            const bJ = (bA === 'begin' && bB === 'end') ? null : bA === 'begin' ? 'begin' : bB === 'end' ? 'end' : (bA || bB);
+            if (bJ && tot / div < 1) nuevo = nuevo.replace(/(\s*)(<notations>|<lyric\b|<\/note>)/, '$1<beam number="1">' + bJ + '</beam>$1$2');
             cambios.push([prev.ini, prev.fin, nuevo], [m.index, m.index + n.length, '']);
             if (cola) cambios.push([cola[0], cola[1], '']);
             prev = null; continue;
