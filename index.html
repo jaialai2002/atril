@@ -417,6 +417,9 @@ body.con-fondo .obra:hover, body.con-fondo .obra:focus-visible { border-color: v
 .ix-fila.org input.voces::placeholder { color: #8d8a80; }
 .ix-fila.org input.titulo { flex: 1 1 auto; width: auto; min-width: 140px; color: var(--texto); font: italic 400 16px/1.2 "TeX Gyre Termes", "Times New Roman", Times, serif; }
 .ix-fila.org { position: relative; }
+/* fecha de grabación (⇧+REC) en Organizar; en latón con ⚠ si no lleva los compases medidos en el audio */
+.ix-fila.org .subida { flex: none; min-width: 52px; text-align: right; font: 11.5px var(--cuerpo); color: var(--tenue); white-space: nowrap; cursor: default; }
+.ix-fila.org .subida.sin { color: var(--laton); }
 #ixOrg.plegado .ix-fila { display: none; }
 .ix-fila.org .acceso { flex: none; min-width: 34px; height: 30px; padding: 0 7px; border-radius: 8px; border: 1px solid var(--surco); background: #2a2e37; color: var(--texto); font: 12px var(--cuerpo); cursor: pointer; }
 .ix-fila.org .acceso.acc-enlace { opacity: .75; }
@@ -691,7 +694,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.03-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.03-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -994,7 +997,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const vocesDe = o => (o.voces || '').trim() || etiquetaVoces(o.pistas);   // la escrita en Organizar o la calculada
     // fechas para el título emergente de cada obra: cuándo se subió al servidor y cuándo se grabó (⇧+REC)
     const fechaHora = f => { const d = f ? new Date(f) : null; return d && !isNaN(d) ? d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : ''; };
-    const fechas = o => [o.subida && 'Subida: ' + fechaHora(o.subida), o.fecha && 'Grabada: ' + fechaHora(o.fecha)].filter(Boolean).join(' · ');
+    const fechas = o => [o.subida && 'Subida: ' + fechaHora(o.subida), o.fecha && 'Grabada: ' + fechaHora(o.fecha),
+      o.medida === false && 'Sin compases medidos (suelta su carpeta en la rueda del Taller)'].filter(Boolean).join(' · ');
+    const diaCorto = f => { const d = f ? new Date(f) : null; return d && !isNaN(d) ? d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : '2-digit' }).replace('.', '') : ''; };
     const idiomaDe = o => (o.idioma || '').trim() || o.idioma_auto || '';      // el escrito en Organizar o el de la partitura (TRANS)
     const marca = o => o.actualizada && !o.nueva ? '<i class="ix-marca act">ACTUALIZADA</i>' : '';   // la de «NUEVA» se quitó (24-11)
 
@@ -1134,7 +1139,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       const opciones = sel => '<option value="">Sin categoría</option>' + borrador.categorias.filter(c => c).map(c => '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
       const grupos = agrupar(borrador, 'propio');
       raiz.innerHTML = '<div class="ix-barra"><button class="ix-boton dor" id="ixHecho">✓ Organizando</button><button class="ix-boton" id="ixNueva">+ Nueva categoría</button></div>'
-        + '<p class="ix-aviso">Arrastra <b>⋮⋮</b> para ordenar (también a otra categoría) · escribe cómo se llaman sus voces, el autor y el idioma (vacío: los de la partitura) · elige la categoría de cada obra · el ojo la oculta del índice · la papelera la borra del Atril</p>'
+        + '<p class="ix-aviso">Arrastra <b>⋮⋮</b> para ordenar (también a otra categoría) · escribe cómo se llaman sus voces, el autor y el idioma (vacío: los de la partitura) · elige la categoría de cada obra · el ojo la oculta del índice · la papelera la borra del Atril · la fecha es la de la grabación; con ⚠, la obra aún no lleva los compases medidos en el audio (suelta su carpeta en la rueda del Taller)</p>'
         + concEditor()
         + '<div id="ixOrg" class="ix-org">' + grupos.map(g => {
           const i = g.i, real = i >= 0;
@@ -1147,6 +1152,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
             + '<input class="voces" aria-label="Voces" title="Cómo se describen sus voces en el índice. Vacío: la que calcula el Atril (' + esc(etiquetaVoces(o.pistas) || 'ninguna') + ')" maxlength="60" placeholder="' + esc(etiquetaVoces(o.pistas) || 'Voces') + '" value="' + esc(o.voces || '') + '">'
             + '<input class="voces autor" aria-label="Autor" title="Autor en el índice. Vacío: el de la partitura (' + esc(o.autor_partitura || 'ninguno') + ')" maxlength="80" placeholder="' + esc(o.autor_partitura || 'Autor') + '" value="' + esc(o.autor_org || '') + '">'
             + '<input class="voces idioma" aria-label="Idioma" title="Idioma de la letra original. Vacío: el que diga la partitura (' + esc(o.idioma_auto || 'ninguno') + ')" maxlength="30" placeholder="' + esc(o.idioma_auto || 'Idioma') + '" value="' + esc(o.idioma || '') + '">'
+            + '<span class="subida' + (o.medida === false ? ' sin' : '') + '" title="' + esc(fechas(o) || 'Sin fecha') + '">' + (o.medida === false ? '⚠ ' : '') + esc(diaCorto(o.fecha || o.subida) || '—') + '</span>'
             + '<button class="acceso acc-' + (o.acceso || 'yo') + '" title="' + esc(textoAcceso(o)) + '">' + iconoAcceso(o) + '</button>'
             + '<select aria-label="Categoría">' + opciones(o.cat) + '</select><button class="ojo" title="' + (o.oculta ? 'Oculta: pulsa para mostrarla' : 'Visible: pulsa para ocultarla') + '">' + (o.oculta ? OJO_NO : OJO) + '</button><button class="ojo papelera" title="Borrar del Atril (va a la papelera del servidor 30 días)">' + PAPELERA + '</button></div>').join('');
         }).join('') + '</div>'

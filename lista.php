@@ -222,6 +222,10 @@ function entregar_lista($correo, $admin) {
     $inv = array_map('strtolower', (array) ($org['invitados'] ?? []));
     if (!$esAdmin && !($o['acceso'] === 'invitados' && in_array($correo, $inv, true))) continue;   // invitados: solo sus obras
     if ($esAdmin) $o['invitados'] = array_values($inv);
+    if ($esAdmin) {   // ¿lleva los compases medidos en el audio (Taller 2.88+)? Organizar avisa de las que no
+      $oj = @file_get_contents(__DIR__ . '/obras/' . $id . '/obra.json');
+      $o['medida'] = $oj !== false && strpos($oj, '"compases"') !== false;
+    }
     $obras[] = $o;
   }
   if ($cambio) guardar_indice($INDICE, $ix);
