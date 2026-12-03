@@ -196,6 +196,17 @@ body.anotando.herr-goma #paginas { cursor: cell; }
 .ensayo .seg button { padding: 4px 6px; font-size: 11.5px; }
 .ensayo .seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); }
 .grupo { display: flex; flex-direction: column; gap: 5px; }
+/* metrónomo: clic en cada pulso (sigue los compases medidos en el audio) y cuenta previa de un compás */
+.metro { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 7px 10px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); border-radius: 9px; padding: 8px 9px 8px 11px; font-size: 12px; }
+.metro .met-bot { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.metro[hidden] { display: none; }
+.metro .met-tit { flex: none; display: flex; align-items: center; gap: 6px; font: 600 10px var(--cuerpo); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); margin-right: 2px; }
+.metro .met-tit svg { width: 16px; height: 16px; fill: currentColor; }
+.metro button { height: 26px; padding: 0 8px; border: 1px solid var(--surco); border-radius: 7px; background: none; color: var(--tenue); font: 500 11.5px var(--cuerpo); cursor: pointer; }
+.metro button:hover { color: var(--texto); }
+.metro button.on { color: var(--laton); background: var(--consola); }
+.metro input[type=range] { width: 100%; min-width: 40px; accent-color: var(--laton); }
+.metro input[type=range]:disabled { opacity: .35; }
 #tiras { display: flex; flex-direction: column; gap: 10px; }
 .tira { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nombre botones" "volumen volumen" "balance balance"; gap: 2px 8px; padding: 7px 9px 6px 11px; border-radius: 9px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); position: relative; overflow: hidden; }
 .tira.callada > :not(.botones), .tira.callada .botones .s { opacity: .45; }
@@ -556,6 +567,14 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         <button data-modo="sola" title="Solo tu voz">Aislar</button>
       </div>
     </div>
+    <div class="metro" id="metro" hidden>
+      <span class="met-tit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 2h5.6l4.9 20H4.3zM10.7 4l-3.9 16h10.4l-1.6-6.6-2.8 3.4-1.4-1.2 3.6-4.3L13.3 4z"/></svg>Metrónomo</span>
+      <input type="range" id="metVol" min="-30" max="0" step="1" title="Volumen del clic (doble clic: el de siempre)" aria-label="Volumen del clic">
+      <div class="met-bot">
+        <button id="metClic" aria-pressed="false" title="Un clic en cada pulso mientras suena (tecla K)">Clic</button>
+        <button id="metCuenta" aria-pressed="false" title="Un compás de clics antes de empezar, al tempo de ese punto (tecla C)">Cuenta previa</button>
+      </div>
+    </div>
     <h2 class="cab-mezcla"><span><svg class="ico-mez" viewBox="0 0 131.2 86.4" aria-hidden="true"><path d="M79,0h8.9v9.7H79V0z M79,30.6h8.9v55.9H79V30.6z M90.3,14.2H76.6c-2.8,0-5.1,2.3-5.1,5.1V21c0,2.8,2.3,5.1,5.1,5.1h13.7 c2.8,0,5.1-2.3,5.1-5.1v-1.8C95.4,16.4,93.1,14.2,90.3,14.2z M43.2,0h8.9v51.5h-8.9V0z M43.2,72.4h8.9v14h-8.9V72.4z M54.5,56H40.8 c-2.8,0-5.1,2.3-5.1,5.1v1.8c0,2.8,2.3,5.1,5.1,5.1h13.7c2.8,0,5.1-2.3,5.1-5.1v-1.8C59.6,58.3,57.3,56,54.5,56z M114.8,0h8.9v32 h-8.9V0z M114.8,52.9h8.9v33.5h-8.9V52.9z M126.1,36.5h-13.7c-2.8,0-5.1,2.3-5.1,5.1v1.8c0,2.8,2.3,5.1,5.1,5.1h13.7 c2.8,0,5.1-2.3,5.1-5.1v-1.8C131.2,38.8,128.9,36.5,126.1,36.5z M7.5,52.9h8.9v33.5H7.5V52.9z M7.5,0h8.9v32H7.5V0z M18.8,36.5H5.1 c-2.8,0-5.1,2.3-5.1,5.1v1.8c0,2.8,2.3,5.1,5.1,5.1h13.7c2.8,0,5.1-2.3,5.1-5.1v-1.8C23.8,38.8,21.6,36.5,18.8,36.5z"/></svg>Mezclador</span><button id="reponer" title="Volver a la mezcla de Cantāmus"><svg class="ico-auris" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.124C2 6.53269 6.47713 2 11.9999 2C17.5228 2 21.9999 6.53269 21.9999 12.124L21.9999 17.3675C22.0002 18.1844 22.0004 18.7446 21.8568 19.2364C21.576 20.1982 20.9046 20.9937 20.01 21.4245C19.5525 21.6449 19.0059 21.732 18.2088 21.8591L18.0789 21.8799C17.7954 21.9252 17.5532 21.9639 17.3522 21.9839C17.1431 22.0047 16.9299 22.0111 16.7118 21.9676C15.9942 21.8245 15.4024 21.3126 15.1508 20.6172C15.0744 20.4059 15.0474 20.1916 15.035 19.9793C15.0232 19.7753 15.0232 19.527 15.0232 19.2365L15.0231 15.0641C15.0226 14.6386 15.0222 14.2725 15.1195 13.959C15.3422 13.2416 15.9238 12.6975 16.6477 12.5292C16.9641 12.4556 17.3246 12.4849 17.7435 12.5189L17.8367 12.5264L17.9465 12.5352C18.7302 12.5975 19.2664 12.6402 19.7216 12.8106C20.0415 12.9304 20.3381 13.0953 20.6046 13.2976V12.124C20.6046 7.31288 16.7521 3.41266 11.9999 3.41266C7.24776 3.41266 3.39534 7.31288 3.39534 12.124V13.2976C3.66176 13.0953 3.95843 12.9304 4.27829 12.8106C4.73345 12.6402 5.26965 12.5975 6.05335 12.5352L6.16318 12.5264L6.25641 12.5189C6.67534 12.4849 7.03581 12.4556 7.35224 12.5292C8.07612 12.6975 8.65766 13.2416 8.88039 13.959C8.97774 14.2725 8.9773 14.6386 8.97678 15.0641L8.97671 19.2365C8.97671 19.527 8.97672 19.7753 8.96487 19.9793C8.95254 20.1916 8.9255 20.4059 8.84906 20.6172C8.59754 21.3126 8.00574 21.8245 7.28812 21.9676C7.07001 22.0111 6.85675 22.0047 6.64768 21.9839C6.44671 21.9639 6.20449 21.9252 5.92102 21.8799L5.79106 21.8591C4.99399 21.732 4.44737 21.6449 3.98991 21.4245C3.09534 20.9937 2.42388 20.1982 2.14308 19.2364C2.02467 18.8309 2.00404 18.3788 2.0006 17.7747L2 17.5803V12.124Z"/></svg>Mezcla original</button></h2>
     <div id="tiras"></div>
     <h2>General</h2>
@@ -672,7 +691,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.02-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.03-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1361,7 +1380,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   let arranque = 0, sonando = false, t0 = 0, desde = 0, fuentes = [], referencia = false, bufRef = null, duracion = 0, ctx = null;
   let alTerminar = null, precargarSig = null, barraConc = null, avConc = '';   // modo concierto: tarjeta «A continuación» y precarga de la siguiente obra
   let seguir = leer('seguir', true), ultimoIdx = -2;
-  function ahora() { return sonando ? Math.min(duracion, desde + ctx.currentTime - t0) : desde; }
+  function ahora() { return sonando ? Math.min(duracion, desde + Math.max(0, ctx.currentTime - t0)) : desde; }   // (en la cuenta previa, quieto)
 
   // ---------- modo concierto (?c=<id>): barra con anterior / siguiente y una barrita por obra; al terminar, «A continuación»
   // (sin pasar sola). Los conciertos vienen de lista.php (de momento solo con la cuenta admin).
@@ -1740,8 +1759,112 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (p.pan_) { p.gan.connect(p.pan_); p.pan_.connect(maestro); } else p.gan.connect(maestro);
   });
 
-  function arrancar(pos) {
-    parar(false); desde = Math.max(0, Math.min(pos, duracion - 0.05)); t0 = ctx.currentTime + 0.06;
+  // ---------- metrónomo: un clic por pulso. Los pulsos se reparten dentro de cada compás según su compás escrito
+  // (6/8, 9/8, 12/8: a negra con puntillo; 2/2: a blanca) y se pasan a segundos con el mismo mapa que usa la partitura
+  // (los compases medidos en el audio, y los ataques si los hay): así sigue los cambios de tempo y los ritardandos.
+  // Cuenta previa: un compás de clics (el del punto donde se empieza) y la música entra en el pulso siguiente.
+  const metro = (() => {
+    // compás escrito de cada compás (1.ª parte, en orden)
+    const metros = []; {
+      const xp = (xmls[principal] || '').match(/<part\b[^>]*>[\s\S]*?<\/part>/);
+      let b = 4, bt = 4;
+      if (xp) for (const m of xp[0].matchAll(/<measure\b[\s\S]*?<\/measure>/g)) {
+        const t = /<time\b[^>]*>\s*<beats>(\d+)[^<]*<\/beats>\s*<beat-type>(\d+)<\/beat-type>/.exec(m[0]);
+        if (t) { b = +t[1]; bt = +t[2]; }
+        metros.push({ b, bt });
+      }
+    }
+    // negras -> ms (tiempos de la partitura, ya estirados al audio)
+    const Q = [], M = [];
+    tm.forEach(e => { if (e.qstamp == null) return; if (!Q.length || e.qstamp > Q[Q.length - 1] + 1e-6) { Q.push(e.qstamp); M.push(e.tstamp); } });
+    const aMs = q => {
+      const n = Q.length; if (!n) return 0; if (n === 1) return M[0] + (q - Q[0]) * 500;
+      let lo = 0, hi = n - 1;
+      if (q <= Q[0]) { hi = 1; } else if (q >= Q[n - 1]) { lo = n - 2; } else while (hi - lo > 1) { const m = (lo + hi) >> 1; if (Q[m] <= q) lo = m; else hi = m; }
+      return M[lo] + (q - Q[lo]) * (M[hi] - M[lo]) / Math.max(1e-6, Q[hi] - Q[lo]);
+    };
+    const qIni = []; tm.forEach(e => { if (e.measureOn) qIni.push(e.qstamp); });
+    const pulsos = [];   // { s: segundo del audio, f: 1.er pulso del compás, c: compás }
+    const iguales = metros.length === qIni.length;
+    qIni.forEach((q0, k) => {
+      const me = iguales ? metros[k] : (metros[Math.min(k, metros.length - 1)] || { b: 4, bt: 4 });
+      const compuesto = me.bt === 8 && me.b % 3 === 0 && me.b > 3;
+      const paso = compuesto ? 1.5 : 4 / me.bt, lleno = me.b * 4 / me.bt;
+      const largo = k + 1 < qIni.length ? qIni[k + 1] - q0 : lleno;
+      if (!(largo > 0)) return;
+      const anacrusa = largo < lleno - 1e-6;   // compás incompleto: los pulsos, contados desde el final
+      const n = Math.max(1, Math.round(largo / paso));
+      for (let i = 0; i < n; i++) {
+        const q = anacrusa ? q0 + largo - (n - i) * paso : q0 + i * paso;
+        if (q < q0 - 1e-6) continue;
+        const sp = aMs(q) / 1000 + arranque;
+        if (sp < -0.15) continue;   // antes de que empiece el audio
+        pulsos.push({ s: Math.max(0, sp), f: !anacrusa && i === 0, c: k, n: compuesto ? me.b / 3 : me.b });
+      }
+    });
+    pulsos.sort((a, b) => a.s - b.s);
+    window.__atrilPulsos = pulsos;   // para comprobarlo desde la consola
+    const primero = s => { let lo = 0, hi = pulsos.length; while (lo < hi) { const m = (lo + hi) >> 1; if (pulsos[m].s < s) lo = m + 1; else hi = m; } return lo; };
+
+    const pref = (() => { try { return JSON.parse(localStorage.getItem('atril:metronomo')) || {}; } catch (e) { return {}; } })();
+    let clic = !!pref.clic, cuentaPrevia = !!pref.cuenta, vol = pref.vol == null ? -8 : +pref.vol;
+    const guardarM = () => { if (modoManual) return; try { localStorage.setItem('atril:metronomo', JSON.stringify({ clic, cuenta: cuentaPrevia, vol })); } catch (e) {} };
+    const salida = ctx.createGain(); salida.connect(ctx.destination);
+    const dB = () => { salida.gain.value = Math.pow(10, vol / 20); };
+    dB();
+    let programados = [], sig = 0, reloj = null;
+    function sonar(t, fuerte) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = fuerte ? 1760 : 1175;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(fuerte ? 0.9 : 0.55, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g); g.connect(salida); o.start(t); o.stop(t + 0.06);
+      programados.push(o); o.onended = () => { programados = programados.filter(x => x !== o); };
+    }
+    function programar() {   // los clics de los próximos 0,2 s
+      if (!sonando || !clic) return;
+      const hasta = desde + (ctx.currentTime + 0.2 - t0);
+      while (sig < pulsos.length && pulsos[sig].s <= hasta) {
+        const p = pulsos[sig++], t = t0 + (p.s - desde);
+        if (t >= ctx.currentTime - 0.01 && p.s <= duracion) sonar(Math.max(t, ctx.currentTime), p.f);
+      }
+    }
+    function marcar() {
+      $('metClic').classList.toggle('on', clic); $('metClic').setAttribute('aria-pressed', clic);
+      $('metCuenta').classList.toggle('on', cuentaPrevia); $('metCuenta').setAttribute('aria-pressed', cuentaPrevia);
+      $('metVol').value = vol; $('metVol').disabled = !clic && !cuentaPrevia;
+    }
+    const api = {
+      desde(pos) { sig = primero(pos - 0.005); clearInterval(reloj); reloj = setInterval(programar, 25); setTimeout(programar, 0); },
+      callar() { clearInterval(reloj); reloj = null; programados.forEach(o => { try { o.stop(); } catch (e) {} }); programados = []; },
+      // cuenta previa al empezar en pos: devuelve cuántos segundos espera la música
+      cuenta(pos) {
+        if (!cuentaPrevia || !pulsos.length || modoManual) return 0;
+        const i = primero(pos - 0.005); if (i >= pulsos.length) return 0;   // el mismo pulso con el que empieza el clic
+        const p = pulsos[i], q = pulsos[i + 1] && pulsos[i + 1].c === p.c ? pulsos[i + 1] : (pulsos[i - 1] && pulsos[i - 1].c === p.c ? pulsos[i - 1] : null);
+        const dur = Math.min(2, Math.max(0.25, q ? Math.abs(q.s - p.s) : 0.6)), nc = Math.min(12, p.n || 4);
+        const n = nc <= 2 ? nc * 2 : nc;   // en 2/4 o 6/8 (2 pulsos) se cuentan dos compases: uno solo se queda corto
+        const espera = Math.max(0, p.s - pos);   // de donde empieza la música al primer pulso
+        const ya = ctx.currentTime + 0.06, tB = Math.max(ya + 0.02 + n * dur, ya + espera);   // cuándo suena ese pulso
+        for (let k = 0; k < n; k++) sonar(tB - (n - k) * dur, k % nc === 0);
+        return tB - espera - ya;
+      },
+      alternarClic() { clic = !clic; guardarM(); marcar(); if (sonando) { if (clic) api.desde(ahora()); else api.callar(); } aviso(clic ? 'Metrónomo: clic en cada pulso' : 'Metrónomo apagado'); },
+      alternarCuenta() { cuentaPrevia = !cuentaPrevia; guardarM(); marcar(); aviso(cuentaPrevia ? 'Cuenta previa: un compás de clics antes de empezar' : 'Sin cuenta previa'); },
+    };
+    if (!modoManual && pulsos.length) {
+      $('metro').hidden = false; marcar();
+      $('metClic').onclick = api.alternarClic;
+      $('metCuenta').onclick = api.alternarCuenta;
+      $('metVol').oninput = () => { vol = +$('metVol').value; dB(); guardarM(); };
+      $('metVol').ondblclick = () => { vol = -8; dB(); guardarM(); marcar(); };
+    }
+    return api;
+  })();
+
+  function arrancar(pos, retraso = 0) {
+    parar(false); desde = Math.max(0, Math.min(pos, duracion - 0.05)); t0 = ctx.currentTime + 0.06 + retraso;
+    metro.desde(desde);
     const lista = referencia && bufRef ? [{ buf: bufRef, destino: maestro }] : pistas.map(p => ({ buf: p.buf, destino: p.gan }));
     fuentes = lista.map(x => { const s = ctx.createBufferSource(); s.buffer = x.buf; s.connect(x.destino); s.start(t0, desde); return s; });
     sonando = true; iconoPlay();
@@ -1749,6 +1872,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   function parar(guardarPos = true) {
     if (guardarPos && sonando) desde = ahora();
     fuentes.forEach(s => { try { s.stop(); } catch (e) {} s.disconnect(); }); fuentes = [];
+    metro.callar();
     sonando = false; iconoPlay();
   }
   function ir(s) { if (!ctx) return; if (sonando) arrancar(s); else { desde = Math.max(0, Math.min(s, duracion)); pintar(true); } }
@@ -1756,7 +1880,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     $('icoPlay').setAttribute('d', sonando ? 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z' : 'M3 1.5v13L14 8z');
     $('play').setAttribute('aria-label', sonando ? 'Pausa' : 'Reproducir'); $('play').title = sonando ? 'Pausa (espacio)' : 'Reproducir (espacio)';
   }
-  async function alternar() { if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} } if (sonando) parar(); else arrancar(desde >= duracion - 0.1 ? 0 : desde); }
+  async function alternar() {
+    if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+    if (sonando) { parar(); return; }
+    const pos = desde >= duracion - 0.1 ? 0 : desde;
+    arrancar(pos, metro.cuenta(pos));   // con «Cuenta previa», la música espera un compás de clics
+  }
   $('play').onclick = alternar;
   $('inicio').onclick = () => ir(0);
   $('play').disabled = false;
@@ -2597,6 +2726,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (e.target.matches('input, select, textarea')) return;
     if (e.code === 'Space') { e.preventDefault(); alternar(); }
     else if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey) plegarMezclador();
+    else if ((e.key === 'k' || e.key === 'K') && !e.metaKey && !e.ctrlKey && !e.altKey && !$('metro').hidden) metro.alternarClic();
+    else if ((e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey && !$('metro').hidden) metro.alternarCuenta();
     else if (e.key === 'L' && e.shiftKey && !e.metaKey && !e.ctrlKey) cambiarLetra();
     else if ((e.key === 's' || e.key === 'S') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) ponerSeguir(!seguir, true);
     else if ((e.key === 'b' || e.key === 'B') && !e.metaKey && !e.ctrlKey && !e.altKey) { const sig = { no: 'banda', banda: 'linea', linea: 'no' }[seguimiento] || 'linea'; ponerSeguimiento(sig); aviso('Seguimiento: ' + { no: 'ninguno', banda: 'banda', linea: 'línea' }[sig]); }
