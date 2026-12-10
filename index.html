@@ -69,7 +69,7 @@ header { zoom: var(--antizoom, 1); }
 header { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: var(--barra, #101e30); border-bottom: 1px solid var(--surco); flex-wrap: nowrap; }
 .marca { display: flex; align-items: center; flex: none; }
 .marca .logo-n { height: 30px; width: auto; display: block; color: var(--texto); }   /* logo @tril: la @ naranja y «tril» del color del texto */
-.marca { margin-right: 26px; }
+.marca { margin-right: 26px; margin-left: 12px; }   /* algo de aire a la izquierda (Jaime, 10-12) */
 .marca h1 { margin: 0; font: 600 24px/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: balance; }
 .transporte { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .redondo { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--surco); background: var(--tinta); display: grid; place-items: center; flex: none; }
@@ -694,7 +694,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.03-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.10-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
