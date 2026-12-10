@@ -183,12 +183,39 @@ function idioma_de($id) {
   if (!preg_match('~name="cantamus-letra-original"\s*>\{"v":\d+,"idioma":"(\w+)"~', $x, $m)) return '';
   return ['cze' => 'Checo', 'ita' => 'Italiano', 'lat' => 'Latín', 'deu' => 'Alemán', 'fra' => 'Francés', 'eng' => 'Inglés'][$m[1]] ?? '';
 }
+// obras.json debe listar todas las obras de obras/*/obra.json (salvo las borradas). Un Taller con su «Atril web»
+// incompleto (otro Mac, carpeta en iCloud…) subió un obras.json con solo dos obras y desaparecieron las demás del índice
+// (10-12-2026): las que faltan se añaden desde su obra.json y obras.json se reescribe ya completo.
+function completar_indice($l) {
+  global $BORRADAS;
+  $bor = leer_borradas($BORRADAS)['borradas'];
+  $hay = [];
+  foreach ((array) ($l['obras'] ?? []) as $o) if (is_array($o) && isset($o['id'])) $hay[(string) $o['id']] = true;
+  $nuevas = [];
+  foreach ((array) @glob(__DIR__ . '/obras/*/obra.json') as $f) {
+    $id = basename(dirname($f));
+    if (isset($hay[$id]) || isset($bor[$id]) || !preg_match('/^[a-z0-9][a-z0-9-]{0,119}$/', $id)) continue;
+    $j = json_decode((string) @file_get_contents($f), true);
+    if (!is_array($j)) continue;
+    $nuevas[] = ['id' => $id, 'obra' => (string) ($j['obra'] ?? $id), 'autor' => (string) ($j['autor'] ?? ''),
+                 'fecha' => (string) ($j['fecha'] ?? ''), 'carpeta' => 'obras/' . $id . '/'];
+  }
+  if (!$nuevas) return $l;
+  $l['obras'] = array_merge((array) ($l['obras'] ?? []), $nuevas);
+  usort($l['obras'], function ($a, $b) { return strcmp((string) ($b['fecha'] ?? ''), (string) ($a['fecha'] ?? '')); });
+  $tmp = __DIR__ . '/obras.json.tmp';
+  if (@file_put_contents($tmp, json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n") !== false)
+    @rename($tmp, __DIR__ . '/obras.json');
+  return $l;
+}
+
 // la lista de obras con su organización (categoría, orden, oculta, nueva/actualizada) y la marca 'admin'
 // (las ocultas solo se entregan a la cuenta admin, para el modo Organizar)
 function entregar_lista($correo, $admin) {
   global $INDICE, $BORRADAS;
   $l = json_decode((string) @file_get_contents(__DIR__ . '/obras.json'), true);
   if (!is_array($l)) $l = ['obras' => []];
+  $l = completar_indice($l);
   $esAdmin = in_array($correo, $admin, true);
   $ix = leer_indice($INDICE); $ahora = time(); $cambio = false; $SEMANA = 7 * 86400;
   $obras = [];
