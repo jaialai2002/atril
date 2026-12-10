@@ -694,7 +694,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.10-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.10-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1813,8 +1813,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const primero = s => { let lo = 0, hi = pulsos.length; while (lo < hi) { const m = (lo + hi) >> 1; if (pulsos[m].s < s) lo = m + 1; else hi = m; } return lo; };
 
     const pref = (() => { try { return JSON.parse(localStorage.getItem('atril:metronomo')) || {}; } catch (e) { return {}; } })();
-    let clic = !!pref.clic, cuentaPrevia = !!pref.cuenta, vol = pref.vol == null ? -8 : +pref.vol;
-    const guardarM = () => { if (modoManual) return; try { localStorage.setItem('atril:metronomo', JSON.stringify({ clic, cuenta: cuentaPrevia, vol })); } catch (e) {} };
+    // clic y cuenta previa empiezan siempre apagados al abrir una obra (Jaime, 10-12: no deben quedarse puestos);
+    // solo se recuerda el volumen
+    let clic = false, cuentaPrevia = false, vol = pref.vol == null ? -8 : +pref.vol;
+    const guardarM = () => { if (modoManual) return; try { localStorage.setItem('atril:metronomo', JSON.stringify({ vol })); } catch (e) {} };
     const salida = ctx.createGain(); salida.connect(ctx.destination);
     const dB = () => { salida.gain.value = Math.pow(10, vol / 20); };
     dB();
