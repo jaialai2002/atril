@@ -90,7 +90,7 @@ header { display: flex; align-items: center; gap: 14px; padding: 8px 14px; backg
 .icono circle.lleno { fill: currentColor; stroke: none; }
 .icono.on { border-color: var(--laton); color: var(--laton); }
 /* solo dentro de la app Repertorio (Android): volver a Repertorio; mantenido = pantalla dividida */
-#aRepertorio { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; overflow: hidden; box-shadow: 0 0 7px 0 #ffad2a40; touch-action: none; -webkit-touch-callout: none; user-select: none; }
+#aRepertorio { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; overflow: hidden; box-shadow: 0 0 7px 0 #ffad2a40; touch-action: none; -webkit-touch-callout: none; user-select: none; }
 #aRepertorio img { width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
 #aRepertorio[hidden] { display: none; }
 /* icono del mezclador: faders con engranajes del usuario (Settings.svg), relleno; gris claro y latón cuando está abierto */
@@ -710,7 +710,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.11-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.11-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
