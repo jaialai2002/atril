@@ -214,6 +214,8 @@ body.anotando.herr-goma #paginas { cursor: cell; }
 .ancho button:hover { color: var(--texto); }
 .ancho input[type=range] { width: 100%; min-width: 40px; accent-color: var(--laton); }
 .ancho output { text-align: right; color: var(--tenue); font: 11.5px var(--cuerpo); }
+/* solo con la ventana apaisada: en vertical, la partitura siempre a todo el ancho (Jaime, 11-12) */
+@media (orientation: portrait) { .pagina { max-width: min(1400px, 100%); } .ancho { opacity: .45; } }
 #tiras { display: flex; flex-direction: column; gap: 10px; }
 .tira { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nombre botones" "volumen volumen" "balance balance"; gap: 2px 8px; padding: 7px 9px 6px 11px; border-radius: 9px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); position: relative; overflow: hidden; }
 .tira.callada > :not(.botones), .tira.callada .botones .s { opacity: .45; }
@@ -708,7 +710,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.11-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.11-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1889,15 +1891,18 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   const anchoP = (() => {
     let v = 100;
     try { const g = +localStorage.getItem('atril:ancho'); if (g >= 50 && g <= 100) v = g; } catch (e) {}
+    const vertical = matchMedia('(orientation: portrait)');
     function poner(n, avisar) {
+      if (avisar && vertical.matches) { aviso('El ancho solo se aplica con la pantalla en horizontal'); return; }
       v = Math.max(50, Math.min(100, Math.round(n / 5) * 5));
       document.documentElement.style.setProperty('--ancho-partitura', v / 100);
       $('anchoVal').value = v; $('anchoTxt').textContent = v + ' %';
+      $('anchoP').title = 'Ancho de la partitura con la pantalla en horizontal (teclas [ y ]; doble clic: todo el ancho). En vertical va siempre a todo el ancho.';
       try { if (v === 100) localStorage.removeItem('atril:ancho'); else localStorage.setItem('atril:ancho', v); } catch (e) {}
       if (avisar) aviso('Ancho de la partitura: ' + v + ' %');
     }
     poner(v);
-    $('anchoVal').oninput = () => poner(+$('anchoVal').value);
+    $('anchoVal').oninput = () => { if (vertical.matches) { $('anchoVal').value = v; aviso('El ancho solo se aplica con la pantalla en horizontal'); } else poner(+$('anchoVal').value); };
     $('anchoMenos').onclick = () => poner(v - 10, true);
     $('anchoMas').onclick = () => poner(v + 10, true);
     $('anchoP').ondblclick = (e) => { if (e.target.tagName !== 'BUTTON') poner(100, true); };
