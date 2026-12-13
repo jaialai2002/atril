@@ -558,7 +558,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 @media (prefers-reduced-motion: reduce) { #hoja { scroll-behavior: auto; } }
 </style>
 </head>
-<body>
+<body class="plegado">
 <header>
   <div class="marca" aria-label="Atril"><svg class="logo-n" viewBox="0 0 64.2 30.2" aria-hidden="true"><path fill="currentColor" d="M36.5,6.9l-1.1,3.7h2.2l-0.2,0.9h-2.1l-2.4,8.1c-0.3,0.9-0.4,1.4-0.4,1.7c0,0.2,0,0.3,0.1,0.4 c0.1,0.1,0.2,0.1,0.3,0.1c0.2,0,0.5-0.2,0.9-0.5c0.2-0.2,0.7-0.7,1.5-1.7l0.5,0.3c-0.8,1.2-1.6,2.1-2.4,2.6c-0.5,0.3-1,0.5-1.6,0.5 c-0.4,0-0.7-0.1-1-0.4c-0.3-0.3-0.4-0.6-0.4-1c0-0.5,0.1-1.3,0.4-2.3l2.3-8H31l0.1-0.5c1-0.3,1.9-0.7,2.5-1.2s1.4-1.5,2.2-2.8H36.5 z"/><path fill="currentColor" d="M38.5,11.1l4.8-0.8l-2,6.7c1.6-2.7,3.1-4.7,4.4-5.8c0.7-0.6,1.4-0.9,1.8-0.9c0.3,0,0.5,0.1,0.7,0.3 c0.2,0.2,0.3,0.4,0.3,0.8c0,0.6-0.2,1.2-0.5,1.7c-0.2,0.4-0.5,0.6-1,0.6c-0.2,0-0.4-0.1-0.5-0.2c-0.2-0.1-0.2-0.3-0.3-0.6 c0-0.2-0.1-0.3-0.1-0.3c-0.1-0.1-0.2-0.1-0.3-0.1c-0.2,0-0.3,0-0.4,0.1c-0.2,0.1-0.6,0.5-1.1,1.1c-0.8,0.9-1.6,2.1-2.5,3.5 c-0.4,0.6-0.7,1.3-1,2.1c-0.4,1-0.6,1.7-0.7,1.9l-0.4,1.7h-2.1l2.5-8.6c0.3-1,0.4-1.7,0.4-2.1c0-0.2-0.1-0.3-0.2-0.4 c-0.2-0.1-0.4-0.2-0.7-0.2c-0.2,0-0.5,0-1.1,0.1L38.5,11.1z"/><path fill="currentColor" d="M54.5,10.3L51.7,20c-0.2,0.7-0.3,1-0.3,1.2c0,0.1,0,0.3,0.1,0.4c0.1,0.1,0.2,0.1,0.3,0.1 c0.1,0,0.3-0.1,0.5-0.2c0.5-0.4,1.1-1,1.6-1.8l0.5,0.3c-0.6,1-1.4,1.8-2.2,2.4c-0.6,0.5-1.2,0.7-1.8,0.7c-0.4,0-0.7-0.1-0.9-0.3 c-0.2-0.2-0.4-0.5-0.4-0.8c0-0.3,0.1-0.9,0.3-1.7l1.8-6.2c0.3-1,0.4-1.6,0.4-1.9c0-0.2-0.1-0.4-0.2-0.5c-0.1-0.1-0.3-0.2-0.6-0.2 c-0.2,0-0.6,0.1-1.3,0.2v-0.5L54.5,10.3z M54.3,4.8c0.4,0,0.7,0.1,1,0.4c0.3,0.3,0.4,0.6,0.4,1c0,0.4-0.1,0.7-0.4,1 c-0.3,0.3-0.6,0.4-1,0.4c-0.4,0-0.7-0.1-1-0.4c-0.3-0.3-0.4-0.6-0.4-1c0-0.4,0.1-0.7,0.4-1C53.6,5,53.9,4.8,54.3,4.8z"/><path fill="currentColor" d="M64.2,3.2l-4.7,16.4c-0.2,0.8-0.3,1.3-0.3,1.5c0,0.1,0,0.3,0.1,0.3c0.1,0.1,0.2,0.1,0.3,0.1 c0.2,0,0.4-0.1,0.6-0.2c0.5-0.4,1-1,1.5-1.8l0.4,0.4c-0.9,1.2-1.7,2.1-2.4,2.6c-0.5,0.3-1.1,0.5-1.5,0.5c-0.3,0-0.6-0.1-0.9-0.4 c-0.2-0.2-0.4-0.5-0.4-0.8c0-0.3,0.1-1,0.4-2L61.1,7c0.3-1.1,0.5-1.7,0.5-1.8c0-0.2-0.1-0.4-0.3-0.5c-0.2-0.1-0.4-0.2-0.8-0.2 c-0.2,0-0.5,0-1,0.1V4L64.2,3.2z"/><path fill="#EF7B09" d="M25.3,19.7c1.3-1.7,2.3-3.5,2.8-5.4c0.5-2,0.5-3.9,0-5.9c-0.5-2-1.5-3.7-3-5C23.5,2,21.6,1,19.5,0.5 C18.2,0.2,16.9,0,15.7,0c-1.4,0-2.8,0.2-4.2,0.6c-2.7,0.8-5,2.2-7,4.2c-1.9,2.1-3.2,4.5-4,7.3c-0.7,2.6-0.7,5.2-0.1,7.7 c0.6,2.5,1.9,4.6,3.7,6.3c1.8,1.7,4,2.9,6.5,3.6c1.3,0.3,2.6,0.5,3.9,0.5c1.8,0,3.6-0.3,5.3-1c2.9-1.2,5.3-3.1,7-5.7l0.1-0.2 l-1.3-0.3L25.7,23c-1.9,2.5-4.1,4.2-6.7,5.1c-1.4,0.5-2.9,0.8-4.4,0.8c-1.1,0-2.3-0.2-3.5-0.5c-2.2-0.6-4.1-1.6-5.7-3 c-1.6-1.5-2.7-3.3-3.3-5.5c-0.5-2.2-0.5-4.5,0.1-6.8c0.7-2.5,1.9-4.9,3.7-6.9C7.7,4,9.8,2.6,12.2,1.9c1.3-0.4,2.6-0.6,3.9-0.6 c1.1,0,2.1,0.1,3.2,0.4C21.1,2.2,22.7,3,24,4.2c1.3,1.2,2.2,2.6,2.7,4.3c0.5,1.7,0.5,3.4,0,5.2c-0.5,1.8-1.3,3.5-2.5,5 c-1.2,1.5-2.4,2.5-3.6,2.9c-0.9,0.3-1.6,0.5-2.3,0.5c-0.2,0-0.5,0-0.7-0.1c-0.3-0.1-0.6-0.2-0.7-0.4c-0.1-0.2-0.2-0.5-0.1-0.8 c0.1-0.4,0.2-1.1,0.6-1.7c0.3-0.5,0.9-1.3,1.8-2.8c0.2-0.3,0.4-0.6,0.6-1c0,0,0,0,0-0.1l0,0c1.3-2.4,1.3-4.9,0-6.4 c-2-2.3-6.6-1.6-10.1,1.5c-3.5,3.1-4.7,7.5-2.7,9.8c1.7,1.9,5,1.8,8.1,0c0.2-0.1,0.3-0.2,0.6-0.4c-0.1,0.2-0.2,0.4-0.3,0.7 c0,0,0,0,0,0c0,0,0,0,0,0c0,0,0,0,0,0.1c0,0,0,0.1,0,0.1c-0.2,0.6-0.3,1.1-0.3,1.5c0,0,0,0,0,0.1c0,0.1,0,0.1,0,0.1c0,0,0,0,0,0.1 c0,0.2,0.1,1.2,2.3,1.3c1.6,0.1,3.1-0.4,4.3-1.1c0.1,0,0.2-0.1,0.2-0.1c0.4-0.2,0.7-0.4,1-0.6c0,0,0,0,0.1,0c0.1,0,0.1-0.1,0.2-0.1 l0,0C24,21.1,24.6,20.5,25.3,19.7z"/></svg></div>
   <div class="transporte">
@@ -727,7 +727,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2818,7 +2818,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   function plegarMezclador() { document.body.classList.toggle('plegado'); guardar('plegado', document.body.classList.contains('plegado')); marcaMezclador(); if (!document.body.classList.contains('plegado')) precargarManual(); }
   const altoCab = () => document.documentElement.style.setProperty('--alto-cab', Math.max(0, document.querySelector('header').getBoundingClientRect().bottom) + 'px');
   altoCab(); addEventListener('resize', altoCab); addEventListener('scroll', altoCab, { passive: true });
-  document.body.classList.toggle('plegado', !!leer('plegado', innerWidth < 1200)); marcaMezclador();
+  document.body.classList.add('plegado'); marcaMezclador();   // el mezclador empieza siempre cerrado: solo se abre a mano (M o el botón)
   $('verMezclador').onclick = plegarMezclador;
   // clic en la partitura (fuera de una nota): se oculta el mezclador, como en Cantāmus
   $('hoja').addEventListener('click', e => { if (!e.altKey && !e.target.closest('g.note') && !document.body.classList.contains('plegado')) plegarMezclador(); });
@@ -3008,7 +3008,6 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   }
   if (modoManual) return construirManual();
   requestAnimationFrame(bucle);
-  if (!document.body.classList.contains('plegado')) precargarManual();   // el mezclador ya está abierto
 })().catch(e => { const c = document.getElementById('cargando'); c.classList.remove('fuera'); c.classList.add('error'); document.getElementById('cargaTxt').textContent = 'Algo ha fallado: ' + e.message; console.error(e); });
 </script>
 <script>
