@@ -128,7 +128,7 @@ body.seg-linea .pagina .at-cabeza { display: inline; fill: var(--rojo); opacity:
 .pagina g.measure.actual > .staff > path { opacity: 1; }
 /* aviso de carga: flota encima de la partitura sin ocupar sitio (alto 0), para que nada se desplace al terminar */
 main { position: relative; }
-#cargando { position: absolute; top: 34px; left: 22px; right: 22px; z-index: 41; margin: 0 auto; max-width: 560px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
+#cargando { position: absolute; top: 24px; left: 22px; right: 22px; z-index: 41; margin: 0 auto; max-width: 560px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
 #cargando .cg { background: rgba(91,95,105,.94); color: #eeebe4; border-radius: 12px; padding: 11px 18px; display: flex; gap: 14px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.3); }   /* barrita común: carga de la obra y «Preparando el manual…» */
 #cargando .riel { background: rgba(0,0,0,.22); }
 #cargando.solo-txt .cg { justify-content: center; font-weight: 600; pointer-events: auto; cursor: pointer; }
@@ -307,7 +307,7 @@ body:not(.seg-voces) .leyenda { display: none; }
   /* en pantallas estrechas (iPad vertical, móvil) se desplaza la ventana: la barra va fija arriba y siempre se ve */
   header { position: fixed; top: 0; left: 0; right: 0; z-index: 6; }
   main { padding-top: var(--alto-cab, 52px); }
-  #cargando { top: calc(var(--alto-cab, 52px) + 30px); left: 12px; right: 12px; }
+  #cargando { top: calc(var(--alto-cab, 52px) + 20px); left: 12px; right: 12px; }
   #hoja { padding: 12px; overflow: visible; }
 }
 /* ---------- índice de obras */
@@ -736,7 +736,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-14';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-15';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
