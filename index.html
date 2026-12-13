@@ -127,7 +127,8 @@ body.seg-linea .pagina .at-cabeza { display: inline; fill: var(--rojo); opacity:
 .pagina g.note.suena .stem path { stroke: var(--rojo); }
 .pagina g.measure.actual > .staff > path { opacity: 1; }
 /* aviso de carga: flota encima de la partitura sin ocupar sitio (alto 0), para que nada se desplace al terminar */
-#cargando { position: sticky; top: 0; z-index: 2; height: 0; margin: 0 auto; max-width: 1100px; overflow: visible; }
+main { position: relative; }
+#cargando { position: absolute; top: 14px; left: 22px; right: 22px; z-index: 4; margin: 0 auto; max-width: 1100px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
 #cargando .cg { background: var(--consola); border: 1px solid var(--surco); border-radius: 10px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 #cargando .riel { flex: 1; height: 4px; background: var(--surco); border-radius: 2px; overflow: hidden; }
 #cargando .riel i { display: block; height: 100%; width: 0; background: var(--laton); transition: width .2s; }
@@ -300,7 +301,7 @@ body:not(.seg-voces) .leyenda { display: none; }
   /* en pantallas estrechas (iPad vertical, móvil) se desplaza la ventana: la barra va fija arriba y siempre se ve */
   header { position: fixed; top: 0; left: 0; right: 0; z-index: 6; }
   main { padding-top: var(--alto-cab, 52px); }
-  #cargando { top: var(--alto-cab, 52px); }
+  #cargando { top: calc(var(--alto-cab, 52px) + 10px); left: 12px; right: 12px; }
   #hoja { padding: 12px; overflow: visible; }
 }
 /* ---------- índice de obras */
@@ -577,8 +578,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   </div>
 </header>
 <main>
+  <div id="cargando"><div class="cg"><span id="cargaTxt">Cargando la partitura…</span><div class="riel"><i id="cargaRiel"></i></div></div></div>
   <div id="hoja">
-    <div id="cargando"><div class="cg"><span id="cargaTxt">Cargando la partitura…</span><div class="riel"><i id="cargaRiel"></i></div></div></div>
     <div id="paginas"></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="brillo" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="55" flood-color="#c0283f" flood-opacity=".8"/></filter></svg>
   </div>
@@ -729,7 +730,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-09';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
