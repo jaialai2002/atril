@@ -789,7 +789,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       ultimo = Date.now();
       try {
         const t = await (await fetch('/index.html?p=' + Date.now(), { cache: 'no-store' })).text();
-        const v = (t.match(/const VERSION = '2026.12.13-16']+)'/) || [])[1];
+        const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
         if (!v || v === VERSION || ocupado()) return;
         const enObra = /^\/[a-z0-9-]+\/?$/.test(location.pathname) && location.pathname !== '/' || /^#[a-z0-9-]+$/.test(location.hash);
         if (enObra) return location.reload();
