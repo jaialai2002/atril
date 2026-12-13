@@ -240,7 +240,7 @@ body.gota-anot #paginas, body.gota-anot #paginas * { cursor: crosshair !importan
 .at-melodia { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; mix-blend-mode: multiply; }
 .ico-rot { width: 16px; height: 16px; fill: currentColor; }
 .ens-cab label { flex: none; margin-right: 0; white-space: nowrap; font: 600 12px var(--cuerpo); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
-.voz-sel { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; background: var(--consola); border: 1px solid var(--surco); border-radius: 7px; padding: 3px 2px 3px 7px; }
+.voz-sel { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; background: var(--consola); border: 1px solid var(--surco); border-radius: 7px; padding: 1px 2px 1px 7px; }
 .voz-sel i { width: 11px; height: 11px; border-radius: 2px; flex: none; background: var(--laton); }
 .voz-sel select { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 1px; font: 600 11.5px var(--cuerpo); letter-spacing: .02em; text-transform: uppercase; color: var(--texto); cursor: pointer; }
 .voz-sel select option { text-transform: none; letter-spacing: 0; font-weight: 400; }
@@ -842,7 +842,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.14-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.14-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
