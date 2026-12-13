@@ -83,7 +83,7 @@ function limpiar($it) {
     }
     if (count($p) < 1) return null;
     $r = $base + ['w' => num($it['w'] ?? .03, .005, .5), 'p' => $p];
-    if (in_array($it['f'] ?? '', ['r', 'f'], true)) $r['f'] = $it['f'];   // línea recta («r») o flecha («f»), del Atril 13-12
+    if (in_array($it['f'] ?? '', ['r', 'f', 'o'], true)) $r['f'] = $it['f'];   // línea recta («r»), flecha («f») u óvalo («o»), del Atril 13-12
     return $r;
   }
   if ($t === 'x') {   // texto
