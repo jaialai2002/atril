@@ -357,7 +357,12 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bord
 #filaLetra[hidden] { display: none; }
 /* (13-12) Tema «Azulado» del mezclador (Dev): tarjetas del color de la barra de arriba, fondo desenfocado más claro y
    azulado, textos e iconos en blanco. «Oscuro» es el de siempre. */
-body.tema-azul aside { --surco: rgba(255,255,255,.13); --tenue: #f2f5fa; --texto: #fff; --consola: #1c3350; background: rgba(86, 104, 132, .55); border-left-color: rgba(255,255,255,.12); }
+body.tema-azul aside { --surco: rgba(255,255,255,.13); --tenue: #f2f5fa; --texto: #fff; --consola: #1c3350; background: rgba(62, 78, 104, .66); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); border-left-color: rgba(255,255,255,.12); }
+body.tema-azul aside h2 button, body.tema-azul #reponer { color: #fff; }
+/* «Separación» en Azulado: el cartucho sobre el fondo claro, con borde y fondo oscuros para que se lea */
+body.tema-azul aside .separacion .seg { background: rgba(16, 30, 48, .72); border-color: rgba(8, 16, 28, .85); }
+body.tema-azul aside .separacion .seg button { color: #e9eef6; }
+body.tema-azul aside .separacion .seg button.on { background: #29456b; color: #fff; }
 body.tema-azul aside .ensayo, body.tema-azul aside .tira, body.tema-azul aside .general, body.tema-azul aside .metro, body.tema-azul aside .ancho { background: rgba(16, 30, 48, .94); border-color: rgba(255,255,255,.08); }
 body.tema-azul aside .seg button.on { background: #29456b; color: #fff; }
 body.tema-azul aside h2, body.tema-azul aside .lbl, body.tema-azul aside .nota, body.tema-azul aside label, body.tema-azul aside .pie-b, body.tema-azul aside output { color: #fff; }
@@ -834,7 +839,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-27';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-28';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
