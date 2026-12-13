@@ -355,6 +355,14 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bord
 #letra option { background: #20232a; color: var(--texto); }
 #filaLetra { margin-top: 6px; }
 #filaLetra[hidden] { display: none; }
+/* (13-12) Tema «Azulado» del mezclador (Dev): tarjetas del color de la barra de arriba, fondo desenfocado más claro y
+   azulado, textos e iconos en blanco. «Oscuro» es el de siempre. */
+body.tema-azul aside { --surco: rgba(255,255,255,.13); --tenue: #f2f5fa; --texto: #fff; --consola: #1c3350; background: rgba(86, 104, 132, .55); border-left-color: rgba(255,255,255,.12); }
+body.tema-azul aside .ensayo, body.tema-azul aside .tira, body.tema-azul aside .general, body.tema-azul aside .metro, body.tema-azul aside .ancho { background: rgba(16, 30, 48, .94); border-color: rgba(255,255,255,.08); }
+body.tema-azul aside .seg button.on { background: #29456b; color: #fff; }
+body.tema-azul aside h2, body.tema-azul aside .lbl, body.tema-azul aside .nota, body.tema-azul aside label, body.tema-azul aside .pie-b, body.tema-azul aside output { color: #fff; }
+body.tema-azul aside select { color: #fff; }
+body.tema-azul aside select option { color: #000; }
 #zonaDev { display: grid; gap: 8px; margin: 6px 0 4px; padding: 10px 0 8px; border-top: 1px dashed var(--surco); }
 #zonaDev .seg button:disabled { opacity: .4; cursor: default; }
 #textoUna { margin: -4px 0 0; font-size: 10.5px; }
@@ -722,6 +730,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <option value="inter">Inter (sin serifa, como Helvetica)</option>
         </select>
       </div>
+      <div class="seguim" id="filaTema"><span>Tema</span>
+        <div class="seg" role="group" aria-label="Colores del mezclador">
+          <button data-tema="oscuro" title="El de siempre: tarjetas casi negras sobre fondo gris">Oscuro</button>
+          <button data-tema="azul" title="Tarjetas del azul de la barra, fondo más claro y azulado, textos en blanco">Azulado</button>
+        </div>
+      </div>
       <p class="nota" id="tiemposCarga"></p>
       </div>
       <div class="pie-mez">
@@ -820,7 +834,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-26';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-27';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -847,6 +861,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) mirarPrograma(); });
     setInterval(mirarPrograma, 10 * 60000);
+  })();
+  // Tema del mezclador (Dev): «oscuro» (de serie) o «azul»; se recuerda en este dispositivo
+  (() => {
+    let t = 'oscuro'; try { t = localStorage.getItem('atril:tema') || 'oscuro'; } catch (e) {}
+    const poner = v => { t = v; document.body.classList.toggle('tema-azul', v === 'azul'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); try { localStorage.setItem('atril:tema', v); } catch (e) {} };
+    poner(t);
+    document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => poner(b.dataset.tema));
   })();
   // «Atajos» en el pie del mezclador: la lista de atajos de teclado, en una burbuja (se cierra al tocar fuera o con Esc)
   (() => {
