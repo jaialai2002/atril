@@ -327,6 +327,14 @@ body.modo-manual > :not(#manual) { display: none !important; }
 #manual { font-size: 10.2pt; line-height: 1.45; color: #1d1f24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 #manual * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .m-acciones { display: flex; gap: 14px; align-items: center; justify-content: center; padding: 14px; font-size: 12px; color: #5b5f69; }
+#capaManual { position: fixed; inset: 0; z-index: 40; background: #5b5f69; }
+#capaManual[hidden] { display: none; }
+#capaManual iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s; }
+#capaManual.listo iframe { opacity: 1; }
+#capaManual .cm-cargando { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; color: #e7e4dc; font: 500 14px var(--cuerpo); }
+#capaManual .cm-cargando button { background: none; border: 1px solid #c9c6be; color: #e7e4dc; border-radius: 8px; padding: 6px 14px; font: 500 13px var(--cuerpo); cursor: pointer; }
+#capaManual.listo .cm-cargando { display: none; }
+body.con-manual { overflow: hidden; }
 .m-acciones .m-volver { background: none; color: var(--tinta); border: 1px solid #c9c6be; }
 .m-acciones button { background: var(--laton); color: var(--tinta); border: 0; border-radius: 8px; padding: 8px 16px; font: 600 13px var(--cuerpo); cursor: pointer; }
 .m-hoja { width: 210mm; min-height: 297mm; margin: 0 auto 14px; background: #fff; padding: 13mm 15mm; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
@@ -719,7 +727,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1480,6 +1488,31 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   } catch (e) {}
   PFX = 'atril:' + cfg.id + ':';
   $('verManual').href = (/claude/.test(location.hostname) ? '#manual-' : /(^|\.)sigan\.me$/.test(location.hostname) ? '/?manual#' : '?manual#') + encodeURIComponent(cfg.id);
+  // El manual se abre en una capa (iframe) encima de la obra: la obra sigue cargada debajo y volver es inmediato.
+  // La capa se conserva: la segunda vez sale al momento. Atrás del sistema (Android) también la cierra.
+  if (!/claude/.test(location.hostname) && !modoManual) {
+    let capa = null;
+    const cerrar = () => { if (!capa || capa.hidden) return; capa.hidden = true; document.body.classList.remove('con-manual'); };
+    $('verManual').addEventListener('click', e => {
+      e.preventDefault();
+      if (!capa) {
+        capa = document.createElement('div'); capa.id = 'capaManual';
+        capa.innerHTML = '<div class="cm-cargando"><span>Preparando el manual…</span><button type="button">Cancelar</button></div><iframe title="Manual de uso"></iframe>';
+        capa.querySelector('button').onclick = () => history.back();
+        document.body.appendChild(capa);
+        capa.querySelector('iframe').src = $('verManual').href;
+      }
+      capa.hidden = false; document.body.classList.add('con-manual');
+      history.pushState({ atrilManual: 1 }, '');
+    });
+    addEventListener('message', e => {
+      if (e.source !== (capa && capa.querySelector('iframe').contentWindow)) return;
+      if (e.data && e.data.atril === 'manualListo') capa.classList.add('listo');
+      if (e.data && e.data.atril === 'cerrarManual') history.back();
+    });
+    addEventListener('popstate', cerrar);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && capa && !capa.hidden) history.back(); });
+  }
   // en la web, la dirección queda como atril.sigan.me/<obra>: al copiarla y compartirla sale la tarjeta con el título de la obra (obra.php)
   const urlLimpia = idPedido && !modoManual && /(^|\.)sigan\.me$/.test(location.hostname);
   const concId = new URLSearchParams(location.search).get('c') || '';
@@ -2863,7 +2896,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 
     const m = document.createElement('div'); m.id = 'manual';
     m.innerHTML = `
-<div class="m-acciones"><button class="m-volver" onclick="history.length > 1 ? history.back() : location.href = (/(^|\.)sigan\.me$/.test(location.hostname) ? '/' : '#') + encodeURIComponent('${esc(cfg.id)}')">← Volver a la obra</button><button onclick="window.print()">Guardar como PDF o imprimir</button></div>
+<div class="m-acciones"><button class="m-volver" onclick="window.parent !== window ? parent.postMessage({ atril: 'cerrarManual' }, '*') : history.length > 1 ? history.back() : location.href = (/(^|\.)sigan\.me$/.test(location.hostname) ? '/' : '#') + encodeURIComponent('${esc(cfg.id)}')">← Volver a la obra</button><button onclick="window.print()">Guardar como PDF o imprimir</button></div>
 <section class="m-hoja">
   <div class="m-cab">
     <div class="m-logo"></div>
@@ -2960,6 +2993,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     } catch (e) { m.querySelector('.m-qr').remove(); }
     document.title = 'Atril · Manual · ' + cfg.obra;
     document.documentElement.dataset.manual = 'listo';   // señal para quien lo imprima
+    if (window.parent !== window) try { parent.postMessage({ atril: 'manualListo' }, '*'); } catch (e) {}
   }
   if (modoManual) return construirManual();
   requestAnimationFrame(bucle);
