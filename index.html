@@ -785,7 +785,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-19';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-20';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -3109,7 +3109,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   {
     const pv = leerPref('voz'), v = pv != null && vozParecida(pv);
     if (v) $('miVoz').value = v.id;
-    const ps = leerPref('sep');
+    const ps = leerPref('sep') ?? 0.5;   // (13-12) sin nada recordado, «Media» de serie (antes, las voces como venían: «Amplia»)
     if (ps != null && document.querySelector('[data-sep]') && SEPARACIONES.includes(+ps)) ponerSeparacion(+ps);
     else if (v) aplicar();
   }
