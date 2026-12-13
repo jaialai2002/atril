@@ -128,7 +128,7 @@ body.seg-linea .pagina .at-cabeza { display: inline; fill: var(--rojo); opacity:
 .pagina g.measure.actual > .staff > path { opacity: 1; }
 /* aviso de carga: flota encima de la partitura sin ocupar sitio (alto 0), para que nada se desplace al terminar */
 main { position: relative; }
-#cargando { position: absolute; top: 14px; left: 22px; right: 22px; z-index: 41; margin: 0 auto; max-width: 560px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
+#cargando { position: absolute; top: 34px; left: 22px; right: 22px; z-index: 41; margin: 0 auto; max-width: 560px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
 #cargando .cg { background: rgba(91,95,105,.94); color: #eeebe4; border-radius: 12px; padding: 11px 18px; display: flex; gap: 14px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.3); }   /* barrita común: carga de la obra y «Preparando el manual…» */
 #cargando .riel { background: rgba(0,0,0,.22); }
 #cargando.solo-txt .cg { justify-content: center; font-weight: 600; pointer-events: auto; cursor: pointer; }
@@ -215,6 +215,7 @@ body.anotando.herr-goma #paginas { cursor: cell; }
 .metro input[type=range]:disabled { opacity: .35; }
 /* ancho de la partitura (100 % … 50 % de la ventana), recordado en cada aparato */
 .ancho { display: grid; grid-template-columns: auto 26px 1fr 26px 38px; align-items: center; gap: 6px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); border-radius: 9px; padding: 6px 9px 6px 11px; font-size: 12px; }
+.general .mando { grid-template-columns: 96px 1fr 50px; }   /* «Ancho apaisado» cabe en una línea; Volumen alineado con él */
 .mando.anchoM input[type=range] { width: 100%; min-width: 40px; accent-color: var(--laton); margin: 0; }
 @media (orientation: portrait) { .mando.anchoM { opacity: .45; } }
 .ancho .met-tit { font: 600 10px var(--cuerpo); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); margin-right: 2px; }
@@ -306,7 +307,7 @@ body:not(.seg-voces) .leyenda { display: none; }
   /* en pantallas estrechas (iPad vertical, móvil) se desplaza la ventana: la barra va fija arriba y siempre se ve */
   header { position: fixed; top: 0; left: 0; right: 0; z-index: 6; }
   main { padding-top: var(--alto-cab, 52px); }
-  #cargando { top: calc(var(--alto-cab, 52px) + 10px); left: 12px; right: 12px; }
+  #cargando { top: calc(var(--alto-cab, 52px) + 30px); left: 12px; right: 12px; }
   #hoja { padding: 12px; overflow: visible; }
 }
 /* ---------- índice de obras */
@@ -617,7 +618,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     <h2>General</h2>
     <div class="general">
       <div class="mando"><span>Volumen</span><span class="rv" style="--cero:0.7058823529411765"><input type="range" id="maestro" min="-24" max="10" step="0.5" value="0" aria-label="Volumen general"></span><output id="maestroV">0 dB</output></div>
-      <div class="mando anchoM" id="anchoP" title="Ancho de la partitura con la pantalla en horizontal (teclas [ y ]; doble clic: todo el ancho)"><span>Ancho</span><input type="range" id="anchoVal" min="50" max="100" step="5" aria-label="Ancho de la partitura"><output id="anchoTxt"></output></div>
+      <div class="mando anchoM" id="anchoP" title="Ancho de la partitura con la pantalla en horizontal (teclas [ y ]; doble clic: todo el ancho)"><span>Ancho apaisado</span><input type="range" id="anchoVal" min="50" max="100" step="5" aria-label="Ancho de la partitura"><output id="anchoTxt"></output></div>
       <div class="seguim"><span>Seguimiento</span>
         <div class="seg" role="group" aria-label="Seguimiento de la reproducción">
           <button data-seg="no" title="Sin banda ni línea: solo la nota que suena en rojo">Ninguno</button>
@@ -735,7 +736,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-13';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-14';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
