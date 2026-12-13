@@ -282,6 +282,13 @@ body.gota-anot #paginas, body.gota-anot #paginas * { cursor: crosshair !importan
   body:not(.plegado):not(.indice) .pagina { margin-left: 0; }
 }
 @media (orientation: landscape) and (prefers-reduced-motion: reduce) { .pagina, #hoja { transition: none; } }
+/* (13-12) sin margen oscuro encima de la partitura; en vertical, el blanco de lado a lado (el marco de la tableta ya hace
+   de margen) y entre páginas solo una franja fina. Para volver atrás: quitar estas dos reglas. */
+#hoja { padding-top: 0 !important; }
+@media (orientation: portrait) {
+  #hoja { padding-left: 0 !important; padding-right: 0 !important; }
+  .pagina { border-radius: 0; box-shadow: none; margin-bottom: 8px; padding-left: 0; padding-right: 0; }
+}
 #tiras { display: flex; flex-direction: column; gap: 10px; }
 .tira { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nombre botones" "volumen volumen" "balance balance"; gap: 2px 8px; padding: 7px 9px 6px 11px; border-radius: 9px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); position: relative; overflow: hidden; }
 .tira.callada > :not(.botones), .tira.callada .botones .s { opacity: .45; }
@@ -785,7 +792,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-20';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-21';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
