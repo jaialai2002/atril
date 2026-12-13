@@ -330,7 +330,20 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bord
 #botonGoogle { display: flex; justify-content: center; min-height: 44px; color-scheme: light; }   /* sin esto el iframe de Google sale con fondo blanco */
 #entrarError { color: #ff8a9a; min-height: 1.2em; }
 .version a { color: inherit; }
-.manual-link { display: flex; align-items: center; gap: 6px; font: 500 11.5px var(--cuerpo); color: var(--laton); text-decoration: none; border-top: 1px solid var(--surco); padding-top: 7px; margin-top: 1px; }
+.manual-link { display: flex; align-items: center; gap: 6px; font: 500 11.5px var(--cuerpo); color: var(--laton); text-decoration: none; }
+/* pie del mezclador: Manual de uso · Atajos · Dev (solo admin) */
+.pie-mez { position: relative; display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--surco); padding-top: 7px; margin-top: 1px; }
+.pie-b { display: flex; align-items: center; gap: 5px; background: none; border: 0; padding: 0; font: 500 11.5px var(--cuerpo); color: var(--tenue); cursor: pointer; }
+.pie-b:hover { color: var(--texto); }
+.pie-b[hidden] { display: none; }
+.pie-b svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pie-b.on { color: var(--laton); }
+.pop-atajos { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 30; background: rgba(32,35,40,.98); border: 1px solid var(--surco); border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,.55); font: 11.5px/1.5 var(--cuerpo); color: var(--texto); }
+.pop-atajos[hidden] { display: none; }
+.pop-atajos table { border-collapse: collapse; width: 100%; }
+.pop-atajos td { padding: 2px 0; vertical-align: top; }
+.pop-atajos td:first-child { white-space: nowrap; padding-right: 10px; color: var(--laton); font-weight: 600; }
+.pop-atajos p { margin: 6px 0 0; color: var(--tenue); }
 .manual-link:hover { text-decoration: underline; }
 .ico-libro { width: 15px; height: 15px; flex: none; }
 .seguim { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; font-size: 11px; color: var(--tenue); }
@@ -682,8 +695,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-seg="banda" title="Banda dorada en todo el sistema">Banda</button>
           <button data-seg="linea" title="Línea rojiza que avanza de nota en nota">Línea</button>
         </div>
-        <span class="pasarPag" hidden>Pasar página</span>
-        <div class="seg pasarPag" role="group" aria-label="La partitura avanza sola" hidden>
+      </div>
+      <div class="seguim" id="panelDev" hidden><span>Pasar página</span>
+        <div class="seg" role="group" aria-label="La partitura avanza sola">
           <button data-seguir="1" title="La partitura se desplaza sola al sistema que suena (tecla S)">Sola</button>
           <button data-seguir="0" title="La partitura se queda quieta: tú la mueves (tecla S)">A mano</button>
         </div>
@@ -701,8 +715,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <option value="inter">Inter (sin serifa, como Helvetica)</option>
         </select>
       </div>
-      <p class="nota">Clic en una nota o un compás para ir ahí. <b>Espacio</b> reproduce o para; <b>← →</b> cambian de compás; <b>M</b> pliega el mezclador; <b>B</b> cambia el seguimiento; <b>S</b> pasa de página sola o a mano. Doble clic en un control lo devuelve a su valor original.</p>
+      <div class="pie-mez">
       <a id="verManual" class="manual-link" target="_blank" rel="noopener"><svg class="ico-libro" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.4V20M12 10.4C12 8.15979 12 7.03969 11.564 6.18404C11.1805 5.43139 10.5686 4.81947 9.81596 4.43597C8.96031 4 7.84021 4 5.6 4H4.6C4.03995 4 3.75992 4 3.54601 4.10899C3.35785 4.20487 3.20487 4.35785 3.10899 4.54601C3 4.75992 3 5.03995 3 5.6V16.4C3 16.9601 3 17.2401 3.10899 17.454C3.20487 17.6422 3.35785 17.7951 3.54601 17.891C3.75992 18 4.03995 18 4.6 18H7.54668C8.08687 18 8.35696 18 8.61814 18.0466C8.84995 18.0879 9.0761 18.1563 9.29191 18.2506C9.53504 18.3567 9.75977 18.5065 10.2092 18.8062L12 20M12 10.4C12 8.15979 12 7.03969 12.436 6.18404C12.8195 5.43139 13.4314 4.81947 14.184 4.43597C15.0397 4 16.1598 4 18.4 4H19.4C19.9601 4 20.2401 4 20.454 4.10899C20.6422 4.20487 20.7951 4.35785 20.891 4.54601C21 4.75992 21 5.03995 21 5.6V16.4C21 16.9601 21 17.2401 20.891 17.454C20.7951 17.6422 20.6422 17.7951 20.454 17.891C20.2401 18 19.9601 18 19.4 18H16.4533C15.9131 18 15.643 18 15.3819 18.0466C15.15 18.0879 14.9239 18.1563 14.7081 18.2506C14.465 18.3567 14.2402 18.5065 13.7908 18.8062L12 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Manual de uso</a>
+        <button id="verAtajos" class="pie-b" aria-expanded="false" title="Atajos de teclado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></svg>Atajos</button>
+        <button id="verDev" class="pie-b" aria-pressed="false" title="Opciones de desarrollo (solo tu cuenta)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></svg>Dev</button>
+        <div id="atajos" class="pop-atajos" role="dialog" aria-label="Atajos de teclado" hidden></div>
+      </div>
     </div>
   </aside>
 </main>
@@ -793,7 +811,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-22';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-23';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -820,6 +838,19 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) mirarPrograma(); });
     setInterval(mirarPrograma, 10 * 60000);
+  })();
+  // «Atajos» en el pie del mezclador: la lista de atajos de teclado, en una burbuja (se cierra al tocar fuera o con Esc)
+  (() => {
+    const b = document.getElementById('verAtajos'), d = document.getElementById('atajos');
+    if (!b || !d) return;
+    const filas = [['Clic', 'en una nota o un compás: ir ahí'], ['Espacio', 'reproducir / parar'], ['← →', 'compás anterior / siguiente'], ['M', 'abrir / cerrar el mezclador'],
+      ['B', 'seguimiento: Banda o Línea'], ['K', 'metrónomo: clic'], ['C', 'metrónomo: cuenta previa'], ['[  ]', 'ancho de la partitura en horizontal'],
+      ['Esc', 'cerrar o salir de las anotaciones'], ['⌘ Z', 'deshacer en las anotaciones'], ['Supr', 'borrar las anotaciones seleccionadas'], ['Doble clic', 'en un control: volver a su valor']];
+    d.innerHTML = '<table>' + filas.map(f => '<tr><td>' + f[0] + '</td><td>' + f[1] + '</td></tr>').join('') + '</table>';
+    const cerrar = () => { d.hidden = true; b.setAttribute('aria-expanded', 'false'); b.classList.remove('on'); };
+    b.onclick = e => { e.stopPropagation(); const abrir = d.hidden; d.hidden = !abrir; b.setAttribute('aria-expanded', abrir); b.classList.toggle('on', abrir); };
+    document.addEventListener('pointerdown', e => { if (!d.hidden && !d.contains(e.target) && e.target !== b && !b.contains(e.target)) cerrar(); }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !d.hidden) { e.stopPropagation(); cerrar(); } }, true);
   })();
   const VEROVIO = 'https://cdn.jsdelivr.net/npm/verovio@6.1.0/dist/verovio-toolkit-wasm.js';
   // mismas opciones que el antiguo render.js: con la misma semilla, las dos letras dan los mismos ids
@@ -3066,8 +3097,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         admin = !!j.admin;
         if (admin) {
           const sel = $('letra'); sel.value = letraElegida; $('filaLetra').hidden = false; $('tiemposCarga').hidden = false;
-          if (xmls.orig) $('filaTexto').hidden = false;
-          document.querySelectorAll('.pasarPag').forEach(x => x.hidden = false);   // (13-12) «Pasar página» y «Texto»: solo la cuenta admin
+          // (13-12) «Pasar página» y «Texto», solo para la cuenta admin y bajo el botón «Dev» del pie del mezclador
+          $('verDev').hidden = false;
+          const dev = v => { $('verDev').classList.toggle('on', v); $('verDev').setAttribute('aria-pressed', v); $('panelDev').hidden = !v; $('filaTexto').hidden = !v || !xmls.orig; try { localStorage.setItem('atril:dev', v ? '1' : '0'); } catch (e) {} };
+          $('verDev').onclick = () => dev($('panelDev').hidden);
+          dev((() => { try { return localStorage.getItem('atril:dev') === '1'; } catch (e) { return false; } })());
           sel.onchange = () => { guardar('letra', sel.value); location.reload(); };
         }
         capas.mia = (j.mia && j.mia.items) || []; capas.director = (j.director && j.director.items) || [];
