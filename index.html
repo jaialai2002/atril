@@ -230,15 +230,15 @@ body.gota-anot #paginas, body.gota-anot #paginas * { cursor: crosshair !importan
 #notaTexto { position: fixed; z-index: 45; min-width: 160px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--laton); background: #fffdf6; color: #1b1b1b;
   font: 500 15px 'IBM Plex Sans', sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.35); outline: none; }
 /* rotulador: marca la letra de mi voz (independiente del modo) */
-#rotulador { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
+#rotulador { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; margin-left: 4px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
 #rotulador:hover { border-color: var(--surco); }
 #rotulador.on { color: var(--tinta); background: var(--laton); border-color: var(--laton); }   /* activado: fondo dorado */
-#lineaMel { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
-#lineaMel svg { width: 17px; height: 17px; fill: currentColor; }
+#lineaMel { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
+#lineaMel svg { width: 16px; height: 16px; fill: currentColor; }
 #lineaMel:hover { border-color: var(--surco); }
 #lineaMel.on { color: var(--tinta); background: var(--laton); border-color: var(--laton); }
 .at-melodia { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; mix-blend-mode: multiply; }
-.ico-rot { width: 17px; height: 17px; fill: currentColor; }
+.ico-rot { width: 16px; height: 16px; fill: currentColor; }
 .ens-cab label { flex: none; margin-right: 0; white-space: nowrap; font: 600 12px var(--cuerpo); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
 .voz-sel { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; background: var(--consola); border: 1px solid var(--surco); border-radius: 7px; padding: 3px 2px 3px 7px; }
 .voz-sel i { width: 11px; height: 11px; border-radius: 2px; flex: none; background: var(--laton); }
@@ -842,7 +842,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-34';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.14-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
