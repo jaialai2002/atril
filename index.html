@@ -371,6 +371,30 @@ body.tema-azul aside .tira .vu { background: rgba(255,255,255,.04); }   /* el ca
 body.tema-azul aside h2, body.tema-azul aside .lbl, body.tema-azul aside .nota, body.tema-azul aside label, body.tema-azul aside .pie-b, body.tema-azul aside output { color: #fff; }
 body.tema-azul aside select { color: #fff; }
 body.tema-azul aside select option { color: #000; }
+/* (14-12) Tema «Claro» del mezclador (Dev): fondo claro translúcido, tarjetas blancas, textos oscuros; acentos azul de
+   la barra y dorado algo más hondo para que contraste sobre blanco */
+body.tema-claro aside { --surco: rgba(16,30,48,.14); --tenue: #556070; --texto: #16202e; --consola: #e9edf3; --laton: #b88a2e; color: #16202e; background: rgba(226, 230, 237, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-left-color: rgba(16,30,48,.12); box-shadow: -14px 0 34px rgba(0,0,0,.18); }
+body.tema-claro aside .ensayo, body.tema-claro aside .tira, body.tema-claro aside .general, body.tema-claro aside .metro, body.tema-claro aside .ancho { background: rgba(255,255,255,.94); border-color: rgba(16,30,48,.1); box-shadow: 0 1px 3px rgba(16,30,48,.08); }
+body.tema-claro aside .seg { border-color: rgba(16,30,48,.16); }
+body.tema-claro aside .seg button { color: #3c4656; }
+body.tema-claro aside .seg button.on { background: #101e30; color: #fff; }
+body.tema-claro aside .separacion .seg { background: rgba(255,255,255,.9); }
+body.tema-claro aside h2, body.tema-claro aside .lbl, body.tema-claro aside .separacion .lbl { color: #2b3545; }
+body.tema-claro aside h2 button, body.tema-claro #reponer { color: #101e30; }
+body.tema-claro aside select { color: #16202e; }
+body.tema-claro aside .voz-sel { background: #eef1f6; }
+body.tema-claro aside input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--c, var(--laton)) var(--p, 0%), #d3d9e2 var(--p, 0%)); }
+body.tema-claro aside input[type=range]::-moz-range-track { background: linear-gradient(to right, var(--c, var(--laton)) var(--p, 0%), #d3d9e2 var(--p, 0%)); }
+body.tema-claro aside input[type=range]::-webkit-slider-thumb { background: #fff; box-shadow: 0 0 0 1px rgba(16,30,48,.25), 0 1px 3px rgba(0,0,0,.25); }
+body.tema-claro aside input[type=range]::-moz-range-thumb { background: #fff; box-shadow: 0 0 0 1px rgba(16,30,48,.25), 0 1px 3px rgba(0,0,0,.25); }
+body.tema-claro aside rect[fill="#2c3039"] { fill: #dde2ea; }
+body.tema-claro aside .tira .vu { background: rgba(16,30,48,.05); }
+body.tema-claro aside .tira .botones .m { color: #16202e; }
+body.tema-claro aside .tira .botones .s.on { color: #fff; }
+body.tema-claro aside #rotulador.on, body.tema-claro aside #lineaMel.on { color: #fff; }
+body.tema-claro aside .pop-atajos { color: #16181d; }
+body.tema-claro aside #letra { background: #eef1f6; color: #16202e; }
+body.tema-claro aside #letra option { background: #fff; color: #16202e; }
 #zonaDev { display: grid; gap: 8px; margin: 6px 0 4px; padding: 10px 0 8px; border-top: 1px dashed var(--surco); }
 #zonaDev .seg button:disabled { opacity: .4; cursor: default; }
 #textoUna { margin: -4px 0 0; font-size: 10.5px; }
@@ -742,6 +766,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         <div class="seg" role="group" aria-label="Colores del mezclador">
           <button data-tema="oscuro" title="Tarjetas casi negras sobre fondo gris">Oscuro</button>
           <button data-tema="azul" title="De serie: tarjetas del azul de la barra, fondo más claro y azulado, textos en blanco">Azulado</button>
+          <button data-tema="claro" title="Fondo claro, tarjetas blancas y textos oscuros">Claro</button>
         </div>
       </div>
       <p class="nota" id="tiemposCarga"></p>
@@ -842,7 +867,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.14-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.14-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -875,7 +900,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // (13-12) Azulado de serie para todos; solo se guarda lo que eliges a mano en Dev (clave nueva: la antigua se
     // guardaba sola al abrir y dejaría a todos en Oscuro)
     let t = 'azul'; try { t = localStorage.getItem('atril:tema2') || 'azul'; localStorage.removeItem('atril:tema'); } catch (e) {}
-    const poner = (v, guardarlo) => { t = v; document.body.classList.toggle('tema-azul', v === 'azul'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); if (guardarlo) try { localStorage.setItem('atril:tema2', v); } catch (e) {} };
+    const poner = (v, guardarlo) => { t = v; document.body.classList.toggle('tema-azul', v === 'azul'); document.body.classList.toggle('tema-claro', v === 'claro'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); if (guardarlo) try { localStorage.setItem('atril:tema2', v); } catch (e) {} };
     poner(t);
     document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => poner(b.dataset.tema, true));
   })();
