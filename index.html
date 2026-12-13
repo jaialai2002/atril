@@ -739,7 +739,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-11';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-12';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1505,7 +1505,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // La capa se conserva: la segunda vez sale al momento. Atrás del sistema (Android) también la cierra.
   if (!/claude/.test(location.hostname) && !modoManual) {
     let capa = null;
-    const cerrar = () => { if (!capa || capa.hidden) return; capa.hidden = true; document.body.classList.remove('con-manual'); };
+    const cerrar = () => { if (!capa || capa.hidden) return; capa.hidden = true; document.body.classList.remove('con-manual'); document.body.classList.add('plegado'); marcaMezclador(); };   // se vuelve a la obra con el mezclador cerrado
     // la capa se crea oculta (precarga de fondo) o al tocar el enlace; el iframe va preparando el manual mientras tanto
     const crearCapa = () => {
       if (capa) return;
