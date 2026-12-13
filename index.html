@@ -156,6 +156,7 @@ body.anotando .at-notas.editable [data-nid] { pointer-events: visiblePainted; }
 body.anotando #paginas, body.anotando #paginas svg { cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body.anotando.herr-texto #paginas { cursor: text; }
 body.anotando.herr-goma #paginas { cursor: cell; }
+body.anotando.herr-linea #paginas, body.anotando.herr-flecha #paginas { cursor: crosshair; }
 #notasBarra { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) scale(var(--antizoom, 1)); transform-origin: 50% 100%; z-index: 40;
   width: max-content; display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 18px; background: rgba(32, 35, 40, .95); border: 0;
   box-shadow: 0 8px 24px rgba(0,0,0,.6); font: 500 12px var(--sans, 'IBM Plex Sans', sans-serif); color: var(--texto); max-width: min(1120px, calc(100vw / var(--antizoom, 1) - 16px)); flex-wrap: wrap; justify-content: center; }
@@ -173,7 +174,9 @@ body.anotando.herr-goma #paginas { cursor: cell; }
 #notasBarra .muestra.on { border-color: #fff; background-clip: padding-box; }
 #notasBarra .muestra.cw { background: conic-gradient(#f33, #fc3, #3d3, #3cf, #36f, #c3f, #f33); border: 0; }
 #notasBarra .muestra.cw.on { box-shadow: 0 0 0 2px #fff; }
-#notasBarra .wd { height: 30px; padding: 0 10px; border-radius: 15px; border: 1px solid rgba(255,255,255,.18); font-size: 11.5px; }
+#notasBarra .wd { height: 26px; padding: 0 9px; border-radius: 13px; border: 1px solid rgba(255,255,255,.18); font-size: 11px; }
+/* cartuchos (las mías, director, Hecho…): más bajos y con letra algo menor que los botones de herramienta */
+#notasBarra button:not(.ib):not(.muestra):not(.wd) { height: 26px; min-width: 0; padding: 0 9px; border-radius: 13px; font-size: 11px; }
 #notasBarra .opw { display: flex; align-items: center; gap: 6px; padding: 0 2px 0 6px; }
 #notasBarra .opl { font-size: 11px; color: var(--tenue); white-space: nowrap; }
 #notasBarra .opl b { color: var(--texto); font-weight: 600; display: inline-block; min-width: 4.2ch; }
@@ -185,7 +188,7 @@ body.anotando.herr-goma #paginas { cursor: cell; }
 #notasBarra.nar .opw input { width: 160px; }
 #notasBarra .nb-et { color: var(--tenue); font-size: 11px; margin: 0 2px; }
 #nbEstado { color: var(--tenue); font: 11px var(--mono); min-width: 64px; text-align: center; }
-#nbHecho { background: var(--laton) !important; color: var(--tinta) !important; font-weight: 600 !important; }
+#nbHecho { background: var(--laton) !important; color: var(--tinta) !important; font-weight: 600 !important; margin-left: 4px; }
 /* selector de color (el de Notas de Repertoriüm, al estilo de Vista Previa del iPad) */
 #kp{position:fixed;z-index:60;width:min(272px,calc(100vw - 12.8px));background:rgba(44,46,52,.97);backdrop-filter:blur(14.4px);-webkit-backdrop-filter:blur(14.4px);color:#f2f2f4;border-radius:22.4px;padding:11.2px 12.8px 12.8px;box-shadow:0 14.4px 40px rgba(0,0,0,.55),0 0 0 .4px #ffffff1f;font:500 11px var(--sans,'IBM Plex Sans',sans-serif);--chk:repeating-conic-gradient(#d8d8d8 0 25%,#fff 0 50%) 0 0/9.6px 9.6px}
 #kp[hidden]{display:none}
@@ -776,7 +779,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-16';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-17';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2502,6 +2505,14 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       }
       const u = pts[pts.length - 1]; return d + 'L' + u[0].toFixed(1) + ' ' + u[1].toFixed(1);
     }
+    // punta de flecha al final de una línea (dos trazos de ~28° desde la punta)
+    function punta(pts, sw, h) {
+      const [x1, y1] = pts[pts.length - 2] || pts[0], [x2, y2] = pts[pts.length - 1];
+      const L = Math.hypot(x2 - x1, y2 - y1); if (!L) return '';
+      const len = Math.min(L * .45, Math.max(h * .45, sw * 4)), an = Math.atan2(y2 - y1, x2 - x1), ab = .5;
+      const p = s => (x2 - len * Math.cos(an + s * ab)).toFixed(1) + ' ' + (y2 - len * Math.sin(an + s * ab)).toFixed(1);
+      return 'M' + p(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'L' + p(-1);
+    }
     function elemento(it, c) {
       const s = sitio(it); if (!s) return null;
       const { g } = s;
@@ -2509,8 +2520,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         const pts = it.p.map(q => [g.x0 + q[0] * g.w, g.y0 + q[1] * g.h]);
         const pres = it.p.reduce((a, q) => a + (q[2] == null ? .5 : q[2]), 0) / it.p.length;
         const el = document.createElementNS(NS, 'path');
-        el.setAttribute('d', camino(pts));
-        el.style.stroke = it.c; el.style.strokeWidth = (it.w * g.h * (.6 + .8 * pres)).toFixed(1);   // con style: el CSS de la partitura no lo pisa
+        const sw = it.w * g.h * (.6 + .8 * pres);
+        el.setAttribute('d', camino(pts) + (it.f === 'f' ? punta(pts, sw, g.h) : ''));
+        el.style.stroke = it.c; el.style.strokeWidth = sw.toFixed(1);   // con style: el CSS de la partitura no lo pisa
         if (it.o != null && it.o < 1) el.style.opacity = it.o;
         el.setAttribute('data-nid', it.id); el.setAttribute('data-ncapa', c);
         return { el, pm: s.pm };
@@ -2555,6 +2567,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const ico = {
       lapiz: '<svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14.5 6.1l3.4 3.4"/></svg>',
       texto: '<svg viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg>',
+      linea: '<svg viewBox="0 0 24 24"><path d="M5 19 19 5"/></svg>',
+      flecha: '<svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><path d="M10.5 5H19v8.5"/></svg>',
       goma: '<svg viewBox="0 0 24 24"><path d="M8.5 19.5 3.8 14.8a2 2 0 0 1 0-2.8l8.4-8.4a2 2 0 0 1 2.8 0l5.4 5.4a2 2 0 0 1 0 2.8l-7.7 7.7z"/><path d="M8 11l6 6"/><path d="M13 20h7"/></svg>',
       deshacer: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
       gota: '<svg viewBox="0 0 24 24"><path d="M19 3a2.1 2.1 0 0 1 0 3l-2 2 1 1-2 2-1-1-7 7H5v-3l7-7-1-1 2-2 1 1 2-2a2.1 2.1 0 0 1 3 0z"/></svg>',
@@ -2566,7 +2580,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     document.body.appendChild(barra);
     function pintarBarra() {
       barra.innerHTML =
-        '<div class="nb">' + ['lapiz', 'texto', 'goma'].map(h => '<button data-herr="' + h + '" class="ib' + (herr === h ? ' on' : '') + '" title="' + { lapiz: 'Lápiz', texto: 'Texto: toca donde quieras escribir; arrastra un texto para moverlo, tócalo para cambiarlo', goma: 'Goma: toca o arrastra sobre lo que quieras borrar' }[h] + '">' + ico[h] + '</button>').join('') + '</div>' +
+        '<div class="nb">' + ['lapiz', 'linea', 'flecha', 'texto', 'goma'].map(h => '<button data-herr="' + h + '" class="ib' + (herr === h ? ' on' : '') + '" title="' + { lapiz: 'Lápiz', linea: 'Línea: arrastra de un punto a otro', flecha: 'Flecha: arrastra desde el inicio hasta la punta', texto: 'Texto: toca donde quieras escribir; arrastra un texto para moverlo, tócalo para cambiarlo', goma: 'Goma: toca o arrastra sobre lo que quieras borrar' }[h] + '">' + ico[h] + '</button>').join('') + '</div>' +
         '<div class="nb">' + COLORES.concat(COLORES.includes(colorLibre) ? [] : [colorLibre]).map(c => '<button class="muestra' + (c === color ? ' on' : '') + '" data-color="' + c + '" style="background:' + c + '" title="' + (COLORES.includes(c) ? 'Color' : 'Tu último color') + '" aria-label="Color ' + c + '"></button>').join('')
           + '<button class="muestra cw' + (COLORES.includes(color) || color === colorLibre ? '' : ' on') + '" id="nbMasCol" title="Más colores y opacidad" aria-label="Más colores y opacidad"></button></div>'
           + '<div class="nb"><button class="wd opb" id="nbOpb" aria-label="Opacidad">' + opac + '%</button><span class="opw" id="nbOpw"><span class="opl">Opacidad <b id="nbOpacV">' + opac + ' %</b></span><input type="range" id="nbOpac" min="10" max="100" step="5" value="' + opac + '" aria-label="Opacidad"></span></div>' +
@@ -2715,7 +2729,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 
     function clasesCuerpo() {
       document.body.classList.toggle('anotando', anotando);
-      ['lapiz', 'texto', 'goma'].forEach(h => document.body.classList.toggle('herr-' + h, anotando && herr === h));
+      ['lapiz', 'linea', 'flecha', 'texto', 'goma'].forEach(h => document.body.classList.toggle('herr-' + h, anotando && herr === h));
       $('paginas').querySelectorAll('g.at-notas').forEach(g => g.classList.toggle('editable', anotando));
     }
     function modoAnotar(si) {
@@ -2814,7 +2828,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       if (opac < 100) el.style.opacity = opac / 100;
       capaSvg(pm, capa).appendChild(el);
       const inv = pm.getScreenCTM().inverse();
-      trazo = { pm, el, inv, id: e.pointerId, pts: [[p.x, p.y, e.pointerType === 'mouse' ? .5 : (e.pressure || .5)]], h, raf: 0 };
+      const recta = herr === 'linea' || herr === 'flecha' ? herr : null;
+      if (recta) el.style.strokeWidth = (GROSOR[grosor] * h).toFixed(1);
+      trazo = { pm, el, inv, id: e.pointerId, pts: recta ? [[p.x, p.y, .5], [p.x, p.y, .5]] : [[p.x, p.y, e.pointerType === 'mouse' ? .5 : (e.pressure || .5)]], h, raf: 0, recta };
       try { $('paginas').setPointerCapture(e.pointerId); } catch (er) {}
     }, true);
     $('paginas').addEventListener('pointermove', e => {
@@ -2833,6 +2849,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         if (!trazo.movido && Math.hypot(e.clientX - trazo.cx, e.clientY - trazo.cy) < 6) return;
         trazo.movido = true;
         trazo.el.setAttribute('x', trazo.x + b.x - a.x); trazo.el.setAttribute('y', trazo.y + b.y - a.y);
+        return;
+      }
+      if (trazo.recta) {   // línea o flecha: del punto de inicio al dedo
+        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(trazo.inv), t = trazo;
+        t.pts[1] = [p.x, p.y, .5];
+        if (!t.raf) t.raf = requestAnimationFrame(() => { t.raf = 0; t.el.setAttribute('d', camino(t.pts) + (t.recta === 'flecha' ? punta(t.pts, GROSOR[grosor] * t.h, t.h) : '')); });
         return;
       }
       let evs = [e]; try { if (e.getCoalescedEvents) { const c = e.getCoalescedEvents(); if (c.length) evs = c; } } catch (er) {}
@@ -2870,13 +2892,14 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         return;
       }
       if (t.raf) cancelAnimationFrame(t.raf);
+      if (t.recta && Math.hypot(t.pts[1][0] - t.pts[0][0], t.pts[1][1] - t.pts[0][1]) < t.h * .15) { t.el.remove(); return; }   // un toque: nada
       // anclaje: el compás y pentagrama del centro del trazo
       const xs = t.pts.map(q => q[0]), ys = t.pts.map(q => q[1]);
       const a = anclar(t.pm, (Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2);
       t.el.remove();
       if (!a) return;
       antesDeCambiar(capa);
-      capas[capa].push({ id: nid(), t: 'l', k: a.k, n: a.n, s: a.s, c: color, ...(opac < 100 ? { o: opac / 100 } : {}), w: GROSOR[grosor],
+      capas[capa].push({ id: nid(), t: 'l', k: a.k, n: a.n, s: a.s, c: color, ...(opac < 100 ? { o: opac / 100 } : {}), w: GROSOR[grosor], ...(t.recta ? { f: t.recta === 'flecha' ? 'f' : 'r' } : {}),
         p: t.pts.map(q => [+((q[0] - a.g.x0) / a.g.w).toFixed(4), +((q[1] - a.g.y0) / a.g.h).toFixed(4), +q[2].toFixed(2)]) });
       pintarNotas(); cambiado(capa);
     };

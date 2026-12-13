@@ -82,7 +82,9 @@ function limpiar($it) {
       $p[] = [num($q[0], -50, 50), num($q[1], -50, 50), num($q[2] ?? .5, 0, 1, 2)];
     }
     if (count($p) < 1) return null;
-    return $base + ['w' => num($it['w'] ?? .03, .005, .5), 'p' => $p];
+    $r = $base + ['w' => num($it['w'] ?? .03, .005, .5), 'p' => $p];
+    if (in_array($it['f'] ?? '', ['r', 'f'], true)) $r['f'] = $it['f'];   // línea recta («r») o flecha («f»), del Atril 13-12
+    return $r;
   }
   if ($t === 'x') {   // texto
     $txt = trim(mb_substr((string) ($it['x'] ?? ''), 0, 300));
