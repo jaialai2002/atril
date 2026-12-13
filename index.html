@@ -142,10 +142,12 @@ main { position: relative; }
 aside { position: fixed; top: calc(var(--alto-cab, 66px) * var(--rezoom, 1)); zoom: var(--antizoom, 1); right: 0; bottom: 0; z-index: 5; width: min(320px, 100vw); background: rgba(32, 35, 42, .75); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-left: 1px solid var(--surco); box-shadow: -14px 0 34px rgba(0,0,0,.35); overflow: auto; padding: 12px 12px 20px; display: flex; flex-direction: column; gap: 10px; transition: transform .25s ease, visibility .25s; }
 aside h2 { margin: 0; font: 600 10.5px var(--cuerpo); letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); display: flex; justify-content: space-between; align-items: center; }
 aside h2 button { font: 500 11px var(--cuerpo); letter-spacing: 0; text-transform: none; border: 0; background: none; color: var(--laton); padding: 0; }
-.ensayo { display: grid; gap: 8px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); border-radius: 9px; padding: 9px 9px 8px 11px; font-size: 12px; }
+.ensayo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); border-radius: 9px; padding: 9px 9px 8px 11px; font-size: 12px; }
 .ensayo[hidden] { display: none; }
 /* cabecera del ensayo: «MI VOZ» + selector con el color de la voz + rotulador */
-.ens-cab { display: flex; align-items: center; gap: 8px; }
+.ens-cab { display: flex; align-items: center; gap: 6px; min-width: 0; }
+/* (13-12) que «Mi voz» y Todas/Destacar/Excluir/Aislar quepan en la tarjeta (se salían por la derecha y cortaban el rotulador) */
+.ensayo > .seg button { padding-left: 2px; padding-right: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* anotaciones: capa encima de la partitura (lápiz y texto); barra de herramientas abajo mientras se anota */
 .at-notas { pointer-events: none; }
 .at-notas path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -228,19 +230,19 @@ body.gota-anot #paginas, body.gota-anot #paginas * { cursor: crosshair !importan
 #notaTexto { position: fixed; z-index: 45; min-width: 160px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--laton); background: #fffdf6; color: #1b1b1b;
   font: 500 15px 'IBM Plex Sans', sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.35); outline: none; }
 /* rotulador: marca la letra de mi voz (independiente del modo) */
-#rotulador { flex: none; display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
+#rotulador { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
 #rotulador:hover { border-color: var(--surco); }
-#rotulador.on { color: var(--laton); background: var(--consola); border-color: var(--surco); }
-#lineaMel { flex: none; display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
+#rotulador.on { color: var(--tinta); background: var(--laton); border-color: var(--laton); }   /* activado: fondo dorado */
+#lineaMel { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--texto); cursor: pointer; }
 #lineaMel svg { width: 17px; height: 17px; fill: currentColor; }
 #lineaMel:hover { border-color: var(--surco); }
-#lineaMel.on { color: var(--laton); background: var(--consola); border-color: var(--surco); }
+#lineaMel.on { color: var(--tinta); background: var(--laton); border-color: var(--laton); }
 .at-melodia { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; mix-blend-mode: multiply; }
 .ico-rot { width: 17px; height: 17px; fill: currentColor; }
-.ens-cab label { flex: none; margin-right: 4px; white-space: nowrap; font: 600 12px var(--cuerpo); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
-.voz-sel { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: var(--consola); border: 1px solid var(--surco); border-radius: 7px; padding: 3px 4px 3px 8px; }
+.ens-cab label { flex: none; margin-right: 0; white-space: nowrap; font: 600 12px var(--cuerpo); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
+.voz-sel { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; background: var(--consola); border: 1px solid var(--surco); border-radius: 7px; padding: 3px 2px 3px 7px; }
 .voz-sel i { width: 11px; height: 11px; border-radius: 2px; flex: none; background: var(--laton); }
-.voz-sel select { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 2px; font: 600 12px var(--cuerpo); letter-spacing: .06em; text-transform: uppercase; color: var(--texto); cursor: pointer; }
+.voz-sel select { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 1px; font: 600 11.5px var(--cuerpo); letter-spacing: .02em; text-transform: uppercase; color: var(--texto); cursor: pointer; }
 .voz-sel select option { text-transform: none; letter-spacing: 0; font-weight: 400; }
 /* «Mezcla original» con un icono de auriculares delante, del mismo color que el texto */
 #reponer { display: inline-flex; align-items: center; gap: 5px; }
@@ -249,7 +251,7 @@ body.gota-anot #paginas, body.gota-anot #paginas * { cursor: crosshair !importan
 .cab-mezcla > span { display: flex; align-items: center; gap: 9px; }
 .ico-mez { width: 30px; height: 20px; fill: var(--texto); }
 .ensayo .seg button { padding: 4px 6px; font-size: 11.5px; }
-.ensayo .seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); }
+.ensayo .seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; }
 .grupo { display: flex; flex-direction: column; gap: 5px; }
 /* metrónomo: clic en cada pulso (sigue los compases medidos en el audio) y cuenta previa de un compás */
 .metro { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 7px 10px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); border-radius: 9px; padding: 8px 9px 8px 11px; font-size: 12px; }
@@ -840,7 +842,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-32';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-34';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
