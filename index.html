@@ -157,25 +157,65 @@ body.anotando #paginas, body.anotando #paginas svg { cursor: crosshair; touch-ac
 body.anotando.herr-texto #paginas { cursor: text; }
 body.anotando.herr-goma #paginas { cursor: cell; }
 #notasBarra { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) scale(var(--antizoom, 1)); transform-origin: 50% 100%; z-index: 40;
-  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 14px; background: rgba(28, 30, 34, .96); border: 1px solid var(--surco);
-  box-shadow: 0 10px 30px rgba(0,0,0,.45); font: 500 12px var(--sans, 'IBM Plex Sans', sans-serif); color: var(--texto); max-width: calc(100vw / var(--antizoom, 1) - 20px); flex-wrap: wrap; justify-content: center; }
+  width: max-content; display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 18px; background: rgba(32, 35, 40, .95); border: 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,.6); font: 500 12px var(--sans, 'IBM Plex Sans', sans-serif); color: var(--texto); max-width: min(1120px, calc(100vw / var(--antizoom, 1) - 16px)); flex-wrap: wrap; justify-content: center; }
+/* (13-12) misma barra que Notas de Repertoriüm: botones redondos de 34 px, puntos de color de 22 px, separadores */
 #notasBarra[hidden] { display: none; }
-#notasBarra .nb { display: flex; gap: 3px; align-items: center; }
-#notasBarra .nb + .nb { padding-left: 8px; border-left: 1px solid var(--surco); }
-#notasBarra button { height: 30px; min-width: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--texto); font: inherit; cursor: pointer; display: grid; place-items: center; }
-#notasBarra button:hover { border-color: var(--surco); }
-#notasBarra button.on { border-color: var(--laton); color: var(--laton); background: var(--consola); }
-#notasBarra button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#notasBarra .muestra { width: 22px; min-width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
-#notasBarra .muestra.on { border-color: var(--texto); background: none; }
-#notasBarra .muestra i { display: block; width: 14px; height: 14px; border-radius: 50%; }
-#notasBarra .muestra.libre { position: relative; display: inline-grid; place-items: center; cursor: pointer; }
-#notasBarra .muestra.libre i { background: conic-gradient(#e33, #ec3, #3c5, #3be, #36e, #c3e, #e33); }
-#notasBarra .muestra.libre input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
-#notasBarra .nb-op input[type=range] { width: 90px; accent-color: var(--laton); }
-#notasBarra .nb-et { color: var(--tenue); font-size: 11px; margin-right: 2px; }
+#notasBarra .nb { display: flex; gap: 2px; align-items: center; position: relative; }
+#notasBarra .nb + .nb::before { content: ''; width: 1px; height: 28px; background: var(--surco); margin: 0 4px; flex: none; }
+#notasBarra button { height: 34px; min-width: 34px; padding: 0 10px; border-radius: 17px; border: 0; background: none; color: var(--texto); font: inherit; cursor: pointer; display: grid; place-items: center; flex: none; }
+#notasBarra button:hover { background: rgba(255,255,255,.08); }
+#notasBarra button.on { color: #fff; background: var(--laton-hondo, #7a5a17); }
+#notasBarra button.ib { width: 34px; padding: 0; }
+#notasBarra button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#notasBarra .muestra { width: 22px; min-width: 22px; height: 22px; padding: 0; margin: 0 1px; border-radius: 50%; border: 2px solid transparent; background-clip: padding-box; }
+#notasBarra .muestra:hover { background-clip: padding-box; filter: brightness(1.12); }
+#notasBarra .muestra.on { border-color: #fff; background-clip: padding-box; }
+#notasBarra .muestra.cw { background: conic-gradient(#f33, #fc3, #3d3, #3cf, #36f, #c3f, #f33); border: 0; }
+#notasBarra .muestra.cw.on { box-shadow: 0 0 0 2px #fff; }
+#notasBarra .wd { height: 30px; padding: 0 10px; border-radius: 15px; border: 1px solid rgba(255,255,255,.18); font-size: 11.5px; }
+#notasBarra .opw { display: flex; align-items: center; gap: 6px; padding: 0 2px 0 6px; }
+#notasBarra .opl { font-size: 11px; color: var(--tenue); white-space: nowrap; }
+#notasBarra .opl b { color: var(--texto); font-weight: 600; display: inline-block; min-width: 4.2ch; }
+#notasBarra .opw input { width: 92px; accent-color: var(--laton); }
+#notasBarra .opb { display: none; }
+#notasBarra.nar .opb { display: grid; }
+#notasBarra.nar .opw { display: none; position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); background: rgba(32,35,40,.97); padding: 10px 14px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+#notasBarra.nar .opw.open { display: flex; }
+#notasBarra.nar .opw input { width: 160px; }
+#notasBarra .nb-et { color: var(--tenue); font-size: 11px; margin: 0 2px; }
 #nbEstado { color: var(--tenue); font: 11px var(--mono); min-width: 64px; text-align: center; }
 #nbHecho { background: var(--laton) !important; color: var(--tinta) !important; font-weight: 600 !important; }
+/* selector de color (el de Notas de Repertoriüm, al estilo de Vista Previa del iPad) */
+#kp{position:fixed;z-index:60;width:min(272px,calc(100vw - 12.8px));background:rgba(44,46,52,.97);backdrop-filter:blur(14.4px);-webkit-backdrop-filter:blur(14.4px);color:#f2f2f4;border-radius:22.4px;padding:11.2px 12.8px 12.8px;box-shadow:0 14.4px 40px rgba(0,0,0,.55),0 0 0 .4px #ffffff1f;font:500 11px var(--sans,'IBM Plex Sans',sans-serif);--chk:repeating-conic-gradient(#d8d8d8 0 25%,#fff 0 50%) 0 0/9.6px 9.6px}
+#kp[hidden]{display:none}
+#kp button{cursor:pointer;font:inherit}
+#kp svg{width:14.4px;height:14.4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#kp .kph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#kp .kph b{font-size:14px;font-weight:600}
+#kp .kpe{width:30.4px;height:30.4px;border-radius:50%;border:0;background:#ffffff14;color:#f2f2f4;display:grid;place-items:center;padding:0}
+#kp .kps{display:flex;background:#ffffff12;border-radius:9.6px;padding:2.4px;margin-bottom:9.6px}#kp .kps button{flex:1;border:0;background:none;color:#d6d6da;font-size:11.5px;padding:5.6px 3.2px;border-radius:7.2px}#kp .kps button.on{background:#ffffff26;color:#fff;font-weight:600;box-shadow:0 1px 2.4px #0005}
+#kp .kpb[hidden]{display:none}
+#kp .kpg{display:grid;grid-template-columns:repeat(12,1fr);border-radius:9.6px;overflow:hidden}#kp .kpg button{aspect-ratio:1;border:0;padding:0;position:relative}#kp .kpg button.on{outline:2px solid #fff;outline-offset:-2.4px;border-radius:3.2px;z-index:1}
+#kp .kpe2{position:relative;border-radius:9.6px;overflow:hidden;touch-action:none}#kp .kpe2 canvas{display:block;width:100%;height:152px}
+#kp .kpcur{position:absolute;width:17.6px;height:17.6px;margin:-8.8px 0 0 -8.8px;border-radius:50%;border:2.4px solid #fff;box-shadow:0 1px 3.2px #0008;background:var(--kc);pointer-events:none}
+#kp .kpr{display:grid;grid-template-columns:1fr 46.4px;grid-template-rows:auto auto;gap:1.6px 8px;margin-bottom:6.4px}#kp .kpr span{grid-column:1/-1;font-size:8.8px;font-weight:600;letter-spacing:.04em;color:#bdbdc4;text-transform:uppercase}
+#kp input[type=range]{-webkit-appearance:none;appearance:none;display:block;height:24px;border-radius:12px;margin:0;background:var(--g);width:100%}
+#kp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20.8px;height:20.8px;border-radius:50%;background:transparent;border:2.8px solid #fff;box-shadow:0 1px 3.2px #0008}
+#kp input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:transparent;border:2.8px solid #fff;box-shadow:0 1px 3.2px #0008}
+#kp input[type=number],#kp input[type=text]{background:#ffffff14;border:0;color:#fff;border-radius:8px;height:24px;text-align:center;font-size:12px;padding:0 3.2px;width:100%;-moz-appearance:textfield}
+#kp input::-webkit-inner-spin-button{-webkit-appearance:none}
+#kp .kph2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:1.6px}#kp .kph2 span{color:#8fb8ff;font-size:11.5px}#kp .kph2 input{width:76.8px;letter-spacing:.06em}
+#kp .kpo{margin-top:9.6px}#kp .kpol{display:block;font-size:8.8px;font-weight:600;letter-spacing:.04em;color:#bdbdc4;text-transform:uppercase;margin-bottom:3.2px}
+#kp .kpor{display:grid;grid-template-columns:1fr 41.6px 9.6px;gap:4.8px;align-items:center}#kp .kpor i{font-style:normal;color:#bdbdc4}
+#kp .kpot{height:24px;border-radius:12px;background:var(--chk);overflow:hidden}#kp .kpos{--g:linear-gradient(to right,transparent,var(--kc))}
+#kp .kpf{display:flex;align-items:center;gap:9.6px;margin-top:11.2px;padding-top:9.6px;border-top:1px solid #ffffff1a}
+#kp .kpm{flex:none;width:51.2px;height:51.2px;border-radius:11.2px;overflow:hidden;position:relative;box-shadow:0 0 0 .4px #ffffff30}
+#kp .kpm i{position:absolute;inset:0}#kp .kpm i:first-child{background:linear-gradient(var(--kca),var(--kca)),#1c1c1e;clip-path:polygon(0 0,100% 0,0 100%)}#kp .kpm i:last-child{background:linear-gradient(var(--kca),var(--kca)),#fff;clip-path:polygon(100% 0,100% 100%,0 100%)}
+#kp .kpsv{display:flex;flex-wrap:wrap;gap:6.4px;align-items:center}
+#kp .kpsw{width:25.6px;height:25.6px;border-radius:50%;border:0;padding:0;background:linear-gradient(135deg,var(--sc) 50%,transparent 50%),linear-gradient(var(--sa),var(--sa)),var(--chk)}
+#kp .kpsw.on{box-shadow:0 0 0 2px #2c2e34,0 0 0 3.6px #fff}
+#kp .kpadd{width:25.6px;height:25.6px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;padding:0}
+body.gota-anot #paginas, body.gota-anot #paginas * { cursor: crosshair !important; }
 #notaTexto { position: fixed; z-index: 45; min-width: 160px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--laton); background: #fffdf6; color: #1b1b1b;
   font: 500 15px 'IBM Plex Sans', sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.35); outline: none; }
 /* rotulador: marca la letra de mi voz (independiente del modo) */
@@ -736,7 +776,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-15';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-16';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -749,7 +789,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       ultimo = Date.now();
       try {
         const t = await (await fetch('/index.html?p=' + Date.now(), { cache: 'no-store' })).text();
-        const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
+        const v = (t.match(/const VERSION = '2026.12.13-16']+)'/) || [])[1];
         if (!v || v === VERSION || ocupado()) return;
         const enObra = /^\/[a-z0-9-]+\/?$/.test(location.pathname) && location.pathname !== '/' || /^#[a-z0-9-]+$/.test(location.hash);
         if (enObra) return location.reload();
@@ -2378,15 +2418,21 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   (function anotaciones() {
     if (modoManual || !idPedido) return;
     const NS = 'http://www.w3.org/2000/svg';
-    const COLORES = ['#c0283f', '#1f5fbf', '#1e8a4c', '#1b1b1b'];
-    const GROSOR = { fino: .045, grueso: .11 };
+    // (13-12) color, grosor, opacidad, tamaño de letra y colores guardados: los mismos en todas las obras (como en Repertoriüm)
+    const leerN = (k, d) => { try { const v = localStorage.getItem('atril:' + k); if (v) return JSON.parse(v); } catch (e) {} return leer(k, d); };
+    const guardarN = (k, v) => { if (modoManual) return; try { localStorage.setItem('atril:' + k, JSON.stringify(v)); } catch (e) {} };
+    // (13-12) los mismos colores y grosores que Notas de Repertoriüm
+    const COLORES = ['#111111', '#d2352b', '#1f5fd6', '#1b8a4a', '#f5c400', '#8e44ad'];
+    const GROSOR = { fino: .045, medio: .075, grueso: .11 }, GROSORES = ['fino', 'medio', 'grueso'];
+    const NOMBRE_GROSOR = { fino: 'Fino', medio: 'Medio', grueso: 'Grueso' };
     const capas = { mia: [], director: [] };
     let admin = false, anotando = false, herr = 'lapiz', penVisto = false;
-    let capa = leer('notasCapa', 'mia'), color = leer('notasColor', COLORES[0]), grosor = leer('notasGrosor', 'fino');
+    let capa = leer('notasCapa', 'mia'), color = leerN('notasColor', COLORES[1]), grosor = leerN('notasGrosor', 'fino');
+    if (!GROSOR[grosor]) grosor = 'fino';
     // color libre (selector del sistema; el último elegido queda como una muestra más) y opacidad, de 10 a 100 %
-    let colorLibre = leer('notasColorLibre', '#8a3ffc'), opac = Math.min(100, Math.max(10, +leer('notasOpac', 100) || 100));
+    let colorLibre = leerN('notasColorLibre', '#8a3ffc'), opac = Math.min(100, Math.max(10, +leerN('notasOpac', 100) || 100));
     const TAMS = [.6, .8, 1, 1.3, 1.7, 2.2];   // tamaño del texto (× el normal)
-    let tamTexto = TAMS.includes(+leer('notasTam', 1)) ? +leer('notasTam', 1) : 1;
+    let tamTexto = TAMS.includes(+leerN('notasTam', 1)) ? +leerN('notasTam', 1) : 1;
     let ver = Object.assign({ mia: true, director: true }, leer('notasVer', {}));
     const historia = [];     // para deshacer: {capa, items}
     const pendiente = {};    // capa -> temporizador de guardado
@@ -2510,40 +2556,44 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       lapiz: '<svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14.5 6.1l3.4 3.4"/></svg>',
       texto: '<svg viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg>',
       goma: '<svg viewBox="0 0 24 24"><path d="M8.5 19.5 3.8 14.8a2 2 0 0 1 0-2.8l8.4-8.4a2 2 0 0 1 2.8 0l5.4 5.4a2 2 0 0 1 0 2.8l-7.7 7.7z"/><path d="M8 11l6 6"/><path d="M13 20h7"/></svg>',
-      deshacer: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'
+      deshacer: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+      gota: '<svg viewBox="0 0 24 24"><path d="M19 3a2.1 2.1 0 0 1 0 3l-2 2 1 1-2 2-1-1-7 7H5v-3l7-7-1-1 2-2 1 1 2-2a2.1 2.1 0 0 1 3 0z"/></svg>',
+      cerrar: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+      mas: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
     };
     const barra = document.createElement('div');
     barra.id = 'notasBarra'; barra.hidden = true;
     document.body.appendChild(barra);
     function pintarBarra() {
       barra.innerHTML =
-        '<div class="nb">' + ['lapiz', 'texto', 'goma'].map(h => '<button data-herr="' + h + '" class="' + (herr === h ? 'on' : '') + '" title="' + { lapiz: 'Lápiz', texto: 'Texto: toca donde quieras escribir; arrastra un texto para moverlo, tócalo para cambiarlo', goma: 'Goma: toca o arrastra sobre lo que quieras borrar' }[h] + '">' + ico[h] + '</button>').join('') + '</div>' +
-        '<div class="nb">' + COLORES.map(c => '<button class="muestra' + (c === color ? ' on' : '') + '" data-color="' + c + '" title="Color"><i style="background:' + c + '"></i></button>').join('')
-          + '<button class="muestra' + (color === colorLibre && !COLORES.includes(color) ? ' on' : '') + '" data-color="' + colorLibre + '" title="Tu último color"><i style="background:' + colorLibre + '"></i></button>'
-          + '<label class="muestra libre" title="Elegir otro color"><i></i><input type="color" id="nbColor" value="' + colorLibre + '"></label></div>'
-          + '<div class="nb nb-op"><span class="nb-et">Opacidad</span><input type="range" id="nbOpac" min="10" max="100" step="5" value="' + opac + '" aria-label="Opacidad"><span class="nb-et" id="nbOpacV">' + opac + ' %</span></div>' +
+        '<div class="nb">' + ['lapiz', 'texto', 'goma'].map(h => '<button data-herr="' + h + '" class="ib' + (herr === h ? ' on' : '') + '" title="' + { lapiz: 'Lápiz', texto: 'Texto: toca donde quieras escribir; arrastra un texto para moverlo, tócalo para cambiarlo', goma: 'Goma: toca o arrastra sobre lo que quieras borrar' }[h] + '">' + ico[h] + '</button>').join('') + '</div>' +
+        '<div class="nb">' + COLORES.concat(COLORES.includes(colorLibre) ? [] : [colorLibre]).map(c => '<button class="muestra' + (c === color ? ' on' : '') + '" data-color="' + c + '" style="background:' + c + '" title="' + (COLORES.includes(c) ? 'Color' : 'Tu último color') + '" aria-label="Color ' + c + '"></button>').join('')
+          + '<button class="muestra cw' + (COLORES.includes(color) || color === colorLibre ? '' : ' on') + '" id="nbMasCol" title="Más colores y opacidad" aria-label="Más colores y opacidad"></button></div>'
+          + '<div class="nb"><button class="wd opb" id="nbOpb" aria-label="Opacidad">' + opac + '%</button><span class="opw" id="nbOpw"><span class="opl">Opacidad <b id="nbOpacV">' + opac + ' %</b></span><input type="range" id="nbOpac" min="10" max="100" step="5" value="' + opac + '" aria-label="Opacidad"></span></div>' +
         (herr === 'texto'
           ? '<div class="nb"><button data-tam="-1" title="Letra más pequeña (la del texto que editas, o la de los nuevos)">A−</button><span class="nb-et" id="nbTam">' + Math.round(tamaTexto() * 100) + ' %</span><button data-tam="1" title="Letra más grande">A+</button></div>'
-          : '<div class="nb"><button data-grosor="fino" class="' + (grosor === 'fino' ? 'on' : '') + '" title="Trazo fino">fino</button><button data-grosor="grueso" class="' + (grosor === 'grueso' ? 'on' : '') + '" title="Trazo grueso">grueso</button></div>') +
-        '<div class="nb"><button id="nbDeshacer" title="Deshacer (⌘Z)">' + ico.deshacer + '</button></div>' +
+          : '<div class="nb"><button class="wd" id="nbGrosor" title="Grosor del trazo (toca para cambiar)">' + NOMBRE_GROSOR[grosor] + '</button></div>') +
+        '<div class="nb"><button class="ib" id="nbDeshacer" title="Deshacer (⌘Z)">' + ico.deshacer + '</button></div>' +
         (admin ? '<div class="nb"><span class="nb-et">Escribo en</span><button data-capa="mia" class="' + (capa === 'mia' ? 'on' : '') + '" title="Solo las ves tú, en cualquier dispositivo con tu cuenta">las mías</button><button data-capa="director" class="' + (capa === 'director' ? 'on' : '') + '" title="Las ve todo el coro">director</button></div>' : '') +
         '<div class="nb"><span class="nb-et">Ver</span><button data-ver="mia" class="' + (ver.mia ? 'on' : '') + '">mías</button><button data-ver="director" class="' + (ver.director ? 'on' : '') + '">director</button></div>' +
         '<span id="nbEstado"></span><button id="nbHecho">Hecho</button>';
       barra.querySelectorAll('[data-herr]').forEach(b => b.onclick = () => { herr = b.dataset.herr; pintarBarra(); clasesCuerpo(); });
-      barra.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { color = b.dataset.color; guardar('notasColor', color); pintarBarra(); });
-      const sc = barra.querySelector('#nbColor');
-      sc.onchange = () => { color = colorLibre = sc.value; guardar('notasColorLibre', colorLibre); guardar('notasColor', color); pintarBarra(); };
+      barra.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { color = b.dataset.color; guardarN('notasColor', color); pintarBarra(); });
+      $('nbMasCol').onclick = () => selectorColor($('nbMasCol'));
       const so = barra.querySelector('#nbOpac');
-      so.oninput = () => { opac = +so.value; barra.querySelector('#nbOpacV').textContent = opac + ' %'; };
-      so.onchange = () => guardar('notasOpac', opac);
-      barra.querySelectorAll('[data-grosor]').forEach(b => b.onclick = () => { grosor = b.dataset.grosor; guardar('notasGrosor', grosor); pintarBarra(); });
+      so.oninput = () => { opac = +so.value; $('nbOpacV').textContent = opac + ' %'; $('nbOpb').textContent = opac + '%'; };
+      so.onchange = () => guardarN('notasOpac', opac);
+      $('nbOpb').onclick = () => $('nbOpw').classList.toggle('open');
+      const gb = $('nbGrosor');
+      if (gb) gb.onclick = () => { grosor = GROSORES[(GROSORES.indexOf(grosor) + 1) % GROSORES.length]; guardarN('notasGrosor', grosor); pintarBarra(); };
+      ajustarBarra();
       // A− / A+: sin quitar el foco al cuadro de texto abierto (si hay uno, cambia ese texto; si no, el de los nuevos)
       barra.querySelectorAll('[data-tam]').forEach(b => {
         b.onpointerdown = b.onmousedown = e => e.preventDefault();
         b.onclick = () => {
           const i = TAMS.indexOf(tamaTexto()), z = TAMS[Math.max(0, Math.min(TAMS.length - 1, (i < 0 ? 2 : i) + +b.dataset.tam))];
           if (cuadro) { cuadro.z = z; cuadro.el.style.fontSize = Math.round(18 * z) + 'px'; }
-          else { tamTexto = z; guardar('notasTam', z); }
+          else { tamTexto = z; guardarN('notasTam', z); }
           $('nbTam').textContent = Math.round(z * 100) + ' %';
         };
       });
@@ -2552,6 +2602,117 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       $('nbDeshacer').onclick = deshacerUno;
       $('nbHecho').onclick = () => modoAnotar(false);
     }
+    // si la barra no cabe en una línea, la opacidad pasa al botón «%» con su desplegable (como en Repertoriüm)
+    function ajustarBarra() {
+      requestAnimationFrame(() => {
+        if (barra.hidden) return;
+        barra.classList.remove('nar');
+        const ys = [...barra.children].map(x => x.offsetTop + x.offsetHeight / 2);
+        if (Math.max(...ys) - Math.min(...ys) > 10) barra.classList.add('nar');
+      });
+    }
+    addEventListener('resize', ajustarBarra);
+
+    // ---------- selector de color: el mismo que Notas de Repertoriüm (al estilo de Vista Previa del iPad): cuadrícula,
+    // espectro y reguladores RGB con hexadecimal, opacidad con damero, muestra sobre fondo claro y oscuro, hasta 10
+    // colores guardados (mantener pulsado uno lo quita) y cuentagotas para tomar un color de la partitura o de una nota
+    const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const rgb2hex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    const rgba = (c, a) => { const [r, g, b] = hex2rgb(c); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; };
+    const hex2hsl = h => { let [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let H = 0, S = 0;
+      if (mx != mn) { const d = mx - mn; S = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); H = mx == r ? (g - b) / d + (g < b ? 6 : 0) : mx == g ? (b - r) / d + 2 : (r - g) / d + 4; H *= 60; }
+      return [Math.round(H), Math.round(S * 100), Math.round(l * 100)]; };
+    const hsl2hex = (h, s2, l) => { s2 /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s2 * Math.min(l, 1 - l), f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0'); return '#' + f(0) + f(8) + f(4); };
+    const css2hex = v => { const m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(v || ''); return m ? rgb2hex(+m[1], +m[2], +m[3]) : (/^#[0-9a-f]{6}$/i.test(v || '') ? v.toLowerCase() : null); };
+    const KPHUE = [195, 215, 245, 275, 320, 0, 18, 32, 44, 56, 75, 100], KPL = [16, 24, 33, 42, 51, 60, 69, 78, 87, 94];
+    const colAplica = c => { color = c; if (!COLORES.includes(c)) { colorLibre = c; guardarN('notasColorLibre', c); } guardarN('notasColor', c); if (cuadro) cuadro.el.style.color = c; pintarBarra(); };
+    const opAplica = v => { opac = Math.round(Math.max(.1, Math.min(1, v)) * 100); guardarN('notasOpac', opac); pintarBarra(); };
+    function selectorColor(btn) {
+      document.getElementById('kp')?.remove();
+      let c = color || '#d2352b', a = opac / 100, tab = leerN('notasKpTab', 'g');
+      const d = document.createElement('div'); d.id = 'kp'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Colores');
+      const grid = '<div class="kpg">' + Array.from({ length: 12 }, (_, i) => { const v = Math.round(255 - i * 255 / 11); return rgb2hex(v, v, v); }).map(x => '<button data-kc="' + x + '" style="background:' + x + '" aria-label="' + x + '"></button>').join('')
+        + KPL.map(l => KPHUE.map(h => { const x = hsl2hex(h, l < 25 ? 70 : l > 85 ? 75 : 88, l); return '<button data-kc="' + x + '" style="background:' + x + '" aria-label="' + x + '"></button>'; }).join('')).join('') + '</div>';
+      d.innerHTML = '<div class="kph"><button class="kpe" data-kgota aria-label="Cuentagotas: tomar un color de la partitura" title="Cuentagotas">' + ico.gota + '</button><b>Colores</b><button class="kpe" data-kx aria-label="Cerrar">' + ico.cerrar + '</button></div>'
+        + '<div class="kps" role="tablist"><button data-kt="g" role="tab">Cuadrícula</button><button data-kt="e" role="tab">Espectro</button><button data-kt="r" role="tab">Reguladores</button></div>'
+        + '<div class="kpb kpb-g">' + grid + '</div>'
+        + '<div class="kpb kpb-e"><div class="kpe2"><canvas width="300" height="200"></canvas><span class="kpcur"></span></div></div>'
+        + '<div class="kpb kpb-r">' + ['Rojo', 'Verde', 'Azul'].map((n, i) => '<label class="kpr"><span>' + n + '</span><input type="range" min="0" max="255" data-kr="' + i + '"><input type="number" min="0" max="255" data-kn="' + i + '" inputmode="numeric"></label>').join('')
+        + '<label class="kph2"><span>Hexadecimal</span><input type="text" class="kpx" maxlength="7" spellcheck="false" autocapitalize="characters"></label></div>'
+        + '<div class="kpo"><span class="kpol">Opacidad</span><div class="kpor"><div class="kpot"><input type="range" min="10" max="100" step="1" class="kpos" aria-label="Opacidad"></div><input type="number" min="10" max="100" class="kpon" inputmode="numeric" aria-label="Opacidad en %"><i>%</i></div></div>'
+        + '<div class="kpf"><span class="kpm" aria-hidden="true"><i></i><i></i></span><div class="kpsv"></div></div>';
+      document.body.appendChild(d);
+      const pon = () => { const R = ($('nbMasCol') || btn).getBoundingClientRect(), W = d.offsetWidth, H = d.offsetHeight;
+        d.style.left = Math.max(8, Math.min(innerWidth - W - 8, R.left + R.width / 2 - W / 2)) + 'px'; d.style.top = Math.max(8, R.top - H - 12) + 'px'; };
+      const cv = d.querySelector('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+      (() => { const W = cv.width, H = cv.height; for (let y = 0; y < H; y++) { const h = y / H * 360, g = cx.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, 'hsl(' + h + ',100%,97%)'); g.addColorStop(.5, 'hsl(' + h + ',100%,50%)'); g.addColorStop(1, 'hsl(' + h + ',100%,3%)'); cx.fillStyle = g; cx.fillRect(0, y, W, 1); } })();
+      const guardados = () => { const L = leerN('notasColGuard', []); return Array.isArray(L) ? L : []; };
+      const ahora = () => { const [r, g, b] = hex2rgb(c), v = Math.round(a * 100); d.style.setProperty('--kc', c); d.style.setProperty('--kca', rgba(c, a));
+        d.querySelectorAll('[data-kt]').forEach(x => { const on = x.dataset.kt == tab; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+        d.querySelectorAll('.kpb').forEach(x => x.hidden = !x.classList.contains('kpb-' + tab));
+        d.querySelectorAll('[data-kc]').forEach(x => x.classList.toggle('on', x.dataset.kc.toLowerCase() == c.toLowerCase()));
+        [r, g, b].forEach((v2, i) => { const sl = d.querySelector('[data-kr="' + i + '"]'), nu = d.querySelector('[data-kn="' + i + '"]');
+          if (document.activeElement !== sl) sl.value = v2; if (document.activeElement !== nu) nu.value = v2;
+          const lo = [r, g, b], hi = [r, g, b]; lo[i] = 0; hi[i] = 255; sl.style.setProperty('--g', 'linear-gradient(to right,' + rgb2hex(...lo) + ',' + rgb2hex(...hi) + ')'); });
+        const x = d.querySelector('.kpx'); if (document.activeElement !== x) x.value = c.slice(1).toUpperCase();
+        const os = d.querySelector('.kpos'), on = d.querySelector('.kpon'); if (document.activeElement !== os) os.value = v; if (document.activeElement !== on) on.value = v;
+        const [hh, , ll] = hex2hsl(c), cur = d.querySelector('.kpcur'); cur.style.top = (hh / 360 * 100) + '%'; cur.style.left = (100 - ll) + '%';
+        d.querySelector('.kpsv').innerHTML = guardados().map((o, i) => '<button class="kpsw' + (o.c == c && Math.abs((o.a ?? 1) - a) < .01 ? ' on' : '') + '" data-ks="' + i + '" style="--sc:' + o.c + ';--sa:' + rgba(o.c, o.a ?? 1) + '" aria-label="Color guardado ' + o.c + ' al ' + Math.round((o.a ?? 1) * 100) + ' %" title="Mantén pulsado para quitarlo"></button>').join('')
+          + '<button class="kpadd" data-kadd aria-label="Guardar este color" title="Guardar este color">' + ico.mas + '</button>'; };
+      const ponC = (x, fin = true) => { c = x; ahora(); if (fin) colAplica(c); }, ponA = (v, fin = true) => { a = Math.max(.1, Math.min(1, v)); ahora(); if (fin) opAplica(a); };
+      d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset;
+        if (k.kt) { tab = k.kt; guardarN('notasKpTab', tab); ahora(); pon(); }
+        else if (k.kc) ponC(k.kc);
+        else if ('kx' in k) cierra();
+        else if ('kadd' in k) { const L = guardados().filter(o => !(o.c == c && Math.abs((o.a ?? 1) - a) < .01)); L.push({ c, a }); while (L.length > 10) L.shift(); guardarN('notasColGuard', L); ahora(); }
+        else if (k.ks != null) { const o = guardados()[+k.ks]; if (o) { ponC(o.c); ponA(o.a ?? 1); } }
+        else if ('kgota' in k) gota(); });
+      let lp = null;
+      d.addEventListener('pointerdown', e => { const b = e.target.closest('[data-ks]'); if (!b) return;
+        lp = setTimeout(() => { lp = null; const L = guardados(); L.splice(+b.dataset.ks, 1); guardarN('notasColGuard', L); ahora(); aviso('Color quitado de los guardados'); }, 650); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => d.addEventListener(ev, () => { if (lp) { clearTimeout(lp); lp = null; } }));
+      const esp = d.querySelector('.kpe2'); let arr = false;
+      const lee = (e, fin) => { const R = cv.getBoundingClientRect(), x = Math.max(0, Math.min(R.width - 1, e.clientX - R.left)), y = Math.max(0, Math.min(R.height - 1, e.clientY - R.top));
+        const p = cx.getImageData(Math.round(x / R.width * cv.width), Math.round(y / R.height * cv.height), 1, 1).data; ponC(rgb2hex(p[0], p[1], p[2]), fin);
+        const cur = d.querySelector('.kpcur'); cur.style.left = x / R.width * 100 + '%'; cur.style.top = y / R.height * 100 + '%'; };
+      esp.addEventListener('pointerdown', e => { arr = true; esp.setPointerCapture(e.pointerId); lee(e, false); });
+      esp.addEventListener('pointermove', e => { if (arr) lee(e, false); });
+      esp.addEventListener('pointerup', e => { if (arr) { arr = false; lee(e, true); } });
+      d.addEventListener('input', e => { const t = e.target, [r, g, b] = hex2rgb(c);
+        if (t.dataset.kr != null || t.dataset.kn != null) { const i = +(t.dataset.kr ?? t.dataset.kn), v = [r, g, b]; v[i] = Math.max(0, Math.min(255, +t.value || 0)); ponC(rgb2hex(...v), false); }
+        else if (t.classList.contains('kpx')) { const v = t.value.replace(/[^0-9a-f]/gi, ''); if (v.length == 6) ponC('#' + v.toLowerCase(), false); }
+        else if (t.classList.contains('kpos') || t.classList.contains('kpon')) ponA((+t.value || 10) / 100, false); });
+      d.addEventListener('change', e => { const t = e.target; if (t.classList.contains('kpos') || t.classList.contains('kpon')) opAplica(a); else colAplica(c); });
+      d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') cierra(); });
+      let tomando = false;
+      const fuera = e => { if (!tomando && !d.contains(e.target) && !e.target.closest('#nbMasCol')) cierra(); };
+      setTimeout(() => addEventListener('pointerdown', fuera, true), 0);
+      function cierra() { removeEventListener('pointerdown', fuera, true); d.remove(); }
+      // cuentagotas: el siguiente toque toma el color de lo que haya debajo (una nota, una marca de color o la tinta)
+      function gota() {
+        d.hidden = true; tomando = true; document.body.classList.add('gota-anot'); aviso('Toca la partitura donde esté el color que quieres');
+        const tomar = e => {
+          removeEventListener('pointerdown', tomar, true); e.preventDefault(); e.stopPropagation(); d.hidden = false; document.body.classList.remove('gota-anot');
+          setTimeout(() => { tomando = false; }, 0);
+          let hex = null;
+          for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+            if (d.contains(el) || el === barra || barra.contains(el)) continue;
+            if (!el.closest || !el.closest('#paginas')) continue;
+            const cs = getComputedStyle(el);
+            for (const v of [el.closest('.at-notas') ? cs.color : null, cs.stroke, cs.fill, cs.color]) {
+              if (!v || v === 'none' || /rgba\([^)]*,\s*0\)/.test(v)) continue;
+              const h = css2hex(v); if (h) { hex = h; break; }
+            }
+            if (hex) break;
+          }
+          if (hex) ponC(hex); else aviso('Ahí no hay color que tomar');
+        };
+        setTimeout(() => addEventListener('pointerdown', tomar, true), 50);
+      }
+      ahora(); pon(); addEventListener('resize', pon, { once: true });
+    }
+
     function clasesCuerpo() {
       document.body.classList.toggle('anotando', anotando);
       ['lapiz', 'texto', 'goma'].forEach(h => document.body.classList.toggle('herr-' + h, anotando && herr === h));
