@@ -128,12 +128,15 @@ body.seg-linea .pagina .at-cabeza { display: inline; fill: var(--rojo); opacity:
 .pagina g.measure.actual > .staff > path { opacity: 1; }
 /* aviso de carga: flota encima de la partitura sin ocupar sitio (alto 0), para que nada se desplace al terminar */
 main { position: relative; }
-#cargando { position: absolute; top: 14px; left: 22px; right: 22px; z-index: 4; margin: 0 auto; max-width: 1100px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
-#cargando .cg { background: var(--consola); border: 1px solid var(--surco); border-radius: 10px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+#cargando { position: absolute; top: 14px; left: 22px; right: 22px; z-index: 41; margin: 0 auto; max-width: 560px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
+#cargando .cg { background: rgba(91,95,105,.94); color: #eeebe4; border-radius: 12px; padding: 11px 18px; display: flex; gap: 14px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.3); }   /* barrita común: carga de la obra y «Preparando el manual…» */
+#cargando .riel { background: rgba(0,0,0,.22); }
+#cargando.solo-txt .cg { justify-content: center; font-weight: 600; pointer-events: auto; cursor: pointer; }
+#cargando.solo-txt .riel { display: none; }
 #cargando .riel { flex: 1; height: 4px; background: var(--surco); border-radius: 2px; overflow: hidden; }
 #cargando .riel i { display: block; height: 100%; width: 0; background: var(--laton); transition: width .2s; }
 #cargando.fuera { display: none; }
-#cargando.error .cg { border-color: var(--rojo); }
+#cargando.error .cg { background: rgba(192,40,63,.94); }
 
 /* mezclador: cajón superpuesto a la derecha, como el de Cantāmus; la partitura no se encoge */
 aside { position: fixed; top: calc(var(--alto-cab, 66px) * var(--rezoom, 1)); zoom: var(--antizoom, 1); right: 0; bottom: 0; z-index: 5; width: min(320px, 100vw); background: rgba(32, 35, 42, .75); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-left: 1px solid var(--surco); box-shadow: -14px 0 34px rgba(0,0,0,.35); overflow: auto; padding: 12px 12px 20px; display: flex; flex-direction: column; gap: 10px; transition: transform .25s ease, visibility .25s; }
@@ -736,7 +739,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-10';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-11';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1507,8 +1510,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const crearCapa = () => {
       if (capa) return;
       capa = document.createElement('div'); capa.id = 'capaManual'; capa.hidden = true;
-      capa.innerHTML = '<div class="cm-cargando"><span>Preparando el manual…</span><button type="button">Cancelar</button></div><iframe title="Manual de uso" tabindex="-1"></iframe>';
-      capa.querySelector('button').onclick = () => history.back();
+      capa.innerHTML = '<iframe title="Manual de uso" tabindex="-1"></iframe>';
       document.body.appendChild(capa);
       capa.querySelector('iframe').src = $('verManual').href;
     };
@@ -1519,19 +1521,24 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       setTimeout(prueba, 1500);
     };
     $('verManual').addEventListener('pointerdown', crearCapa, { passive: true });   // empieza ya al poner el dedo
+    // mientras se prepara: la misma barrita de la carga (tocarla cancela); cuando está listo, la capa aparece entera
+    let pendiente = false;
+    const barrita = on => { const c = $('cargando'); c.classList.toggle('solo-txt', on); c.classList.toggle('fuera', !on); if (on) { $('cargaTxt').textContent = 'Preparando el manual…'; c.title = 'Toca para cancelar'; } else c.title = ''; };
+    const mostrar = () => { capa.hidden = false; document.body.classList.add('con-manual'); history.pushState({ atrilManual: 1 }, ''); };
+    $('cargando').addEventListener('click', () => { if (pendiente) { pendiente = false; barrita(false); } });
     $('verManual').addEventListener('click', e => {
       e.preventDefault();
       crearCapa();
-      capa.hidden = false; document.body.classList.add('con-manual');
-      history.pushState({ atrilManual: 1 }, '');
+      if (capa.classList.contains('listo')) return mostrar();
+      pendiente = true; barrita(true);
     });
     addEventListener('message', e => {
       if (e.source !== (capa && capa.querySelector('iframe').contentWindow)) return;
-      if (e.data && e.data.atril === 'manualListo') capa.classList.add('listo');
+      if (e.data && e.data.atril === 'manualListo') { capa.classList.add('listo'); if (pendiente) { pendiente = false; barrita(false); mostrar(); } }
       if (e.data && e.data.atril === 'cerrarManual') history.back();
     });
     addEventListener('popstate', cerrar);
-    addEventListener('keydown', e => { if (e.key === 'Escape' && capa && !capa.hidden) history.back(); });
+    addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (pendiente) { pendiente = false; barrita(false); } else if (capa && !capa.hidden) history.back(); });
   }
   // en la web, la dirección queda como atril.sigan.me/<obra>: al copiarla y compartirla sale la tarjeta con el título de la obra (obra.php)
   const urlLimpia = idPedido && !modoManual && /(^|\.)sigan\.me$/.test(location.hostname);
