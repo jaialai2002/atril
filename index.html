@@ -727,7 +727,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1503,11 +1503,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       document.body.appendChild(capa);
       capa.querySelector('iframe').src = $('verManual').href;
     };
-    precargarManual = () => {   // con la obra ya lista y sin sonar: la primera apertura ya no espera
-      let intentos = 0;
+    precargarManual = () => {   // al abrir el mezclador (donde está el enlace), sin sonar: la primera apertura ya no espera
+      if (capa) return; let intentos = 0;
       const prueba = () => { if (capa) return; if ((sonando || document.hidden) && ++intentos < 60) return setTimeout(prueba, 5000);
         (window.requestIdleCallback || (f => setTimeout(f, 50)))(crearCapa, { timeout: 3000 }); };
-      setTimeout(prueba, 6000);
+      setTimeout(prueba, 1500);
     };
     $('verManual').addEventListener('pointerdown', crearCapa, { passive: true });   // empieza ya al poner el dedo
     $('verManual').addEventListener('click', e => {
@@ -2815,7 +2815,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // ---------- teclado y móvil
   // mezclador plegable: cajón superpuesto por la derecha (la partitura no cambia de tamaño)
   const marcaMezclador = () => $('verMezclador').classList.toggle('on', !document.body.classList.contains('plegado'));
-  function plegarMezclador() { document.body.classList.toggle('plegado'); guardar('plegado', document.body.classList.contains('plegado')); marcaMezclador(); }
+  function plegarMezclador() { document.body.classList.toggle('plegado'); guardar('plegado', document.body.classList.contains('plegado')); marcaMezclador(); if (!document.body.classList.contains('plegado')) precargarManual(); }
   const altoCab = () => document.documentElement.style.setProperty('--alto-cab', Math.max(0, document.querySelector('header').getBoundingClientRect().bottom) + 'px');
   altoCab(); addEventListener('resize', altoCab); addEventListener('scroll', altoCab, { passive: true });
   document.body.classList.toggle('plegado', !!leer('plegado', innerWidth < 1200)); marcaMezclador();
@@ -3008,7 +3008,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   }
   if (modoManual) return construirManual();
   requestAnimationFrame(bucle);
-  precargarManual();
+  if (!document.body.classList.contains('plegado')) precargarManual();   // el mezclador ya está abierto
 })().catch(e => { const c = document.getElementById('cargando'); c.classList.remove('fuera'); c.classList.add('error'); document.getElementById('cargaTxt').textContent = 'Algo ha fallado: ' + e.message; console.error(e); });
 </script>
 <script>
