@@ -335,6 +335,7 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bord
 .ico-libro { width: 15px; height: 15px; flex: none; }
 .seguim { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; font-size: 11px; color: var(--tenue); }
 .seguim .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.seguim [hidden] { display: none; }
 .seguim .seg button { padding: 4px 6px; font-size: 11.5px; }
 #letra { background: #2a2e37; border: 1px solid var(--surco); border-radius: 7px; color: var(--texto); font: 11.5px var(--cuerpo); padding: 4px 6px; min-width: 0; }
 #letra option { background: #20232a; color: var(--texto); }
@@ -681,8 +682,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-seg="banda" title="Banda dorada en todo el sistema">Banda</button>
           <button data-seg="linea" title="Línea rojiza que avanza de nota en nota">Línea</button>
         </div>
-        <span>Pasar página</span>
-        <div class="seg" role="group" aria-label="La partitura avanza sola">
+        <span class="pasarPag" hidden>Pasar página</span>
+        <div class="seg pasarPag" role="group" aria-label="La partitura avanza sola" hidden>
           <button data-seguir="1" title="La partitura se desplaza sola al sistema que suena (tecla S)">Sola</button>
           <button data-seguir="0" title="La partitura se queda quieta: tú la mueves (tecla S)">A mano</button>
         </div>
@@ -792,7 +793,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-21';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-22';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -3066,6 +3067,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         if (admin) {
           const sel = $('letra'); sel.value = letraElegida; $('filaLetra').hidden = false; $('tiemposCarga').hidden = false;
           if (xmls.orig) $('filaTexto').hidden = false;
+          document.querySelectorAll('.pasarPag').forEach(x => x.hidden = false);   // (13-12) «Pasar página» y «Texto»: solo la cuenta admin
           sel.onchange = () => { guardar('letra', sel.value); location.reload(); };
         }
         capas.mia = (j.mia && j.mia.items) || []; capas.director = (j.director && j.director.items) || [];
