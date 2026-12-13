@@ -328,7 +328,7 @@ body.modo-manual > :not(#manual) { display: none !important; }
 #manual * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .m-acciones { display: flex; gap: 14px; align-items: center; justify-content: center; padding: 14px; font-size: 12px; color: #5b5f69; }
 #capaManual { position: fixed; inset: 0; z-index: 40; background: #5b5f69; }
-#capaManual[hidden] { display: none; }
+#capaManual[hidden] { display: block; visibility: hidden; pointer-events: none; z-index: -1; }   /* oculta pero maquetada: el manual mide la página mientras se prepara de fondo */
 #capaManual iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s; }
 #capaManual.listo iframe { opacity: 1; }
 #capaManual .cm-cargando { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; color: #e7e4dc; font: 500 14px var(--cuerpo); }
@@ -727,7 +727,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-04';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1488,20 +1488,31 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   } catch (e) {}
   PFX = 'atril:' + cfg.id + ':';
   $('verManual').href = (/claude/.test(location.hostname) ? '#manual-' : /(^|\.)sigan\.me$/.test(location.hostname) ? '/?manual#' : '?manual#') + encodeURIComponent(cfg.id);
+  let precargarManual = () => {};
   // El manual se abre en una capa (iframe) encima de la obra: la obra sigue cargada debajo y volver es inmediato.
   // La capa se conserva: la segunda vez sale al momento. Atrás del sistema (Android) también la cierra.
   if (!/claude/.test(location.hostname) && !modoManual) {
     let capa = null;
     const cerrar = () => { if (!capa || capa.hidden) return; capa.hidden = true; document.body.classList.remove('con-manual'); };
+    // la capa se crea oculta (precarga de fondo) o al tocar el enlace; el iframe va preparando el manual mientras tanto
+    const crearCapa = () => {
+      if (capa) return;
+      capa = document.createElement('div'); capa.id = 'capaManual'; capa.hidden = true;
+      capa.innerHTML = '<div class="cm-cargando"><span>Preparando el manual…</span><button type="button">Cancelar</button></div><iframe title="Manual de uso" tabindex="-1"></iframe>';
+      capa.querySelector('button').onclick = () => history.back();
+      document.body.appendChild(capa);
+      capa.querySelector('iframe').src = $('verManual').href;
+    };
+    precargarManual = () => {   // con la obra ya lista y sin sonar: la primera apertura ya no espera
+      let intentos = 0;
+      const prueba = () => { if (capa) return; if ((sonando || document.hidden) && ++intentos < 60) return setTimeout(prueba, 5000);
+        (window.requestIdleCallback || (f => setTimeout(f, 50)))(crearCapa, { timeout: 3000 }); };
+      setTimeout(prueba, 6000);
+    };
+    $('verManual').addEventListener('pointerdown', crearCapa, { passive: true });   // empieza ya al poner el dedo
     $('verManual').addEventListener('click', e => {
       e.preventDefault();
-      if (!capa) {
-        capa = document.createElement('div'); capa.id = 'capaManual';
-        capa.innerHTML = '<div class="cm-cargando"><span>Preparando el manual…</span><button type="button">Cancelar</button></div><iframe title="Manual de uso"></iframe>';
-        capa.querySelector('button').onclick = () => history.back();
-        document.body.appendChild(capa);
-        capa.querySelector('iframe').src = $('verManual').href;
-      }
+      crearCapa();
       capa.hidden = false; document.body.classList.add('con-manual');
       history.pushState({ atrilManual: 1 }, '');
     });
@@ -2997,6 +3008,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   }
   if (modoManual) return construirManual();
   requestAnimationFrame(bucle);
+  precargarManual();
 })().catch(e => { const c = document.getElementById('cargando'); c.classList.remove('fuera'); c.classList.add('error'); document.getElementById('cargaTxt').textContent = 'Algo ha fallado: ' + e.message; console.error(e); });
 </script>
 <script>
