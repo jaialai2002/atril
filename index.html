@@ -355,6 +355,8 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; bord
 #letra option { background: #20232a; color: var(--texto); }
 #filaLetra { margin-top: 6px; }
 #filaLetra[hidden] { display: none; }
+#zonaDev { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--surco); }
+#zonaDev[hidden], #zonaDev .seguim[hidden] { display: none; }
 .separacion { display: flex; align-items: center; gap: 8px; padding: 3px 2px 1px; }
 .recordar { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 9; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 10px 12px; background: #20232a; border: 1px solid var(--laton); border-radius: 12px; color: var(--texto); font: 13px var(--cuerpo); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 .recordar button { background: #2a2e37; border: 1px solid var(--surco); border-radius: 7px; color: var(--texto); font: 12px var(--cuerpo); padding: 5px 10px; cursor: pointer; }
@@ -697,7 +699,14 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-seg="linea" title="Línea rojiza que avanza de nota en nota">Línea</button>
         </div>
       </div>
-      <div class="seguim" id="panelDev" hidden><span>Pasar página</span>
+      <div class="pie-mez">
+      <a id="verManual" class="manual-link" target="_blank" rel="noopener"><svg class="ico-libro" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.4V20M12 10.4C12 8.15979 12 7.03969 11.564 6.18404C11.1805 5.43139 10.5686 4.81947 9.81596 4.43597C8.96031 4 7.84021 4 5.6 4H4.6C4.03995 4 3.75992 4 3.54601 4.10899C3.35785 4.20487 3.20487 4.35785 3.10899 4.54601C3 4.75992 3 5.03995 3 5.6V16.4C3 16.9601 3 17.2401 3.10899 17.454C3.20487 17.6422 3.35785 17.7951 3.54601 17.891C3.75992 18 4.03995 18 4.6 18H7.54668C8.08687 18 8.35696 18 8.61814 18.0466C8.84995 18.0879 9.0761 18.1563 9.29191 18.2506C9.53504 18.3567 9.75977 18.5065 10.2092 18.8062L12 20M12 10.4C12 8.15979 12 7.03969 12.436 6.18404C12.8195 5.43139 13.4314 4.81947 14.184 4.43597C15.0397 4 16.1598 4 18.4 4H19.4C19.9601 4 20.2401 4 20.454 4.10899C20.6422 4.20487 20.7951 4.35785 20.891 4.54601C21 4.75992 21 5.03995 21 5.6V16.4C21 16.9601 21 17.2401 20.891 17.454C20.7951 17.6422 20.6422 17.7951 20.454 17.891C20.2401 18 19.9601 18 19.4 18H16.4533C15.9131 18 15.643 18 15.3819 18.0466C15.15 18.0879 14.9239 18.1563 14.7081 18.2506C14.465 18.3567 14.2402 18.5065 13.7908 18.8062L12 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Manual de uso</a>
+        <button id="verAtajos" class="pie-b" aria-expanded="false" title="Atajos de teclado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></svg>Atajos</button>
+        <button id="verDev" class="pie-b" aria-pressed="false" title="Opciones de desarrollo (solo tu cuenta)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></svg>Dev</button>
+        <div id="atajos" class="pop-atajos" role="dialog" aria-label="Atajos de teclado" hidden></div>
+      </div>
+      <div id="zonaDev" hidden>   <!-- solo la cuenta admin, al pulsar «Dev» (13-12) -->
+      <div class="seguim" id="panelDev"><span>Pasar página</span>
         <div class="seg" role="group" aria-label="La partitura avanza sola">
           <button data-seguir="1" title="La partitura se desplaza sola al sistema que suena (tecla S)">Sola</button>
           <button data-seguir="0" title="La partitura se queda quieta: tú la mueves (tecla S)">A mano</button>
@@ -709,18 +718,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-texto="cant" title="La letra que canta Cantāmus, transliterada (⇧ + L)">Pronunciación</button>
         </div>
       </div>
-      <p class="nota" id="tiemposCarga" hidden></p>
-      <div class="seguim" id="filaLetra" hidden><span>Letra</span>
+      <p class="nota" id="tiemposCarga"></p>
+      <div class="seguim" id="filaLetra"><span>Letra</span>
         <select id="letra" title="Tipo de letra del texto de esta partitura (solo tu cuenta y este dispositivo)">
           <option value="termes">Termes (como Times)</option><option value="gelasio">Gelasio (como Georgia)</option><option value="tinos">Tinos</option>
           <option value="inter">Inter (sin serifa, como Helvetica)</option>
         </select>
       </div>
-      <div class="pie-mez">
-      <a id="verManual" class="manual-link" target="_blank" rel="noopener"><svg class="ico-libro" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.4V20M12 10.4C12 8.15979 12 7.03969 11.564 6.18404C11.1805 5.43139 10.5686 4.81947 9.81596 4.43597C8.96031 4 7.84021 4 5.6 4H4.6C4.03995 4 3.75992 4 3.54601 4.10899C3.35785 4.20487 3.20487 4.35785 3.10899 4.54601C3 4.75992 3 5.03995 3 5.6V16.4C3 16.9601 3 17.2401 3.10899 17.454C3.20487 17.6422 3.35785 17.7951 3.54601 17.891C3.75992 18 4.03995 18 4.6 18H7.54668C8.08687 18 8.35696 18 8.61814 18.0466C8.84995 18.0879 9.0761 18.1563 9.29191 18.2506C9.53504 18.3567 9.75977 18.5065 10.2092 18.8062L12 20M12 10.4C12 8.15979 12 7.03969 12.436 6.18404C12.8195 5.43139 13.4314 4.81947 14.184 4.43597C15.0397 4 16.1598 4 18.4 4H19.4C19.9601 4 20.2401 4 20.454 4.10899C20.6422 4.20487 20.7951 4.35785 20.891 4.54601C21 4.75992 21 5.03995 21 5.6V16.4C21 16.9601 21 17.2401 20.891 17.454C20.7951 17.6422 20.6422 17.7951 20.454 17.891C20.2401 18 19.9601 18 19.4 18H16.4533C15.9131 18 15.643 18 15.3819 18.0466C15.15 18.0879 14.9239 18.1563 14.7081 18.2506C14.465 18.3567 14.2402 18.5065 13.7908 18.8062L12 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Manual de uso</a>
-        <button id="verAtajos" class="pie-b" aria-expanded="false" title="Atajos de teclado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></svg>Atajos</button>
-        <button id="verDev" class="pie-b" aria-pressed="false" title="Opciones de desarrollo (solo tu cuenta)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></svg>Dev</button>
-        <div id="atajos" class="pop-atajos" role="dialog" aria-label="Atajos de teclado" hidden></div>
       </div>
     </div>
   </aside>
@@ -812,7 +816,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-24';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-25';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -3098,12 +3102,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         const j = await r.json();
         admin = !!j.admin;
         if (admin) {
-          const sel = $('letra'); sel.value = letraElegida; $('filaLetra').hidden = false; $('tiemposCarga').hidden = false;
+          const sel = $('letra'); sel.value = letraElegida;
           // (13-12) «Pasar página» y «Texto», solo para la cuenta admin y bajo el botón «Dev» del pie del mezclador
           $('verDev').hidden = false;
-          const dev = v => { $('verDev').classList.toggle('on', v); $('verDev').setAttribute('aria-pressed', v); $('panelDev').hidden = !v; $('filaTexto').hidden = !v || !xmls.orig; try { localStorage.setItem('atril:dev', v ? '1' : '0'); } catch (e) {} };
-          $('verDev').onclick = () => dev($('panelDev').hidden);
-          dev((() => { try { return localStorage.getItem('atril:dev') === '1'; } catch (e) { return false; } })());
+          // «Dev»: muestra u oculta al final del mezclador Pasar página, Texto, tiempos de carga y Letra. Siempre empieza oculto.
+          $('filaTexto').hidden = !xmls.orig;
+          $('verDev').onclick = () => { const v = $('zonaDev').hidden; $('zonaDev').hidden = !v; $('verDev').classList.toggle('on', v); $('verDev').setAttribute('aria-pressed', v); if (v) $('zonaDev').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
           sel.onchange = () => { guardar('letra', sel.value); location.reload(); };
         }
         capas.mia = (j.mia && j.mia.items) || []; capas.director = (j.director && j.director.items) || [];
