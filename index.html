@@ -365,6 +365,7 @@ body.tema-azul aside .separacion .seg button { color: #e9eef6; }
 body.tema-azul aside .separacion .seg button.on { background: #29456b; color: #fff; }
 body.tema-azul aside .ensayo, body.tema-azul aside .tira, body.tema-azul aside .general, body.tema-azul aside .metro, body.tema-azul aside .ancho { background: rgba(16, 30, 48, .94); border-color: rgba(255,255,255,.08); }
 body.tema-azul aside .seg button.on { background: #29456b; color: #fff; }
+body.tema-azul aside .tira .vu { background: rgba(255,255,255,.04); }   /* el carril del vúmetro (borde izquierdo): casi invisible hasta que suena */
 body.tema-azul aside h2, body.tema-azul aside .lbl, body.tema-azul aside .nota, body.tema-azul aside label, body.tema-azul aside .pie-b, body.tema-azul aside output { color: #fff; }
 body.tema-azul aside select { color: #fff; }
 body.tema-azul aside select option { color: #000; }
@@ -839,7 +840,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-30';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-31';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
