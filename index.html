@@ -737,8 +737,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       </div>
       <div class="seguim" id="filaTema"><span>Tema</span>
         <div class="seg" role="group" aria-label="Colores del mezclador">
-          <button data-tema="oscuro" title="El de siempre: tarjetas casi negras sobre fondo gris">Oscuro</button>
-          <button data-tema="azul" title="Tarjetas del azul de la barra, fondo más claro y azulado, textos en blanco">Azulado</button>
+          <button data-tema="oscuro" title="Tarjetas casi negras sobre fondo gris">Oscuro</button>
+          <button data-tema="azul" title="De serie: tarjetas del azul de la barra, fondo más claro y azulado, textos en blanco">Azulado</button>
         </div>
       </div>
       <p class="nota" id="tiemposCarga"></p>
@@ -839,7 +839,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.13-29';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.13-30';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -869,10 +869,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   })();
   // Tema del mezclador (Dev): «oscuro» (de serie) o «azul»; se recuerda en este dispositivo
   (() => {
-    let t = 'oscuro'; try { t = localStorage.getItem('atril:tema') || 'oscuro'; } catch (e) {}
-    const poner = v => { t = v; document.body.classList.toggle('tema-azul', v === 'azul'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); try { localStorage.setItem('atril:tema', v); } catch (e) {} };
+    // (13-12) Azulado de serie para todos; solo se guarda lo que eliges a mano en Dev (clave nueva: la antigua se
+    // guardaba sola al abrir y dejaría a todos en Oscuro)
+    let t = 'azul'; try { t = localStorage.getItem('atril:tema2') || 'azul'; localStorage.removeItem('atril:tema'); } catch (e) {}
+    const poner = (v, guardarlo) => { t = v; document.body.classList.toggle('tema-azul', v === 'azul'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); if (guardarlo) try { localStorage.setItem('atril:tema2', v); } catch (e) {} };
     poner(t);
-    document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => poner(b.dataset.tema));
+    document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => poner(b.dataset.tema, true));
   })();
   // «Atajos» en el pie del mezclador: la lista de atajos de teclado, en una burbuja (se cierra al tocar fuera o con Esc)
   (() => {
