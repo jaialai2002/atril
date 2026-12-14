@@ -115,7 +115,7 @@ body.plegado aside { transform: translateX(calc(100% + 30px)); visibility: hidde
 /* ---------- partitura + mezclador */
 main { flex: 1; display: flex; min-height: 0; }
 #hoja { flex: 1; overflow: auto; padding: 22px; scroll-behavior: smooth; position: relative; }
-.pagina { background: var(--papel); border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: calc(var(--ancho-partitura, 1) * min(1400px, 100%)); margin: 0 auto 22px; padding: 10px 6px; }   /* --ancho-partitura: control «Ancho» del mezclador */
+.pagina { background: var(--papel); border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: calc(var(--ancho-partitura, 1) * min(1400px, 100%)); margin: 0 auto 22px; padding: 10px 16px; }   /* --ancho-partitura: control «Ancho» del mezclador */
 .pagina svg { display: block; width: 100%; height: auto; }
 .pagina .note, .pagina .measure { cursor: pointer; }
 .pagina g.note.suena { fill: var(--rojo); }
@@ -289,7 +289,7 @@ body.gota-anot #paginas, body.gota-anot #paginas * { cursor: crosshair !importan
 #hoja { padding-top: 0 !important; }
 @media (orientation: portrait) {
   #hoja { padding-left: 0 !important; padding-right: 0 !important; }
-  .pagina { border-radius: 0; box-shadow: none; margin-bottom: 8px; padding-left: 0; padding-right: 0; }
+  .pagina { border-radius: 0; box-shadow: none; margin-bottom: 8px; padding-left: 14px; padding-right: 14px; }   /* (14-12) algo de blanco a los lados: la partitura no toca el borde */
 }
 #tiras { display: flex; flex-direction: column; gap: 10px; }
 .tira { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nombre botones" "volumen volumen" "balance balance"; gap: 2px 8px; padding: 7px 9px 6px 11px; border-radius: 9px; background: rgba(22,24,29,.7); border: 1px solid var(--surco); position: relative; overflow: hidden; }
@@ -867,7 +867,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.14-04';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.14-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
