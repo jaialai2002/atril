@@ -67,6 +67,14 @@ button { cursor: pointer; }
 /* zoom del navegador (⌘+ / ⌘−): solo agranda la partitura; la barra y el mezclador quedan del mismo tamaño (ver compensarZoom) */
 header { zoom: var(--antizoom, 1); }
 header { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: var(--barra, #101e30); border-bottom: 1px solid var(--surco); flex-wrap: nowrap; }
+/* (14-12) pastilla con el título de la obra, colgada de la barra y centrada sobre la columna del mezclador: barra y
+   pastilla forman un bloque que da sombra hacia abajo sobre la partitura y el mezclador (que no se mueve: sale por debajo) */
+html body:not(.indice) > header { position: relative; z-index: 6; filter: drop-shadow(0 5px 9px rgba(0,0,0,.38)); border-bottom-color: transparent; }
+@media (max-width: 860px) { html body:not(.indice) > header { position: fixed; } }
+#pastilla { position: absolute; top: calc(100% - 1px); right: calc(min(320px, 100vw) / 2); transform: translateX(50%); max-width: min(300px, calc(100vw - 40px)); padding: 3px 26px 7px; font: 500 13px var(--cuerpo); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; z-index: 1; }
+#pastilla::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--barra, #101e30); border-radius: 0 0 12px 12px; transform: perspective(30px) rotateX(-4deg); transform-origin: 50% 0; }
+#pastilla[hidden], body.indice #pastilla { display: none; }
+body:not(.indice) aside { padding-top: 36px; }   /* la primera tarjeta asoma bajo la pastilla, no detrás */
 .marca { display: flex; align-items: center; flex: none; }
 .marca .logo-n { height: 30px; width: auto; display: block; color: var(--texto); }   /* logo @tril: la @ naranja y «tril» del color del texto */
 .marca { margin-right: 26px; margin-left: 12px; }   /* algo de aire a la izquierda (Jaime, 10-12) */
@@ -685,6 +693,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 </head>
 <body class="plegado">
 <header>
+  <div id="pastilla" hidden></div>
   <div class="marca" aria-label="Atril"><svg class="logo-n" viewBox="0 0 64.2 30.2" aria-hidden="true"><path fill="currentColor" d="M36.5,6.9l-1.1,3.7h2.2l-0.2,0.9h-2.1l-2.4,8.1c-0.3,0.9-0.4,1.4-0.4,1.7c0,0.2,0,0.3,0.1,0.4 c0.1,0.1,0.2,0.1,0.3,0.1c0.2,0,0.5-0.2,0.9-0.5c0.2-0.2,0.7-0.7,1.5-1.7l0.5,0.3c-0.8,1.2-1.6,2.1-2.4,2.6c-0.5,0.3-1,0.5-1.6,0.5 c-0.4,0-0.7-0.1-1-0.4c-0.3-0.3-0.4-0.6-0.4-1c0-0.5,0.1-1.3,0.4-2.3l2.3-8H31l0.1-0.5c1-0.3,1.9-0.7,2.5-1.2s1.4-1.5,2.2-2.8H36.5 z"/><path fill="currentColor" d="M38.5,11.1l4.8-0.8l-2,6.7c1.6-2.7,3.1-4.7,4.4-5.8c0.7-0.6,1.4-0.9,1.8-0.9c0.3,0,0.5,0.1,0.7,0.3 c0.2,0.2,0.3,0.4,0.3,0.8c0,0.6-0.2,1.2-0.5,1.7c-0.2,0.4-0.5,0.6-1,0.6c-0.2,0-0.4-0.1-0.5-0.2c-0.2-0.1-0.2-0.3-0.3-0.6 c0-0.2-0.1-0.3-0.1-0.3c-0.1-0.1-0.2-0.1-0.3-0.1c-0.2,0-0.3,0-0.4,0.1c-0.2,0.1-0.6,0.5-1.1,1.1c-0.8,0.9-1.6,2.1-2.5,3.5 c-0.4,0.6-0.7,1.3-1,2.1c-0.4,1-0.6,1.7-0.7,1.9l-0.4,1.7h-2.1l2.5-8.6c0.3-1,0.4-1.7,0.4-2.1c0-0.2-0.1-0.3-0.2-0.4 c-0.2-0.1-0.4-0.2-0.7-0.2c-0.2,0-0.5,0-1.1,0.1L38.5,11.1z"/><path fill="currentColor" d="M54.5,10.3L51.7,20c-0.2,0.7-0.3,1-0.3,1.2c0,0.1,0,0.3,0.1,0.4c0.1,0.1,0.2,0.1,0.3,0.1 c0.1,0,0.3-0.1,0.5-0.2c0.5-0.4,1.1-1,1.6-1.8l0.5,0.3c-0.6,1-1.4,1.8-2.2,2.4c-0.6,0.5-1.2,0.7-1.8,0.7c-0.4,0-0.7-0.1-0.9-0.3 c-0.2-0.2-0.4-0.5-0.4-0.8c0-0.3,0.1-0.9,0.3-1.7l1.8-6.2c0.3-1,0.4-1.6,0.4-1.9c0-0.2-0.1-0.4-0.2-0.5c-0.1-0.1-0.3-0.2-0.6-0.2 c-0.2,0-0.6,0.1-1.3,0.2v-0.5L54.5,10.3z M54.3,4.8c0.4,0,0.7,0.1,1,0.4c0.3,0.3,0.4,0.6,0.4,1c0,0.4-0.1,0.7-0.4,1 c-0.3,0.3-0.6,0.4-1,0.4c-0.4,0-0.7-0.1-1-0.4c-0.3-0.3-0.4-0.6-0.4-1c0-0.4,0.1-0.7,0.4-1C53.6,5,53.9,4.8,54.3,4.8z"/><path fill="currentColor" d="M64.2,3.2l-4.7,16.4c-0.2,0.8-0.3,1.3-0.3,1.5c0,0.1,0,0.3,0.1,0.3c0.1,0.1,0.2,0.1,0.3,0.1 c0.2,0,0.4-0.1,0.6-0.2c0.5-0.4,1-1,1.5-1.8l0.4,0.4c-0.9,1.2-1.7,2.1-2.4,2.6c-0.5,0.3-1.1,0.5-1.5,0.5c-0.3,0-0.6-0.1-0.9-0.4 c-0.2-0.2-0.4-0.5-0.4-0.8c0-0.3,0.1-1,0.4-2L61.1,7c0.3-1.1,0.5-1.7,0.5-1.8c0-0.2-0.1-0.4-0.3-0.5c-0.2-0.1-0.4-0.2-0.8-0.2 c-0.2,0-0.5,0-1,0.1V4L64.2,3.2z"/><path fill="#EF7B09" d="M25.3,19.7c1.3-1.7,2.3-3.5,2.8-5.4c0.5-2,0.5-3.9,0-5.9c-0.5-2-1.5-3.7-3-5C23.5,2,21.6,1,19.5,0.5 C18.2,0.2,16.9,0,15.7,0c-1.4,0-2.8,0.2-4.2,0.6c-2.7,0.8-5,2.2-7,4.2c-1.9,2.1-3.2,4.5-4,7.3c-0.7,2.6-0.7,5.2-0.1,7.7 c0.6,2.5,1.9,4.6,3.7,6.3c1.8,1.7,4,2.9,6.5,3.6c1.3,0.3,2.6,0.5,3.9,0.5c1.8,0,3.6-0.3,5.3-1c2.9-1.2,5.3-3.1,7-5.7l0.1-0.2 l-1.3-0.3L25.7,23c-1.9,2.5-4.1,4.2-6.7,5.1c-1.4,0.5-2.9,0.8-4.4,0.8c-1.1,0-2.3-0.2-3.5-0.5c-2.2-0.6-4.1-1.6-5.7-3 c-1.6-1.5-2.7-3.3-3.3-5.5c-0.5-2.2-0.5-4.5,0.1-6.8c0.7-2.5,1.9-4.9,3.7-6.9C7.7,4,9.8,2.6,12.2,1.9c1.3-0.4,2.6-0.6,3.9-0.6 c1.1,0,2.1,0.1,3.2,0.4C21.1,2.2,22.7,3,24,4.2c1.3,1.2,2.2,2.6,2.7,4.3c0.5,1.7,0.5,3.4,0,5.2c-0.5,1.8-1.3,3.5-2.5,5 c-1.2,1.5-2.4,2.5-3.6,2.9c-0.9,0.3-1.6,0.5-2.3,0.5c-0.2,0-0.5,0-0.7-0.1c-0.3-0.1-0.6-0.2-0.7-0.4c-0.1-0.2-0.2-0.5-0.1-0.8 c0.1-0.4,0.2-1.1,0.6-1.7c0.3-0.5,0.9-1.3,1.8-2.8c0.2-0.3,0.4-0.6,0.6-1c0,0,0,0,0-0.1l0,0c1.3-2.4,1.3-4.9,0-6.4 c-2-2.3-6.6-1.6-10.1,1.5c-3.5,3.1-4.7,7.5-2.7,9.8c1.7,1.9,5,1.8,8.1,0c0.2-0.1,0.3-0.2,0.6-0.4c-0.1,0.2-0.2,0.4-0.3,0.7 c0,0,0,0,0,0c0,0,0,0,0,0c0,0,0,0,0,0.1c0,0,0,0.1,0,0.1c-0.2,0.6-0.3,1.1-0.3,1.5c0,0,0,0,0,0.1c0,0.1,0,0.1,0,0.1c0,0,0,0,0,0.1 c0,0.2,0.1,1.2,2.3,1.3c1.6,0.1,3.1-0.4,4.3-1.1c0.1,0,0.2-0.1,0.2-0.1c0.4-0.2,0.7-0.4,1-0.6c0,0,0,0,0.1,0c0.1,0,0.1-0.1,0.2-0.1 l0,0C24,21.1,24.6,20.5,25.3,19.7z"/></svg></div>
   <div class="transporte">
     <button class="redondo" id="inicio" title="Al principio (Inicio)" aria-label="Al principio"><svg viewBox="0 0 16 16"><path d="M2 2h2v12H2zM14 2v12L5 8z"/></svg></button>
@@ -867,7 +876,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.14-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.14-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1734,6 +1743,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       Object.keys(localStorage).filter(k => k.startsWith('atril:pastorella:')).forEach(k => localStorage.setItem(PFX + k.slice(17), localStorage.getItem(k)));
   } catch (e) {}
   document.title = 'Atril · ' + cfg.obra;
+  $('pastilla').textContent = cfg.obra; $('pastilla').title = cfg.obra + (cfg.autor ? ' · ' + cfg.autor : ''); $('pastilla').hidden = false;
   if (hayIndice) { document.querySelector('.marca').classList.add('vuelve'); document.querySelector('.marca').title = 'Todas las obras'; }
 
   // ---------- partitura: Verovio dibuja en el navegador a partir del MusicXML
