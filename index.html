@@ -252,6 +252,21 @@ body.gota-anot #paginas, body.gota-anot #paginas * { cursor: crosshair !importan
 .voz-sel i { width: 11px; height: 11px; border-radius: 2px; flex: none; background: var(--laton); }
 .voz-sel select { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 1px; font: 600 11.5px var(--cuerpo); letter-spacing: .02em; text-transform: uppercase; color: var(--texto); cursor: pointer; }
 .voz-sel select option { text-transform: none; letter-spacing: 0; font-weight: 400; }
+/* (14-12) desplegable propio de «Mi voz»: el menú nativo era distinto en Android, iPad y Mac (y en Android, tosco y muy alto) */
+.voz-sel { position: relative; cursor: pointer; }
+.voz-sel select { pointer-events: none; }
+#vozMenu { position: absolute; top: calc(100% + 4px); left: -1px; min-width: calc(100% + 2px); z-index: 20; margin: 0; padding: 4px; list-style: none; background: #1c2230; border: 1px solid rgba(255,255,255,.14); border-radius: 9px; box-shadow: 0 6px 16px rgba(0,0,0,.42); }
+#vozMenu[hidden] { display: none; }
+#vozMenu li { display: flex; align-items: center; gap: 7px; padding: 6px 9px 6px 7px; border-radius: 6px; font: 500 12px var(--cuerpo); color: #e9eef6; white-space: nowrap; cursor: pointer; }
+#vozMenu li i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+#vozMenu li b { width: 12px; flex: none; font-weight: 600; color: var(--laton); text-align: center; }
+#vozMenu li:hover, #vozMenu li.foco { background: rgba(255,255,255,.08); }
+#vozMenu li.on { color: #fff; font-weight: 600; }
+body.tema-azul #vozMenu { background: #132438; }
+body.tema-claro #vozMenu { background: #fff; border-color: rgba(16,30,48,.14); box-shadow: 0 6px 16px rgba(16,30,48,.18); }
+body.tema-claro #vozMenu li { color: #3a4556; }
+body.tema-claro #vozMenu li.on { color: #16202e; }
+body.tema-claro #vozMenu li:hover, body.tema-claro #vozMenu li.foco { background: rgba(16,30,48,.06); }
 /* «Mezcla original» con un icono de auriculares delante, del mismo color que el texto */
 #reponer { display: inline-flex; align-items: center; gap: 5px; }
 .ico-auris { width: 14px; height: 14px; fill: currentColor; flex: none; }
@@ -719,7 +734,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       <div class="ens-cab">
         
         <label for="miVoz">Mi voz</label>
-        <span class="voz-sel"><i id="miVozColor"></i><select id="miVoz"></select></span>
+        <span class="voz-sel" id="vozSel"><i id="miVozColor"></i><select id="miVoz"></select><ul id="vozMenu" role="listbox" hidden></ul></span>
         <button id="lineaMel" aria-pressed="false" title="Línea melódica: une las notas de mi voz para ver cómo sube y baja"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 19 L8 9 L13 14 L18 5 L24 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2.5" cy="19" r="2"/><circle cx="8" cy="9" r="2"/><circle cx="13" cy="14" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="24" cy="11" r="2"/></svg></button>
         <button id="rotulador" aria-pressed="false" title="Marcar con rotulador la letra de mi voz"><svg class="ico-rot" viewBox="0 0 26 26.7" aria-hidden="true"><path d="M4,22.7C4,22.7,4.1,22.7,4,22.7l6.7-0.6c0.2,0,0.5-0.1,0.6-0.3l11.4-11.4c0,0,0,0,0,0s0,0,0,0l2.1-2.1 c1.2-1.2,1.1-3.1-0.1-4.3l-3-3C21.1,0.4,20.4,0,19.6,0c-0.8,0-1.6,0.3-2.2,0.8L3.9,14.3c-0.2,0.2-0.3,0.4-0.3,0.6L3,21.6 c0,0.3,0.1,0.6,0.3,0.8C3.5,22.5,3.7,22.7,4,22.7z M19.5,2c0.3,0,0.6,0.1,0.8,0.4l3,3c0.4,0.4,0.5,1.1,0.1,1.5L22,8.2l-4.6-4.6 l1.4-1.4C19,2,19.3,2,19.5,2z M5.6,15.5L16,5.1l4.6,4.6L10.1,20.1l-5,0.5L5.6,15.5z M26,25.7c0,0.6-0.4,1-1,1H1c-0.6,0-1-0.4-1-1 s0.4-1,1-1h24C25.6,24.7,26,25.1,26,25.7z"/></svg></button>
       </div>
@@ -876,7 +891,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.14-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.14-09';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2537,6 +2552,37 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => {
     modo = b.dataset.modo; document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('on', x === b)); aplicar();
   });
+  // (14-12) desplegable propio de «Mi voz»: igual en todos los dispositivos. El <select> sigue debajo (valor, teclado, guardar).
+  (() => {
+    const sel = $('miVoz'), menu = $('vozMenu'), caja = $('vozSel');
+    let foco = -1;
+    const pintarFoco = () => menu.querySelectorAll('li').forEach((li, i) => li.classList.toggle('foco', i === foco));
+    const cerrar = () => { menu.hidden = true; document.removeEventListener('pointerdown', fuera, true); };
+    const fuera = e => { if (!caja.contains(e.target)) cerrar(); };
+    const elegir = v => { cerrar(); if (v !== sel.value) { sel.value = v; sel.dispatchEvent(new Event('change')); } };
+    const abrir = () => {
+      menu.textContent = '';
+      [...sel.options].forEach((o, i) => {
+        const li = document.createElement('li'), p = pistas.find(q => q.id === o.value);
+        li.setAttribute('role', 'option'); li.dataset.v = o.value; li.classList.toggle('on', o.value === sel.value);
+        const b = document.createElement('b'); b.textContent = o.value === sel.value ? '✓' : '';
+        const c = document.createElement('i'); c.style.background = p ? p.color : 'var(--laton)';
+        li.append(b, c, document.createTextNode(o.textContent));
+        li.onclick = e => { e.stopPropagation(); elegir(o.value); };
+        menu.appendChild(li);
+      });
+      foco = sel.selectedIndex; pintarFoco(); menu.hidden = false;
+      document.addEventListener('pointerdown', fuera, true);
+    };
+    caja.onclick = e => { if (menu.contains(e.target)) return; menu.hidden ? abrir() : cerrar(); };
+    sel.addEventListener('keydown', e => {
+      const n = sel.options.length;
+      if (menu.hidden) { if (e.key === 'Enter' || e.key === ' ' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); abrir(); } return; }
+      if (e.key === 'Escape' || e.key === 'Tab') { cerrar(); if (e.key === 'Escape') e.preventDefault(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); foco = (foco + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; pintarFoco(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (foco >= 0) elegir(sel.options[foco].value); }
+    });
+  })();
   $('miVoz').onchange = () => { aplicar(); const v = pistas.find(q => q.id === $('miVoz').value); if (v) preguntarRecordar('voz', v.nombre, '«' + v.nombre + '» como tu voz'); };
   const ponerRotulador = v => { conRotulador = !!v; $('rotulador').classList.toggle('on', conRotulador); $('rotulador').setAttribute('aria-pressed', conRotulador); guardar('rotulador', conRotulador); rotular(); };
   $('rotulador').onclick = () => ponerRotulador(!conRotulador);
