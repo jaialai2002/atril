@@ -71,10 +71,10 @@ header { display: flex; align-items: center; gap: 14px; padding: 8px 14px; backg
    pastilla forman un bloque que da sombra hacia abajo sobre la partitura y el mezclador (que no se mueve: sale por debajo) */
 html body:not(.indice) > header { position: relative; z-index: 6; filter: drop-shadow(0 3px 4px rgba(0,0,0,.32)); border-bottom-color: transparent; }
 @media (max-width: 860px) { html body:not(.indice) > header { position: fixed; } }
-#pastilla { position: absolute; top: calc(100% - 1px); right: calc(min(320px, 100vw) / 2); transform: translateX(50%); max-width: min(300px, calc(100vw - 40px)); padding: 3px 26px 7px; font: 400 13px var(--cuerpo); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; z-index: 1; }
+#pastilla { position: absolute; top: calc(100% - 1px); right: calc(min(320px, 100vw) / 2); transform: translateX(50%); max-width: min(300px, calc(100vw - 40px)); padding: 2px 32px 6px; font: 400 12px var(--cuerpo); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; z-index: 1; }
 #pastilla::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--barra, #101e30); border-radius: 0 0 12px 12px; transform: perspective(30px) rotateX(-6deg); transform-origin: 50% 0; }
 #pastilla[hidden], body.indice #pastilla { display: none; }
-body:not(.indice) aside { padding-top: 30px; }   /* la primera tarjeta asoma bajo la pastilla, no detrás */
+body:not(.indice) aside { padding-top: 25px; }   /* la primera tarjeta asoma bajo la pastilla, no detrás */
 .marca { display: flex; align-items: center; flex: none; }
 .marca .logo-n { height: 30px; width: auto; display: block; color: var(--texto); }   /* logo @tril: la @ naranja y «tril» del color del texto */
 .marca { margin-right: 26px; margin-left: 12px; }   /* algo de aire a la izquierda (Jaime, 10-12) */
@@ -876,7 +876,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.14-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.14-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
