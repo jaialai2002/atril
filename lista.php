@@ -168,7 +168,7 @@ function pistas_de($id) {
   foreach ($c['pistas'] as $p) {
     if (!is_array($p)) continue;
     $q = $info[(string) ($p['parte'] ?? '')] ?? ['s' => '', 'i' => ''];
-    $out[] = ['n' => (string) ($p['nombre'] ?? ''), 'v' => isset($p['voz']) ? (bool) $p['voz'] : null, 's' => $q['s'], 'i' => $q['i']];
+    $out[] = ['n' => (string) ($p['nombre'] ?? ''), 'v' => isset($p['voz']) ? (bool) $p['voz'] : null, 's' => $q['s'], 'i' => $q['i'], 't' => (string) ($p['tipo'] ?? '')];
   }
   return $out;
 }

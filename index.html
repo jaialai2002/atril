@@ -883,7 +883,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // Las que se llaman «Solo»/«Solista» van aparte: «SATB · solistas ATB». Se puede cambiar a mano en Organizar.
   const LETRA_VOZ = { soprano: 'S', alto: 'A', tenor: 'T', bajo: 'B' };
   function etiquetaVoces(pistas) {
-    const tipo = p => { for (const [re, v] of SONIDO_VOZ) if (re.test(p.s || '')) return v;
+    const tipo = p => { if (LETRA_VOZ[p.t]) return p.t;   // elegido en el Taller
+      for (const [re, v] of SONIDO_VOZ) if (re.test(p.s || '')) return v;
       const sin = t => slug(t).replace(/(^|-)(solo|soli|solista|solistas|coro|cor|chorus|choir|tutti)(?=-|$)/g, '').replace(/^-+|-+$/g, '');
       return vozDe(sin(p.i || '')) || vozDe(sin(p.n || '')); };
     const voces = (pistas || []).filter(p => p.v === true || (p.v == null && (tipo(p) || /^voice\./.test(p.s || ''))));
@@ -902,7 +903,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.14-10';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.14-11';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1877,9 +1878,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   for (const m of xmls.cant.matchAll(/<part id="([^"]+)">([\s\S]*?)<\/part>/g)) if (infoParte[m[1]]) infoParte[m[1]].letra = /<lyric[\s>]/.test(m[2]);
   const parteDe = {}; Object.entries(pistaDeParte).forEach(([pid, id]) => { parteDe[id] = pid; });
   function tipoDeVoz(p) {
+    if (['soprano', 'alto', 'tenor', 'bajo'].includes(p.tipo)) return p.tipo;   // (14-12) elegido en el Taller cuando no se deduce (obra.json «tipo»)
     const i = infoParte[p.parte || parteDe[p.id]] || {};
     for (const [re, v] of SONIDO_VOZ) if (re.test(i.sonido || '')) return v;
-    const porNombre = vozDe(slug(i.instr || '')) || vozDe(p.id);
+    // (14-12) también «Tenor Coro», «Alto solo»…: sin las palabras solo/coro/tutti
+    const sinCoro = t => slug(t || '').replace(/(^|-)(solo|soli|solista|solistas|coro|cor|chorus|choir|tutti)(?=-|$)/g, '').replace(/^-+|-+$/g, '');
+    const porNombre = vozDe(slug(i.instr || '')) || vozDe(p.id) || vozDe(sinCoro(i.instr)) || vozDe(sinCoro(p.id));
     if (porNombre) return porNombre;
     return /^voice\./.test(i.sonido || '') || i.letra ? 'voz' : null;   // voz sin tipo conocido
   }
