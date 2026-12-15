@@ -926,7 +926,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-12';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-13';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -3374,6 +3374,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (k === 'voz' && !concId) return;   // (15-12) recordar la voz solo tiene sentido en las obras de un concierto
     if (modoManual || yaPreguntado[k] === JSON.stringify(valor)) return;
     const actual = leerPref(k); if (actual != null && JSON.stringify(actual) === JSON.stringify(valor)) return;
+    // (15-12) la voz se pregunta una sola vez por concierto: la primera vez que se elige voz en la primera obra
+    const unaVez = k === 'voz' ? 'atril:vozPreguntada:' + concId : '';
+    if (unaVez) { try { if (localStorage.getItem(unaVez)) return; localStorage.setItem(unaVez, '1'); } catch (e) {} }
     yaPreguntado[k] = JSON.stringify(valor);
     document.querySelectorAll('.recordar, .ancla-bocadillo').forEach(x => x.remove());
     const d = document.createElement('div'); d.className = 'recordar';
