@@ -914,7 +914,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-04';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1977,8 +1977,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // seguimiento y colores por voz (como la Multiconsola): azul = todo; cada voz, el suyo
   let seguimiento = leer('seg', 'linea'), colores = null, firma = '';
   // colores de las tiras del mezclador (los del usuario; el morado, aclarado para el fondo oscuro); instrumentos en gris claro
-  const COLOR_TIRA = { soprano: '#d42e28', alto: '#9a55d4', tenor: '#e3922f', bajo: '#55ac6b', voz: '#d4b064', inst: '#b9b4a8' };   // voz = voz sin tipo conocido (latón)
+  const COLOR_TIRA = { soprano: '#d42e28', alto: '#9a55d4', tenor: '#e3922f', bajo: '#55ac6b', voz: '#d4b064', inst: '#b9b4a8',   // voz = voz sin tipo conocido (latón)
+    // (15-12) 2.ª y 3.ª voz del mismo tipo (dos bajos, dos sopranos…): misma familia, otro matiz
+    soprano2: '#d42e7c', soprano3: '#a82348', alto2: '#6a5fd8', alto3: '#c255c8', tenor2: '#c8642a', tenor3: '#a8763a', bajo2: '#2f9e95', bajo3: '#8aa83a', voz2: '#c7924a', voz3: '#a8ac5a' };
   const COLOR = { todos: '#3f7fe0', soprano: '#e0303f', alto: '#9150d2', tenor: '#f08a1c', bajo: '#2fa65a' };
+  Object.assign(COLOR, { soprano2: '#e0307f', soprano3: '#b8204a', alto2: '#5e55e0', alto3: '#c050c8', tenor2: '#d8621c', tenor3: '#b07a2a', bajo2: '#1fa39a', bajo3: '#82a82a' });
   const ALFA = { todos: .15, soprano: .17, alto: .17, tenor: .19, bajo: .17 };
   async function ponerLetra(v) {
     if (!xmls[v]) v = principal;
@@ -2014,6 +2017,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // ¿voz o instrumento? 1) "voz": true/false en la pista de obra.json (lo pone el Taller); 2) <instrument-sound> del MusicXML; 3) el nombre
   const clasificar = p => typeof p.voz === 'boolean' ? (p.voz ? tipoDeVoz(p) || 'voz' : null) : tipoDeVoz(p);
   const pistas = cfg.pistas.map(p => Object.assign({}, p, { archivo: base + p.archivo + ver, voz: clasificar(p), grupo: clasificar(p) ? 'Voces' : 'Instrumentos', orig: { vol: p.vol, pan: p.pan, muda: p.muda }, solo: false }));
+  { const n = {}; pistas.forEach(p => { if (!p.voz) return; n[p.voz] = (n[p.voz] || 0) + 1; const k = (n[p.voz] - 1) % 3; p.tono = k ? p.voz + (k + 1) : p.voz; }); }   // (15-12) tono de cada voz: la 2.ª y 3.ª del mismo tipo, otro matiz
   const guardadas = leer('mezcla', null);
   if (guardadas) pistas.forEach(p => { const g = guardadas[p.id]; if (g) Object.assign(p, g); });
   const decodificar = buf => new Promise((ok, mal) => { const r = ctx.decodeAudioData(buf, ok, mal); if (r && r.then) r.then(ok, mal); });
@@ -2318,7 +2322,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       bandas = bandas.map(([y0, y1, c]) => {
         const b = rect('at-banda');
         b.setAttribute('x', caja.x); b.setAttribute('y', y0); b.setAttribute('width', caja.width); b.setAttribute('height', Math.max(0, y1 - y0)); b.setAttribute('rx', c ? 45 : 60);
-        if (c) { b.style.fill = COLOR[c]; b.style.fillOpacity = ALFA[c]; }
+        if (c) { b.style.fill = COLOR[c]; b.style.fillOpacity = ALFA[c] || ALFA[c.replace(/\d$/, '')] || .17; }
         g.insertBefore(b, g.firstChild); return b;
       });
     }
@@ -2372,7 +2376,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       '<label class="mando vol"><span>Volumen</span><span class="rv" style="--cero:' + (24 / 34) + '"><input type="range" id="vol-' + p.id + '" min="-24" max="10" step="0.5"></span><output></output></label>' +
       '<div class="mando pan"><span>Balance</span><span class="luces" role="slider" tabindex="0" aria-label="Balance ' + esc(p.nombre) + '" aria-valuemin="-100" aria-valuemax="100"><svg viewBox="0 0 200 25"></svg></span><output></output></div>';
     grupos[p.grupo].appendChild(t);
-    Object.assign(p, { el: t, vuEl: t.querySelector('.vu i'), mEl: t.querySelector('.m'), sEl: t.querySelector('.s'), volEl: t.querySelector('.vol input'), volOut: t.querySelector('.vol output'), ajEl: t.querySelector('.ajuste'), panEl: t.querySelector('.luces'), panOut: t.querySelector('.pan output'), color: COLOR_TIRA[p.voz] || COLOR_TIRA.inst });
+    Object.assign(p, { el: t, vuEl: t.querySelector('.vu i'), mEl: t.querySelector('.m'), sEl: t.querySelector('.s'), volEl: t.querySelector('.vol input'), volOut: t.querySelector('.vol output'), ajEl: t.querySelector('.ajuste'), panEl: t.querySelector('.luces'), panOut: t.querySelector('.pan output'), color: COLOR_TIRA[p.tono] || COLOR_TIRA[p.voz] || COLOR_TIRA.inst });
     p.volEl.style.setProperty('--c', p.color); t.style.setProperty('--c', p.color);
     p.mEl.onclick = () => { p.muda = !p.muda; aplicar(); };
     p.sEl.onclick = e => { const v = !p.solo; if (!(e.metaKey || e.ctrlKey)) pistas.forEach(q => q.solo = false); p.solo = v; aplicar(); };
@@ -2464,7 +2468,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const voces = pistas.filter(p => p.voz), todasVoces = voces.every(v => oye.includes(v));
     colores = new Map();
     oye.forEach(p => {
-      const v = COLOR[p.voz] ? p.voz : null;
+      const v = COLOR[p.tono] ? p.tono : COLOR[p.voz] ? p.voz : null;
       const propio = v && !referencia && (modo === 'resaltar' ? p.id === yo : !todasVoces);
       colores.set(p.id, propio ? v : 'todos');
     });
@@ -2473,16 +2477,17 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   }
   // Botón del rotulador junto a «Mi voz»: la letra de esa voz, marcada como con un rotulador fluorescente de su color.
   // Una franja por renglón de letra y sistema, de la primera a la última sílaba, detrás del texto y multiplicando sobre el papel.
-  const ROTULADOR = { soprano: '#ff8f8f', alto: '#d2a6ff', tenor: '#ffc266', bajo: '#8ef58a', voz: '#ffe45c' };
+  const ROTULADOR = { soprano: '#ff8f8f', alto: '#d2a6ff', tenor: '#ffc266', bajo: '#8ef58a', voz: '#ffe45c',
+    soprano2: '#ff8fcc', soprano3: '#ff9a7a', alto2: '#a9b2ff', alto3: '#f2a6ff', tenor2: '#ffa36b', tenor3: '#e8cf7a', bajo2: '#7ef0dc', bajo3: '#cdf07a', voz2: '#ffcf8a', voz3: '#e6f27a' };
   rotular = function () {
     const yo = pistas.find(p => p.id === $('miVoz').value);
-    const f = (conRotulador && yo && yo.voz ? yo.id + '|' + yo.voz : '') + '|' + letra + '|' + (conLinea && yo ? 'L' + yo.id : '');
+    const f = (conRotulador && yo && yo.voz ? yo.id + '|' + yo.tono : '') + '|' + letra + '|' + (conLinea && yo ? 'L' + yo.id : '');
     if (f === firmaRotulador) return;
     firmaRotulador = f;
     $('paginas').querySelectorAll('.at-rotulador, .at-melodia').forEach(r => r.remove());
     if (conLinea && yo) lineaMelodica(yo);
     if (!conRotulador || !yo || !yo.voz) return;
-    const color = ROTULADOR[yo.voz] || ROTULADOR.voz;
+    const color = ROTULADOR[yo.tono] || ROTULADOR[yo.voz] || ROTULADOR.voz;
     $('paginas').querySelectorAll('g.system').forEach(sis => {
       // tramos: compases seguidos en los que tu voz tiene notas (un compás todo de silencios corta la franja;
       // los melismas siguen marcados porque sus compases tienen notas)
@@ -2532,7 +2537,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // los silencios. Si mi voz comparte pentagrama (Soprano/Alto): su capa si van en capas, o en los acordes la nota de
   // arriba (la primera voz) o la de abajo (la segunda).
   function lineaMelodica(yo) {
-    const color = ROTULADOR[yo.voz] || ROTULADOR.voz;
+    const color = ROTULADOR[yo.tono] || ROTULADOR[yo.voz] || ROTULADOR.voz;
     const mias = st => { const pid = parteDePentagrama[st.getAttribute('data-id')]; const vs = vocesDeParte[pid] || (pentagrama[st.getAttribute('data-id')] === yo.id ? [yo.id] : []); return vs.indexOf(yo.id) >= 0 ? { k: vs.indexOf(yo.id), n: vs.length } : null; };
     const centro = nt => { const h = nt.querySelector('.notehead') || nt; try { const b = h.getBBox(); return b.width > 0 ? [b.x + b.width / 2, b.y + b.height / 2, b.height] : null; } catch (e) { return null; } };
     $('paginas').querySelectorAll('g.system').forEach(sis => {
