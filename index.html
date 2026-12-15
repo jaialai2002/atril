@@ -914,7 +914,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -3368,7 +3368,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // mezclador plegable: cajón superpuesto por la derecha (la partitura no cambia de tamaño)
   const marcaLibre = () => { const a = document.querySelector('aside'), r = a && a.getBoundingClientRect(); document.documentElement.style.setProperty('--libre', (document.body.classList.contains('plegado') || !r || !r.width ? innerWidth : Math.max(0, innerWidth - r.width)) + 'px'); };   // ancho que queda para la partitura (los avisos se centran ahí)
   addEventListener('resize', marcaLibre);
-  const marcaMezclador = () => { const ab = !document.body.classList.contains('plegado'); marcaLibre(); $('verMezclador').classList.toggle('on', ab); $('pastilla').classList.toggle('on', ab); };
+  const marcaMezclador = () => { const ab = !document.body.classList.contains('plegado'); marcaLibre(); $('verMezclador').classList.toggle('on', ab); requestAnimationFrame(() => requestAnimationFrame(() => $('pastilla').classList.toggle('on', ab))); };   // (15-12) el giro empieza tras el fotograma pesado de abrir el mezclador: si no, se «comía» el principio y giraba menos al abrir
   function plegarMezclador() { document.body.classList.toggle('plegado'); guardar('plegado', document.body.classList.contains('plegado')); marcaMezclador(); if (!document.body.classList.contains('plegado')) precargarManual(); }
   const altoCab = () => document.documentElement.style.setProperty('--alto-cab', Math.max(0, document.querySelector('header').getBoundingClientRect().bottom) + 'px');
   altoCab(); addEventListener('resize', altoCab); addEventListener('scroll', altoCab, { passive: true });
