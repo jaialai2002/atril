@@ -914,7 +914,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-09';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2360,12 +2360,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   }
 
   // ---------- mezclador
-  // las voces siempre en orden S, A, T, B (como en la partitura); los instrumentos, en el orden del Taller
-  const ORDEN_VOZ = { soprano: 0, alto: 1, tenor: 2, bajo: 3, voz: 4 };
+  // (15-12) el orden del Taller, que es el de Cantāmus y el del MusicXML de MuseScore (antes se reordenaban por tipo
+  // S, A, T, B y los solistas o las voces sin tipo quedaban descolocados); solo las voces van antes que los instrumentos
   const enMezclador = pistas.map((p, i) => ({ p, i })).sort((x, y) => {
     const vx = x.p.voz, vy = y.p.voz;
     if (!!vx !== !!vy) return vx ? -1 : 1;   // voces antes que instrumentos (también en «Mi voz»: por defecto, la primera voz)
-    if (vx && vy) return ORDEN_VOZ[vx] - ORDEN_VOZ[vy] || x.i - y.i;
     return x.i - y.i;
   }).map(x => x.p);
   const grupos = {};
