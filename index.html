@@ -336,7 +336,7 @@ body.tema-claro #vozMenu li:hover, body.tema-claro #vozMenu li.foco { background
 .tira .nombre { grid-area: nombre; font-weight: 600; font-size: 12.5px; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tira .nombre span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tira .vu { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--surco); }
-.tira .vu i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--rojo); }
+.tira .vu i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--c, var(--rojo)); }   /* (15-12) el color de cada voz */
 .tira .botones { grid-area: botones; display: flex; gap: 6px; }
 .tira .botones button { width: 26px; height: 22px; border-radius: 6px; border: 1px solid var(--surco); background: transparent; font: 600 11px var(--mono); color: var(--tenue); display: grid; place-items: center; padding: 0; }
 .tira .botones .m svg { width: 13px; height: 13px; fill: currentColor; }
@@ -914,7 +914,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
