@@ -75,8 +75,8 @@ html body:not(.indice) > header { position: relative; z-index: 6; filter: drop-s
 #pastilla::after { content: ''; position: absolute; inset: -2px -12px -4px; }
 body.plegado #pastilla::after { bottom: -18px; }   /* con el mezclador abierto no tapa la tarjeta de Mi voz */   /* (15-12) zona de toque más generosa que la pastilla (en el tablet costaba acertar) */
 #pastillaTxt { overflow: hidden; text-overflow: ellipsis; }
-#pastilla .ico-engr { width: 13px; height: 13px; flex: none; fill: currentColor; opacity: .85; transition: transform .3s ease, color .2s; }
-#pastilla.on .ico-engr { color: var(--laton); opacity: 1; transform: rotate(60deg); }
+#pastilla .ico-engr { width: 13px; height: 13px; flex: none; fill: currentColor; opacity: .85; transition: transform .5s ease-in-out, color .2s; will-change: transform; }
+#pastilla.on .ico-engr { color: var(--laton); opacity: 1; transform: rotate(90deg); }
 #pastilla:hover .ico-engr { opacity: 1; }
 #pastilla:focus-visible { outline: none; } #pastilla:focus-visible::before { box-shadow: 0 0 0 2px var(--laton); }
 /* (14-12, prueba) la pastilla hace de botón del mezclador: fuera el de la barra; anotaciones con la pluma, blanca al 25 % */
@@ -914,7 +914,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1776,7 +1776,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     d.innerHTML = '<span>' + (cs.length > 1 ? 'Esta obra está en ' + cs.length + ' conciertos. ¿Abrirla en modo concierto?' : 'Esta obra está en el concierto <b>' + esc(cs[0].nombre) + '</b>. ¿Abrirla en modo concierto?') + '</span>'
       + '<div>' + cs.map(c => '<a class="oc-si" href="' + url(c) + '">' + (cs.length > 1 ? esc(c.nombre) : 'Modo concierto') + '</a>').join('') + '<button class="oc-no">Ahora no</button></div>';
     d.querySelector('.oc-no').onclick = () => d.remove();
-    document.body.appendChild(d);
+    // (15-12) no por detrás de la barrita de carga: se espera a que la obra esté cargada
+    const c = $('cargando');
+    if (c && !c.classList.contains('fuera')) await new Promise(ok => { const mo = new MutationObserver(() => { if (c.classList.contains('fuera')) { mo.disconnect(); ok(); } }); mo.observe(c, { attributes: true, attributeFilter: ['class'] }); });
+    if (!document.getElementById('concierto')) document.body.appendChild(d);
   }
   if (idPedido && !modoManual && !/claude/.test(location.hostname)) try {
     const k = 'atril:visto:' + cfg.id;
