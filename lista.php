@@ -11,6 +11,7 @@
 //   POST lista.php {"borrar": "<id>"}    -> quita una obra del Atril (solo 'admin'): su carpeta pasa a la papelera de fuera de la web
 //                                        (se vacía a los 30 días), sale de obras.json y se apunta en .htborradas.json para el Taller
 //   POST lista.php {"visita": "<obra>"}  -> cuenta una apertura de esa obra (lo envía la página; sin IP ni datos personales)
+//   POST lista.php {"color": {obra, pista, color}} -> color de una voz en obras/<obra>/obra.json («» = el automático; solo 'admin')
 //   GET  lista.php?estadisticas          -> visitas y consumo aproximado por obra (solo 'admin')
 //
 // Configuración FUERA de la web, en /home/sigan1/atril-config.php (un nivel por encima de esta carpeta):
@@ -423,6 +424,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($n['conciertos'])) $ix['conciertos'] = array_values($concs);
     if (!guardar_indice($INDICE, $ix)) { http_response_code(500); echo '{"error":"No puedo guardar atril-indice.json"}'; exit; }
     entregar_lista($e, $admin);
+  }
+  if (isset($d['color'])) {   // (15-12) color de una voz de una obra, elegido en el Atril: solo con sesión de una cuenta 'admin'
+    $e = sesion_valida($correos, $fuera);
+    if (!$e || !in_array($e, $admin, true)) { http_response_code(403); echo '{"error":"Solo la cuenta administradora puede cambiar colores"}'; exit; }
+    $c = is_array($d['color']) ? $d['color'] : [];
+    $id = (string) ($c['obra'] ?? ''); $pista = (string) ($c['pista'] ?? ''); $col = strtolower((string) ($c['color'] ?? ''));
+    if (!preg_match('/^[a-z0-9][a-z0-9-]{0,119}$/', $id) || $pista === '' || ($col !== '' && !preg_match('/^#[0-9a-f]{6}$/', $col))) { http_response_code(400); echo '{"error":"Datos no válidos"}'; exit; }
+    $f = __DIR__ . '/obras/' . $id . '/obra.json';
+    $o = json_decode((string) @file_get_contents($f), true);
+    if (!is_array($o) || !is_array($o['pistas'] ?? null)) { http_response_code(404); echo '{"error":"Obra desconocida"}'; exit; }
+    $hay = false;
+    foreach ($o['pistas'] as &$q) if (is_array($q) && (string) ($q['id'] ?? '') === $pista) { $hay = true; if ($col === '') unset($q['color']); else $q['color'] = $col; }
+    unset($q);
+    if (!$hay) { http_response_code(404); echo '{"error":"Pista desconocida"}'; exit; }
+    $tmp = $f . '.tmp';
+    if (@file_put_contents($tmp, json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n") === false || !@rename($tmp, $f)) { http_response_code(500); echo '{"error":"No puedo escribir obra.json"}'; exit; }
+    @chmod($f, 0644);
+    echo json_encode(['ok' => true, 'color' => $col]);
+    exit;
   }
   if (isset($d['fondo'])) {   // guardar el fondo: solo con sesión de una cuenta 'admin'
     $e = sesion_valida($correos, $fuera);
