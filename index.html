@@ -914,7 +914,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-04';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1722,11 +1722,19 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       document.body.appendChild(capa);
       capa.querySelector('iframe').src = $('verManual').href;
     };
-    precargarManual = () => {   // al abrir el mezclador (donde está el enlace), sin sonar: la primera apertura ya no espera
-      if (capa) return; let intentos = 0;
-      const prueba = () => { if (capa) return; if ((sonando || document.hidden) && ++intentos < 60) return setTimeout(prueba, 5000);
-        (window.requestIdleCallback || (f => setTimeout(f, 50)))(crearCapa, { timeout: 3000 }); };
-      setTimeout(prueba, 1500);
+    // (15-12) el manual es otro Atril entero en un iframe del mismo hilo: mientras se monta, la página no responde bien.
+    // Por eso solo se prepara tras ~9 s sin tocar nada (y sin sonar), nunca con el mezclador recién abierto.
+    let ultimoToque = Date.now(), esperando = false;
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, () => { ultimoToque = Date.now(); }, { capture: true, passive: true }));
+    precargarManual = () => {   // al abrir el mezclador (donde está el enlace): la primera apertura del manual ya no espera
+      if (capa || esperando) return; esperando = true; let intentos = 0;
+      const prueba = () => {
+        if (capa) return;
+        const quieto = Date.now() - ultimoToque >= 9000;
+        if (!quieto || sonando || document.hidden) { if (++intentos < 400) setTimeout(prueba, 2000); else esperando = false; return; }
+        (window.requestIdleCallback || (f => setTimeout(f, 50)))(crearCapa, { timeout: 3000 });
+      };
+      setTimeout(prueba, 9000);
     };
     $('verManual').addEventListener('pointerdown', crearCapa, { passive: true });   // empieza ya al poner el dedo
     // mientras se prepara: la misma barrita de la carga (tocarla cancela); cuando está listo, la capa aparece entera
