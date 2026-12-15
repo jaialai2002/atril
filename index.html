@@ -926,7 +926,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-10';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-11';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2032,7 +2032,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // ¿voz o instrumento? 1) "voz": true/false en la pista de obra.json (lo pone el Taller); 2) <instrument-sound> del MusicXML; 3) el nombre
   const clasificar = p => typeof p.voz === 'boolean' ? (p.voz ? tipoDeVoz(p) || 'voz' : null) : tipoDeVoz(p);
   const pistas = cfg.pistas.map(p => Object.assign({}, p, { archivo: base + p.archivo + ver, colorObra: /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color.toLowerCase() : '', voz: clasificar(p), grupo: clasificar(p) ? 'Voces' : 'Instrumentos', orig: { vol: p.vol, pan: p.pan, muda: p.muda }, solo: false }));
-  { const n = {}; pistas.forEach(p => { if (!p.voz) return; n[p.voz] = (n[p.voz] || 0) + 1; const k = (n[p.voz] - 1) % 3; p.tonoAuto = k ? p.voz + (k + 1) : p.voz; fijarTono(p); }); }   // (15-12) tono de cada voz: la 2.ª y 3.ª del mismo tipo, otro matiz
+  // (15-12) orden de la partitura (<score-part> del MusicXML, como en MuseScore): el del mezclador de Cantāmus no siempre
+  // coincide (Gloria de la Misa checa: solistas intercalados). Las pistas sin parte conocida, en el orden del Taller.
+  { const ord = Object.keys(infoParte); pistas.forEach((p, i) => { const k = ord.indexOf(p.parte || parteDe[p.id] || ''); p.ordenXml = k >= 0 ? k : 1e6 + i; p.ordenTaller = i; }); }
+  const porPartitura = (a, b) => a.ordenXml - b.ordenXml || a.ordenTaller - b.ordenTaller;
+  { const n = {}; pistas.slice().sort(porPartitura).forEach(p => { if (!p.voz) return; n[p.voz] = (n[p.voz] || 0) + 1; const k = (n[p.voz] - 1) % 3; p.tonoAuto = k ? p.voz + (k + 1) : p.voz; fijarTono(p); }); }   // (15-12) tono de cada voz: la 2.ª y 3.ª del mismo tipo, otro matiz
   // (15-12) color elegido a mano por la cuenta admin (obra.json «color»): manda sobre el automático
   function fijarTono(p) { if (p.colorObra) { p.tono = 'c' + p.id; COLOR_TIRA[p.tono] = COLOR[p.tono] = p.colorObra; } else p.tono = p.tonoAuto; }
   function pastel(hex) { const n = parseInt(hex.slice(1), 16), m = c => Math.round(c + (255 - c) * 0.45); return 'rgb(' + m(n >> 16) + ',' + m((n >> 8) & 255) + ',' + m(n & 255) + ')'; }
@@ -2377,11 +2381,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // ---------- mezclador
   // (15-12) el orden del Taller, que es el de Cantāmus y el del MusicXML de MuseScore (antes se reordenaban por tipo
   // S, A, T, B y los solistas o las voces sin tipo quedaban descolocados); solo las voces van antes que los instrumentos
-  const enMezclador = pistas.map((p, i) => ({ p, i })).sort((x, y) => {
-    const vx = x.p.voz, vy = y.p.voz;
-    if (!!vx !== !!vy) return vx ? -1 : 1;   // voces antes que instrumentos (también en «Mi voz»: por defecto, la primera voz)
-    return x.i - y.i;
-  }).map(x => x.p);
+  const enMezclador = pistas.slice().sort((x, y) => {
+    if (!!x.voz !== !!y.voz) return x.voz ? -1 : 1;   // voces antes que instrumentos (también en «Mi voz»: por defecto, la primera voz)
+    return porPartitura(x, y);   // (15-12) en el orden de la partitura
+  });
   const grupos = {};
   ['Voces', 'Instrumentos'].forEach(n => { if (pistas.some(p => p.grupo === n)) { const d = document.createElement('div'); d.className = 'grupo'; d.innerHTML = n === 'Voces' ? '' : '<h2>' + n + '</h2>'; $('tiras').appendChild(d); grupos[n] = d; } });
   enMezclador.forEach(p => {
