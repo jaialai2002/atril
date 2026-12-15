@@ -437,10 +437,19 @@ body.tema-claro aside #letra option { background: #fff; color: #16202e; }
 #textoUna[hidden] { display: none; }
 #zonaDev[hidden], #zonaDev .seguim[hidden] { display: none; }
 .separacion { display: flex; align-items: center; gap: 8px; padding: 3px 2px 1px; }
-.recordar { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 9; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 10px 12px; background: #20232a; border: 1px solid var(--laton); border-radius: 12px; color: var(--texto); font: 13px var(--cuerpo); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.recordar { position: fixed; left: calc(var(--libre, 100vw) / 2 * var(--rezoom, 1)); top: calc((var(--alto-cab, 66px) + 14px) * var(--rezoom, 1)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 9; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 10px 12px; background: #20232a; border: 1px solid var(--laton); border-radius: 12px; color: var(--texto); font: 13px var(--cuerpo); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 .recordar button { background: #2a2e37; border: 1px solid var(--surco); border-radius: 7px; color: var(--texto); font: 12px var(--cuerpo); padding: 5px 10px; cursor: pointer; }
 .recordar button:first-of-type { border-color: var(--laton); color: var(--laton); }
-body.en-concierto .recordar { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+/* (15-12) los avisos van arriba, bajo la barra y centrados en la partitura (abajo no se veían al trabajar arriba en el tablet) */
+.recordar, #nuevaVersion, #avisito, #ofertaConcierto { animation: avisoBaja .25s ease-out; }
+.recordar:not(.bocadillo) { max-width: calc((var(--libre, 100vw) - 24px) * var(--rezoom, 1)); }
+#ofertaConcierto { width: min(560px, calc((var(--libre, 100vw) - 24px) * var(--rezoom, 1))); }
+#nuevaVersion, #avisito { max-width: calc(var(--libre, 100vw) - 24px); box-sizing: border-box; white-space: normal; }
+@keyframes avisoBaja { from { opacity: 0; margin-top: -10px; } to { opacity: 1; margin-top: 0; } }
+/* … y las preguntas sobre un control del mezclador salen junto a él, como bocadillo */
+.ancla-bocadillo { position: relative; height: 0; z-index: 7; }
+.recordar.bocadillo { position: absolute; left: 0; right: 0; top: var(--b-top, 8px); transform: none; zoom: 1; max-width: none; animation: avisoBaja .2s ease-out; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.recordar.bocadillo::before { content: ''; position: absolute; top: -7px; left: var(--b-flecha, 50%); width: 12px; height: 12px; margin-left: -6px; background: #20232a; border-left: 1px solid var(--laton); border-top: 1px solid var(--laton); transform: rotate(45deg); }
 .separacion .lbl { font-size: 12px; color: var(--tenue); white-space: nowrap; }
 .separacion .seg { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); }
 .separacion .seg button { padding: 5px 2px 4px; font-size: 10.5px; display: grid; justify-items: center; gap: 3px; }
@@ -478,7 +487,7 @@ body.indice aside { display: none; }
 .obra span { display: block; margin-top: 3px; color: var(--tenue); font-size: 13px; }
 .marca.vuelve { cursor: pointer; }
 .obras .version { margin: 14px 0 0; font: 11px var(--mono); color: #5c5f66; text-align: center; }
-#nuevaVersion { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10; display: flex; gap: 12px; align-items: center; background: var(--consola); border: 1px solid var(--laton); color: var(--texto); font-size: 13px; padding: 8px 8px 8px 14px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); white-space: nowrap; }
+#nuevaVersion { position: fixed; left: calc(var(--libre, 100vw) / 2); top: calc(var(--alto-cab, 66px) + 14px); transform: translateX(-50%); z-index: 10; display: flex; gap: 12px; align-items: center; background: var(--consola); border: 1px solid var(--laton); color: var(--texto); font-size: 13px; padding: 8px 8px 8px 14px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); white-space: nowrap; }
 #nuevaVersion button { background: var(--laton); color: var(--tinta); border: 0; border-radius: 7px; padding: 5px 12px; font: 600 13px var(--cuerpo); cursor: pointer; }
 /* ---------- modo manual (?manual#obra): hojas A4 imprimibles; el mezclador va copiado tal cual sobre un panel oscuro */
 @page { size: A4; margin: 0; }
@@ -640,7 +649,7 @@ body.con-fondo .obra:hover, body.con-fondo .obra:focus-visible { border-color: v
 .ix-escuchar { color: var(--laton) !important; }
 .ix-cat-conc { cursor: default; }
 /* barra del concierto: fija al pie de la pantalla (no se va al hacer scroll) */
-#ofertaConcierto { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 5; width: min(560px, calc(100vw - 32px)); box-sizing: border-box; background: #20232a; color: #e7e4dc; border: 1px solid #d4b064; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font: 13.5px 'IBM Plex Sans', system-ui, sans-serif; box-shadow: 0 8px 24px #0009; }
+#ofertaConcierto { position: fixed; left: calc(var(--libre, 100vw) / 2 * var(--rezoom, 1)); top: calc((var(--alto-cab, 66px) + 14px) * var(--rezoom, 1)); transform: translateX(-50%); zoom: var(--antizoom, 1); z-index: 7; width: min(560px, calc(100vw - 32px)); box-sizing: border-box; background: #20232a; color: #e7e4dc; border: 1px solid #d4b064; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font: 13.5px 'IBM Plex Sans', system-ui, sans-serif; box-shadow: 0 8px 24px #0009; }
 #ofertaConcierto b { color: #d4b064; font-weight: 600; }
 #ofertaConcierto div { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 #ofertaConcierto a, #ofertaConcierto button { border-radius: 8px; padding: 6px 12px; font: 600 13px inherit; cursor: pointer; text-decoration: none; }
@@ -714,7 +723,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 .ix-est td span { display: block; color: var(--tenue); font-size: 11.5px; margin-top: 2px; }
 .ix-est tr.borrada { opacity: .5; }
 .ix-est tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--surco); }
-#avisito { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--consola); border: 1px solid var(--surco); color: var(--texto); font-size: 12px; padding: 6px 12px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9; }
+#avisito { position: fixed; left: calc(var(--libre, 100vw) / 2); top: calc(var(--alto-cab, 66px) + 14px); transform: translateX(-50%); background: var(--consola); border: 1px solid var(--surco); color: var(--texto); font-size: 12px; padding: 6px 12px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9; }
 #avisito.ver { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { #hoja { scroll-behavior: auto; } }
 </style>
@@ -905,7 +914,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.15-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.15-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2600,7 +2609,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (foco >= 0) elegir(sel.options[foco].value); }
     });
   })();
-  $('miVoz').onchange = () => { aplicar(); const v = pistas.find(q => q.id === $('miVoz').value); if (v) preguntarRecordar('voz', v.nombre, '«' + v.nombre + '» como tu voz'); };
+  $('miVoz').onchange = () => { aplicar(); const v = pistas.find(q => q.id === $('miVoz').value); if (v) preguntarRecordar('voz', v.nombre, '«' + v.nombre + '» como tu voz', $('vozSel')); };
   const ponerRotulador = v => { conRotulador = !!v; $('rotulador').classList.toggle('on', conRotulador); $('rotulador').setAttribute('aria-pressed', conRotulador); guardar('rotulador', conRotulador); rotular(); };
   $('rotulador').onclick = () => ponerRotulador(!conRotulador);
   ponerRotulador(leer('rotulador', false));
@@ -3263,7 +3272,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   $('reponer').onclick = () => { pistas.forEach(p => { Object.assign(p, p.orig); p.solo = false; }); modo = 'todas'; document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('on', x.dataset.modo === 'todas')); aplicar(); };
   document.querySelectorAll('[data-sep]').forEach(b => b.onclick = () => {
     ponerSeparacion(+b.dataset.sep);
-    preguntarRecordar('sep', +b.dataset.sep, 'la separación «' + b.textContent.trim() + '»');
+    preguntarRecordar('sep', +b.dataset.sep, 'la separación «' + b.textContent.trim() + '»', b);
   });
   const ens = leer('ensayo', null);
   if (ens) { if (pistas.some(p => p.id === ens.voz && p.voz)) $('miVoz').value = ens.voz; modo = ens.modo || 'todas'; document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('on', x.dataset.modo === modo)); }
@@ -3278,11 +3287,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return vs.find(p => normVoz(p.nombre) === n) || misma.find(p => /\bsolo\b/.test(normVoz(p.nombre)) === solo) || misma[0] || null;
   }
   let yaPreguntado = {};
-  function preguntarRecordar(k, valor, texto) {
+  function preguntarRecordar(k, valor, texto, ancla) {
+    if (k === 'voz' && !concId) return;   // (15-12) recordar la voz solo tiene sentido en las obras de un concierto
     if (modoManual || yaPreguntado[k] === JSON.stringify(valor)) return;
     const actual = leerPref(k); if (actual != null && JSON.stringify(actual) === JSON.stringify(valor)) return;
     yaPreguntado[k] = JSON.stringify(valor);
-    document.querySelectorAll('.recordar').forEach(x => x.remove());
+    document.querySelectorAll('.recordar, .ancla-bocadillo').forEach(x => x.remove());
     const d = document.createElement('div'); d.className = 'recordar';
     d.innerHTML = '<span>¿Recordar ' + esc(texto) + '?</span><button data-amb="todas">En todas las obras</button>'
       + (concId ? '<button data-amb="' + esc(concId) + '">En este concierto</button>' : '') + '<button data-amb="">No</button>';
@@ -3293,10 +3303,20 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           if (b.dataset.amb === 'todas' && concId) localStorage.removeItem(clavePref(k, concId));   // que no lo tape uno de concierto
         } catch (e) {}
       }
-      d.remove();
+      quitar();
     });
-    document.body.appendChild(d);
-    setTimeout(() => d.remove(), 15000);
+    // junto al control que se acaba de tocar si el mezclador está abierto; si no, arriba (como los demás avisos)
+    let caja = null;
+    const tarjeta = ancla && !document.body.classList.contains('plegado') && (ancla.closest('.ensayo, .separacion') || ancla);
+    if (tarjeta && tarjeta.getBoundingClientRect().height) {
+      caja = document.createElement('div'); caja.className = 'ancla-bocadillo'; tarjeta.after(caja);
+      d.classList.add('bocadillo'); caja.appendChild(d);
+      const c = caja.getBoundingClientRect(), a = ancla.getBoundingClientRect(), esc = c.width / (caja.offsetWidth || c.width) || 1;
+      d.style.setProperty('--b-top', ((a.bottom - c.top) / esc + 9) + 'px');
+      d.style.setProperty('--b-flecha', Math.min(90, Math.max(10, (a.left + a.width / 2 - c.left) / c.width * 100)) + '%');
+    } else document.body.appendChild(d);
+    const quitar = () => { d.remove(); if (caja) caja.remove(); };
+    setTimeout(quitar, 15000);
   }
   {
     const pv = leerPref('voz'), v = pv != null && vozParecida(pv);
@@ -3330,7 +3350,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 
   // ---------- teclado y móvil
   // mezclador plegable: cajón superpuesto por la derecha (la partitura no cambia de tamaño)
-  const marcaMezclador = () => { const ab = !document.body.classList.contains('plegado'); $('verMezclador').classList.toggle('on', ab); $('pastilla').classList.toggle('on', ab); };
+  const marcaLibre = () => { const a = document.querySelector('aside'), r = a && a.getBoundingClientRect(); document.documentElement.style.setProperty('--libre', (document.body.classList.contains('plegado') || !r || !r.width ? innerWidth : Math.max(0, innerWidth - r.width)) + 'px'); };   // ancho que queda para la partitura (los avisos se centran ahí)
+  addEventListener('resize', marcaLibre);
+  const marcaMezclador = () => { const ab = !document.body.classList.contains('plegado'); marcaLibre(); $('verMezclador').classList.toggle('on', ab); $('pastilla').classList.toggle('on', ab); };
   function plegarMezclador() { document.body.classList.toggle('plegado'); guardar('plegado', document.body.classList.contains('plegado')); marcaMezclador(); if (!document.body.classList.contains('plegado')) precargarManual(); }
   const altoCab = () => document.documentElement.style.setProperty('--alto-cab', Math.max(0, document.querySelector('header').getBoundingClientRect().bottom) + 'px');
   altoCab(); addEventListener('resize', altoCab); addEventListener('scroll', altoCab, { passive: true });
