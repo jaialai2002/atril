@@ -980,7 +980,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.22-04';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.22-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1925,6 +1925,33 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     }
     return xml.replace(lista[0], pl);
   };
+  // (22-12) Verovio esconde los pentagramas que callan en todo el sistema (condenseFirstPage y siguientes) y, con ellos,
+  // el tempo que lleva esa parte: Beboppin', «’40s Swing (♩ = 152)» va en la Soprano, que no canta en los c. 1-3, y no
+  // salía. Si la parte del tempo calla en ese compás, la indicación pasa a la primera parte que suena en él (solo las
+  // del principio del compás). Solo para dibujar: el MusicXML de Cantāmus no se toca.
+  const subirTempos = xml => {
+    const re = /<part id="([^"]+)">([\s\S]*?)<\/part>/g, partes = [...xml.matchAll(re)];
+    if (partes.length < 2) return xml;
+    const comp = partes.map(m => [...m[2].matchAll(/<measure\b[\s\S]*?<\/measure>/g)].map(x => x[0]));
+    const suena = c => /<note\b(?:(?!<\/note>)[\s\S])*?<pitch>/.test(c);
+    const nuevos = comp.map(l => l.slice());
+    let hay = 0;
+    comp[0].forEach((c, k) => {
+      if (suena(c)) return;
+      const cabeza = c.split(/<(?:note|forward|backup)\b/)[0];
+      const dirs = (cabeza.match(/<direction\b[\s\S]*?<\/direction>/g) || []).filter(d => /<metronome\b|<sound\b[^>]*\btempo=/.test(d) && /<words\b|<metronome\b/.test(d));
+      if (!dirs.length) return;
+      const j = comp.findIndex((l, i) => i > 0 && l[k] && suena(l[k])); if (j < 0) return;
+      dirs.forEach(d => { nuevos[0][k] = nuevos[0][k].replace(d, ''); });
+      const dst = nuevos[j][k], ab = /^<measure\b[^>]*>(?:\s*(?:<print\b[\s\S]*?(?:\/>|<\/print>)|<attributes\b[\s\S]*?<\/attributes>|<barline\b[\s\S]*?<\/barline>))*/.exec(dst);
+      const cut = ab ? ab[0].length : dst.indexOf('>') + 1;
+      nuevos[j][k] = dst.slice(0, cut) + dirs.map(d => d.replace(/<staff>\d+<\/staff>/, '<staff>1</staff>')).join('') + dst.slice(cut);
+      hay++;
+    });
+    if (!hay) return xml;
+    let i = 0;
+    return xml.replace(re, (m, id, cuerpo) => { const l = comp[i], nl = nuevos[i]; i++; l.forEach((c, k) => { if (c !== nl[k]) cuerpo = cuerpo.replace(c, nl[k]); }); return '<part id="' + id + '">' + cuerpo + '</part>'; });
+  };
   const tempoSuelto = xml => xml.replace(/<direction\b[\s\S]*?<\/direction>|(<sound\b[^>]*\btempo="[^"]*"[^>]*\/>)/g,
     (m, s) => s ? '<direction><direction-type><words print-object="no"></words></direction-type>' + s + '</direction>' : m);
   // letra del texto de la partitura: Termes por defecto; la cuenta admin puede probar otra por obra (se guarda en este dispositivo).
@@ -1935,7 +1962,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // el «‿» de Termes (y Times) ya es estrecho; el de Tinos, Gelasio y Georgia es ancho y se dibuja más pequeño
   document.documentElement.style.setProperty('--elis', letraElegida === 'termes' ? '1em' : '.65em');
   function dibujar(v) {
-    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, { breaks: conSaltos ? 'line' : 'auto' })); tk.loadData(tempoSuelto(agruparVoces(unirElisiones(xmls[v]))));
+    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, { breaks: conSaltos ? 'line' : 'auto' })); tk.loadData(tempoSuelto(subirTempos(agruparVoces(unirElisiones(xmls[v])))));
     // texto de la partitura (letra, títulos, indicaciones) en LETRA (Termes por defecto), la misma en todos los
     // sistemas (Android no trae Times); la música sigue en Leipzig
     const paginas = []; for (let i = 1, n = tk.getPageCount(); i <= n; i++) paginas.push(numeroPagina(elisiones(tk.renderToSVG(i).replace(/font-family="Times, serif"/g, "font-family='" + LETRA + ", Times, serif'"))));
