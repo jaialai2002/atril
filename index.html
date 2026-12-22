@@ -980,7 +980,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.22-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.22-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2366,6 +2366,20 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         (e.on || []).forEach(id => { const d = duenos.get(id); if (!d) return; const x = { id, s: t, d: 0.4, m: 60, du: d, mi, q: (e.qstamp || 0) - mq }; abiertas.set(id, x); ev.push(x); });
       });
       ev.forEach(x => { try { const v = d0.tk.getMIDIValuesForElement(x.id); if (v && v.pitch) x.m = v.pitch; } catch (e) {} });
+      // ligaduras de prolongación: el timemap trae la nota ligada como otra nota; como hace MuseScore al reproducir,
+      // la ligada no se vuelve a atacar: alarga la primera (también en cadenas de varias ligaduras)
+      try {
+        const sigue = {}; for (const m of d0.tk.getMEI().matchAll(/<tie\b[^>]*>/g)) { const a = /startid="#([^"]+)"/.exec(m[0]), z = /endid="#([^"]+)"/.exec(m[0]); if (a && z) sigue[a[1]] = z[1]; }
+        const veces = {}; ev.forEach(x => { (veces[x.id] = veces[x.id] || []).push(x); });
+        ev.forEach(x => {
+          if (!sigue[x.id]) return;   // (una ligada puede ligar a su vez con la siguiente)
+          // (Verovio a veces ya alarga el «off» de la primera hasta el final de la cadena: la ligada cae dentro)
+          const fin = x.s + x.d, y = (veces[sigue[x.id]] || []).find(z => !z.cae && z.s > x.s + 0.001 && z.s <= fin + 0.12);
+          if (!y || y.m !== x.m) return;
+          const cab = x.cab || x; cab.d = Math.max(cab.s + cab.d, y.s + y.d) - cab.s; y.cae = true; y.cab = cab;
+        });
+        for (let i = ev.length - 1; i >= 0; i--) if (ev[i].cae) ev.splice(i, 1);
+      } catch (e) {}
       const acordes = new Map();
       ev.forEach(x => { if (x.du.acorde) { const k = x.du.acorde + '@' + x.s.toFixed(3); (acordes.get(k) || acordes.set(k, []).get(k)).push(x); } else x.ps = x.du.vs; });
       acordes.forEach(xs => { xs.sort((a, b) => b.m - a.m); const vs = xs[0].du.vs; if (xs.length === 1) xs[0].ps = vs; else xs.forEach((x, i) => { x.ps = [vs[Math.min(i, vs.length - 1)]]; }); });
