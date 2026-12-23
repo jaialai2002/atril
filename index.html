@@ -986,7 +986,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1061,7 +1061,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       return '';
     };
     const titulo = des((xml.match(/<movement-title>([\s\S]*?)<\/movement-title>/) || xml.match(/<work-title>([\s\S]*?)<\/work-title>/) || [])[1]);
-    let sub = credito('subtitle');
+    // MuseScore 4 guarda el subtítulo en <miscellaneous-field name="subtitle"> (si no hay textos de cabecera)
+    let sub = credito('subtitle') || des((xml.match(/<miscellaneous-field name="subtitle">([\s\S]*?)<\/miscellaneous-field>/) || [])[1]);
     if (sub && sub.toLowerCase() === titulo.toLowerCase()) sub = '';
     const compositor = creador('composer') || credito('composer');
     const arreglista = creador('arranger') || credito('arranger');
@@ -1069,10 +1070,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return { sub, compositor, arreglista: arreglista && !/^arr/i.test(arreglista) ? 'Arr. ' + arreglista : arreglista, letrista };
   }
   // el subtítulo, a la línea de debajo del título (<movement-number>; si ya había un número, «IV. · subtítulo»);
-  // con compositor y arreglista hacen falta dos líneas: si no hay subtítulo, una vacía para que Verovio deje sitio
+  // los nombres van en la 2.ª línea: si no hay subtítulo, una vacía para que Verovio deje sitio
   function subtituloEnXml(xml, c) {
     if (!c) return xml;
-    const dos = c.compositor && c.arreglista;
+    const dos = c.compositor || c.arreglista || c.letrista;
     if (!c.sub && !dos) return xml;
     const num = (xml.match(/<movement-number>([\s\S]*?)<\/movement-number>/) || [])[1];
     const linea = c.sub ? (num && num.trim() ? num.trim() + ' · ' : '') + c.sub.replace(/&/g, '&amp;').replace(/</g, '&lt;') : (num || '\u00a0');
@@ -1081,7 +1082,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (/<\/work>/.test(xml)) return xml.replace(/<\/work>/, '</work><movement-number>' + linea + '</movement-number>');
     return xml.replace(/<identification>/, '<movement-number>' + linea + '</movement-number><identification>');
   }
-  // compositor (y debajo el arreglista) a la derecha y letrista a la izquierda, en la cabecera de la 1.ª página
+  // compositor a la derecha; letrista y arreglista a la izquierda, en la cabecera de la 1.ª página
   // (bajo la línea del título: arriba a la derecha está la pastilla del título del Atril)
   function nombresEnCabecera(svg, c, letra) {
     if (!c || (!c.compositor && !c.arreglista && !c.letrista)) return svg;
@@ -1096,10 +1097,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       const t = (x, y, ancla, s, cur) => '<text x="' + x + '" y="' + y + '" text-anchor="' + ancla + '" font-size="300px" font-family="' + letra +
         ', Times, serif"' + (cur ? ' font-style="italic"' : '') + ' class="cab-extra">' + esc(s) + '</text>';
       let extra = '';
-      const der = [c.compositor, c.arreglista].filter(Boolean);
-      // a la derecha, desde la 2.ª línea: la 1.ª queda bajo la pastilla del título del Atril
-      der.forEach((s, i) => { extra += t(x2, y2 + i * 340, 'end', s, i === 1); });
-      if (c.letrista) extra += t(x1, y2, 'start', c.letrista);
+      // en la 2.ª línea (la 1.ª, a la derecha, queda bajo la pastilla del título del Atril): compositor a la derecha;
+      // letrista y arreglista (en cursiva) a la izquierda, uno debajo del otro si están los dos
+      if (c.compositor) extra += t(x2, y2, 'end', c.compositor);
+      [c.letrista, c.arreglista].filter(Boolean).forEach((s, i) => { extra += t(x1, y2 + i * 340, 'start', s, s === c.arreglista); });
       return a + cuerpo + extra + b;
     });
   }
@@ -2027,7 +2028,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   document.documentElement.style.setProperty('--elis', letraElegida === 'termes' ? '1em' : '.65em');
   function dibujar(v) {
     const cab = CABECERA === 'completa' && !modoManual ? datosCabecera(xmls[v]) : null;   // (23-12) Dev › Cabecera
-    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, { breaks: conSaltos ? 'line' : 'auto' })); tk.loadData(tempoSuelto(subirTempos(agruparVoces(unirElisiones(subtituloEnXml(xmls[v], cab))))));
+    // con letrista y arreglista, el arreglista va en una 3.ª línea: más sitio bajo la cabecera (unidades MEI; de serie 2)
+    const masSitio = cab && cab.letrista && cab.arreglista ? { bottomMarginHeader: 6 } : {};
+    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, { breaks: conSaltos ? 'line' : 'auto' }, masSitio)); tk.loadData(tempoSuelto(subirTempos(agruparVoces(unirElisiones(subtituloEnXml(xmls[v], cab))))));
     // texto de la partitura (letra, títulos, indicaciones) en LETRA (Termes por defecto), la misma en todos los
     // sistemas (Android no trae Times); la música sigue en Leipzig
     const paginas = []; for (let i = 1, n = tk.getPageCount(); i <= n; i++) paginas.push(numeroPagina(elisiones(tk.renderToSVG(i).replace(/font-family="Times, serif"/g, "font-family='" + LETRA + ", Times, serif'"))));
