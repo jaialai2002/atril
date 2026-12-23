@@ -515,6 +515,45 @@ body.tema-claro aside #rotulador.on, body.tema-claro aside #lineaMel.on { color:
 body.tema-claro aside .pop-atajos { color: #16181d; }
 body.tema-claro aside #letra { background: #eef1f6; color: #16202e; }
 body.tema-claro aside #letra option { background: #fff; color: #16202e; }
+/* (23-12, noche) Segunda tanda, medida (WCAG, sobre la tarjeta): principal ≈ 15:1, secundario ≈ 7:1 (antes, en el
+   Azulado, 15:1 los dos: sin jerarquía), dorado ≥ 5:1, botón activo distinguible de la tarjeta */
+/* Nocturno: el Azulado tal cual (fondo y tarjetas) con los textos secundarios en azul grisáceo, no en blanco */
+body.tema-nocturno aside { --surco: rgba(255,255,255,.12); --tenue: #a3b4ca; --texto: #f4f7fb; --consola: #1c3350; --laton: #d9b56a; color: #f4f7fb; background: rgba(58, 66, 81, .7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-left-color: rgba(255,255,255,.1); }
+body.tema-nocturno aside .ensayo, body.tema-nocturno aside .tira, body.tema-nocturno aside .general, body.tema-nocturno aside .metro, body.tema-nocturno aside .ancho { background: rgba(16, 30, 48, .94); border-color: rgba(255,255,255,.08); }
+body.tema-nocturno aside .seg button.on, body.tema-nocturno aside .separacion .seg button.on { background: #2f4d75; color: #fff; }
+body.tema-nocturno aside .separacion .seg { background: rgba(16, 30, 48, .72); border-color: rgba(255,255,255,.08); }
+body.tema-nocturno aside .tira .vu { background: rgba(255,255,255,.04); }
+body.tema-nocturno aside select { color: #f4f7fb; }
+body.tema-nocturno aside select option { color: #000; }
+body.tema-nocturno #vozMenu { background: #132438; }
+/* Sala: el terciopelo de un auditorio, granate muy oscuro con el dorado de los palcos */
+body.tema-sala aside { --surco: rgba(255,255,255,.12); --tenue: #bba5af; --texto: #f5ecef; --consola: #311f28; --laton: #e2bb66; color: #f5ecef; background: rgba(59, 42, 51, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-left-color: rgba(255,255,255,.1); }
+body.tema-sala aside .ensayo, body.tema-sala aside .tira, body.tema-sala aside .general, body.tema-sala aside .metro, body.tema-sala aside .ancho { background: rgba(38, 24, 31, .95); border-color: rgba(255,230,240,.08); }
+body.tema-sala aside .seg button.on, body.tema-sala aside .separacion .seg button.on { background: #5c3548; color: #fff; }
+body.tema-sala aside .separacion .seg { background: rgba(30, 18, 24, .8); border-color: rgba(255,230,240,.08); }
+body.tema-sala aside .tira .vu { background: rgba(255,255,255,.04); }
+body.tema-sala aside select { color: #f5ecef; }
+body.tema-sala aside select option { color: #000; }
+body.tema-sala #vozMenu { background: #2b1a22; }
+/* los títulos que van sobre el panel translúcido (MEZCLADOR, GENERAL, Separación), un punto más claros que los de
+   dentro de las tarjetas: detrás del panel está la partitura (clara), no la sala */
+body.tema-nocturno aside h2, body.tema-nocturno aside .separacion .lbl { color: #c9d4e2; }
+body.tema-sala aside h2, body.tema-sala aside .separacion .lbl { color: #d8c6ce; }
+/* Papel: el color de la partitura (--papel) en las tarjetas y tinta de grabado en los textos; se monta sobre «Claro» */
+body.tema-papel aside { --tenue: #5a5852; --texto: #1d1f24; --laton: #86621a; --consola: #efebe1; color: #1d1f24; background: rgba(235, 231, 220, .94); border-left-color: rgba(29,31,36,.12); }
+body.tema-papel aside .ensayo, body.tema-papel aside .tira, body.tema-papel aside .general, body.tema-papel aside .metro, body.tema-papel aside .ancho { background: rgba(251, 250, 246, .97); border-color: rgba(29,31,36,.1); box-shadow: 0 1px 2px rgba(60,50,30,.12); }
+body.tema-papel aside .seg { border-color: rgba(29,31,36,.18); }
+body.tema-papel aside .seg button { color: #5a5852; }
+body.tema-papel aside .seg button.on { background: #23262d; color: #fbfaf6; }
+body.tema-papel aside .separacion .seg { background: #f4f1e8; }
+body.tema-papel aside h2, body.tema-papel aside .lbl, body.tema-papel aside .separacion .lbl { color: #5a5852; }
+body.tema-papel aside h2 button, body.tema-papel #reponer { color: #86621a; }
+body.tema-papel aside .voz-sel, body.tema-papel aside #letra { background: #f1eee5; color: #1d1f24; }
+body.tema-papel aside input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--c, var(--laton)) var(--p, 0%), #dcd7c9 var(--p, 0%)); }
+body.tema-papel aside input[type=range]::-moz-range-track { background: linear-gradient(to right, var(--c, var(--laton)) var(--p, 0%), #dcd7c9 var(--p, 0%)); }
+body.tema-papel aside rect[fill="#2c3039"] { fill: #e3ded1; }
+body.tema-papel #vozMenu { background: #fbfaf6; }
+
 #zonaDev { display: grid; gap: 8px; margin: 6px 0 4px; padding: 10px 0 8px; border-top: 1px dashed var(--surco); }
 #zonaDev .seg button:disabled { opacity: .4; cursor: default; }
 #textoUna { margin: -4px 0 0; font-size: 10.5px; }
@@ -929,6 +968,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-tema="calido" title="Marrón tostado con el dorado más vivo">Cálido</button>
         </div>
       </div>
+      <div class="seguim" id="filaTema3"><span>Medidos</span>
+        <div class="seg" role="group" aria-label="Temas con el contraste medido">
+          <button data-tema="nocturno" title="El Azulado con jerarquía: secundarios a 7:1 en vez de blancos">Nocturno</button>
+          <button data-tema="sala" title="Granate de auditorio con dorado">Sala</button>
+          <button data-tema="papel" title="Tarjetas del color de la partitura y tinta de grabado">Papel</button>
+        </div>
+      </div>
       <div class="seguim" id="filaCabecera"><span>Cabecera</span>
         <div class="seg" role="group" aria-label="Qué se ve en la cabecera de la partitura">
           <button data-cabecera="titulo" title="Solo el título (y el título del movimiento), como hasta ahora">Título</button>
@@ -1055,7 +1101,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-14';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-15';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1115,7 +1161,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // guardaba sola al abrir y dejaría a todos en Oscuro)
     // (23-12) lo que se elige en Dev vale para todos: se guarda en el servidor (lista.php?ajustes) y llega al abrir
     try { localStorage.removeItem('atril:tema'); localStorage.removeItem('atril:tema2'); } catch (e) {}
-    const poner = v => { ['azul', 'claro', 'azul2', 'pizarra', 'calido'].forEach(t => document.body.classList.toggle('tema-' + t, v === t)); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); };
+    const poner = v => { ['azul', 'azul2', 'pizarra', 'calido', 'nocturno', 'sala', 'papel'].forEach(t => document.body.classList.toggle('tema-' + t, v === t)); document.body.classList.toggle('tema-claro', v === 'claro' || v === 'papel'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); };
     poner('azul');
     ponerTema = poner;
     document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { poner(b.dataset.tema); guardarAjuste({ tema: b.dataset.tema }); });
