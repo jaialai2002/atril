@@ -85,21 +85,24 @@ function leer_indice($f) {
           'conciertos' => array_values(array_filter((array) ($i['conciertos'] ?? []), 'is_array')),
           'personas' => array_values(array_filter((array) ($i['personas'] ?? []), 'is_array')), 'acceso_v' => (int) ($i['acceso_v'] ?? 0)];
 }
-// acceso de cada obra (ver archivo.php): 'enlace' | 'yo' | 'invitados'. Sin decidir: 'yo' (obra recién subida); antes de
-// existir la portería (acceso_v = 0) todo era 'enlace', y la primera vez se apuntan así las obras que ya estaban.
+// acceso de cada obra (ver archivo.php): 'enlace' | 'yo' | 'invitados'. Sin decidir (obra recién subida): 'enlace' desde
+// el 23-12-2026 (acceso_v = 2); entre la portería y esa fecha (acceso_v = 1) era 'yo'; antes de la portería (0), 'enlace'.
+// Al pasar a 2 se apunta a cada obra que ya estaba lo que valía hasta entonces, para que ninguna cambie sola.
 function acceso_de($ix, $id) {
-  $a = (string) ($ix['obras'][$id]['acceso'] ?? (empty($ix['acceso_v']) ? 'enlace' : 'yo'));
+  $a = (string) ($ix['obras'][$id]['acceso'] ?? ((int) ($ix['acceso_v'] ?? 0) === 1 ? 'yo' : 'enlace'));
   return in_array($a, ['enlace', 'yo', 'invitados'], true) ? $a : 'yo';
 }
 function migrar_acceso($INDICE) {
   $ix = leer_indice($INDICE);
-  if (!empty($ix['acceso_v'])) return;
+  $v = (int) ($ix['acceso_v'] ?? 0);
+  if ($v >= 2) return;
+  $antes = $v === 1 ? 'yo' : 'enlace';   // lo que valían hasta ahora las obras sin decidir
   foreach (scandir(__DIR__ . '/obras') ?: [] as $id)
     if (preg_match('/^[a-z0-9-]{1,120}$/', $id) && is_dir(__DIR__ . '/obras/' . $id)) {
       if (!is_array($ix['obras'][$id] ?? null)) $ix['obras'][$id] = [];
-      if (!isset($ix['obras'][$id]['acceso'])) $ix['obras'][$id]['acceso'] = 'enlace';
+      if (!isset($ix['obras'][$id]['acceso'])) $ix['obras'][$id]['acceso'] = $antes;
     }
-  $ix['acceso_v'] = 1;
+  $ix['acceso_v'] = 2;
   guardar_indice($INDICE, $ix);
 }
 function correo_ok($c) { $c = strtolower(trim((string) $c)); return filter_var($c, FILTER_VALIDATE_EMAIL) ? $c : ''; }

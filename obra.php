@@ -19,7 +19,7 @@ $org = is_array($ix['obras'][$id] ?? null) ? $ix['obras'][$id] : [];
 $titulo = trim((string) ($org['titulo'] ?? '')) ?: (trim((string) ($o['obra'] ?? '')) ?: 'Atril');
 $autor = trim((string) ($org['autor'] ?? '')) ?: trim((string) ($o['autor'] ?? ''));
 // obra no pública (ver archivo.php): la tarjeta del enlace no cuenta qué obra es
-$privada = (string) ($org['acceso'] ?? (empty($ix['acceso_v']) ? 'enlace' : 'yo')) !== 'enlace';
+$privada = (string) ($org['acceso'] ?? ((int) ($ix['acceso_v'] ?? 0) === 1 ? 'yo' : 'enlace')) !== 'enlace';
 if ($privada) { $titulo = 'Atril'; $autor = ''; }
 $desc = ($autor !== '' ? $autor . ' · ' : '') . 'Partitura y voces para ensayar';
 $url = 'https://' . $_SERVER['HTTP_HOST'] . '/' . $id;

@@ -3,9 +3,10 @@
 //
 //   Acceso de cada obra (lo decide la cuenta admin en Organizar; va en /home/sigan1/atril-indice.json, obras[id].acceso):
 //     'enlace'    -> cualquiera con el enlace (como era todo antes)
-//     'yo'        -> solo las cuentas 'admin' (lo que tiene una obra recién subida hasta que se decida)
+//     'yo'        -> solo las cuentas 'admin'
 //     'invitados' -> las cuentas 'admin' y los correos de obras[id].invitados (personas dadas de alta en Organizar)
-//   Las obras que ya estaban cuando llegó esta portería quedaron en 'enlace' (marca acceso_v en el índice).
+//   Obra recién subida, sin decidir: 'enlace' (desde el 23-12-2026, acceso_v = 2). Entre la portería y esa fecha
+//   (acceso_v = 1) era 'yo'; lista.php apunta a esas obras 'yo' al pasar a 2, para que ninguna cambie sola.
 //
 //   Sin sesión en una obra que no es 'enlace': 401 {"entrar": true, "cliente": …} (la página enseña el botón de Google).
 //   Con sesión pero sin permiso: 403. El audio admite «Range» (saltar dentro de la pista) y se puede guardar en el
@@ -32,7 +33,7 @@ $admin = array_map('strtolower', array_map('trim', (array) ($cfg['admin'] ?? [$c
 $INDICE = $fuera . '/atril-indice.json';
 $ix = json_decode((string) @file_get_contents($INDICE), true); if (!is_array($ix)) $ix = [];
 $org = is_array($ix['obras'][$id] ?? null) ? $ix['obras'][$id] : [];
-$acceso = (string) ($org['acceso'] ?? (empty($ix['acceso_v']) ? 'enlace' : 'yo'));
+$acceso = (string) ($org['acceso'] ?? ((int) ($ix['acceso_v'] ?? 0) === 1 ? 'yo' : 'enlace'));   // sin decidir: con enlace (23-12)
 if (!in_array($acceso, ['enlace', 'yo', 'invitados'], true)) $acceso = 'yo';
 
 function sesion_a($fuera) {   // correo de la sesión (firma válida y sin caducar); la lista de quién vale se mira después
