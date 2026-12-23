@@ -462,6 +462,35 @@ body.tema-azul aside .tira .vu { background: rgba(255,255,255,.04); }   /* el ca
 body.tema-azul aside h2, body.tema-azul aside .lbl, body.tema-azul aside .nota, body.tema-azul aside label, body.tema-azul aside .pie-b, body.tema-azul aside output { color: #fff; }
 body.tema-azul aside select { color: #fff; }
 body.tema-azul aside select option { color: #000; }
+/* (23-12) Tres temas más para comparar (Dev): los textos secundarios en un tono apagado (no blanco) para que no
+   compitan con los nombres y los valores */
+/* Azul suave: el azulado con menos contraste */
+body.tema-azul2 aside { --surco: rgba(255,255,255,.12); --tenue: #93a3b9; --texto: #e6ecf4; --consola: #1a2c45; color: #e6ecf4; background: rgba(52, 60, 74, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-left-color: rgba(255,255,255,.1); }
+body.tema-azul2 aside .ensayo, body.tema-azul2 aside .tira, body.tema-azul2 aside .general, body.tema-azul2 aside .metro, body.tema-azul2 aside .ancho { background: rgba(20, 33, 51, .92); border-color: rgba(255,255,255,.07); }
+body.tema-azul2 aside .seg button.on, body.tema-azul2 aside .separacion .seg button.on { background: #2b4466; color: #fff; }
+body.tema-azul2 aside .separacion .seg { background: rgba(16, 28, 44, .7); border-color: rgba(255,255,255,.07); }
+body.tema-azul2 aside .tira .vu { background: rgba(255,255,255,.04); }
+body.tema-azul2 aside select { color: #e6ecf4; }
+body.tema-azul2 aside select option { color: #000; }
+body.tema-azul2 #vozMenu { background: #152338; }
+/* Pizarra: gris azulado neutro, más luminoso que el oscuro */
+body.tema-pizarra aside { --surco: rgba(255,255,255,.12); --tenue: #9ba3ae; --texto: #eef0f3; --consola: #2c313a; color: #eef0f3; background: rgba(56, 60, 68, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-left-color: rgba(255,255,255,.1); }
+body.tema-pizarra aside .ensayo, body.tema-pizarra aside .tira, body.tema-pizarra aside .general, body.tema-pizarra aside .metro, body.tema-pizarra aside .ancho { background: rgba(38, 42, 50, .94); border-color: rgba(255,255,255,.08); }
+body.tema-pizarra aside .seg button.on, body.tema-pizarra aside .separacion .seg button.on { background: #4a5361; color: #fff; }
+body.tema-pizarra aside .separacion .seg { background: rgba(30, 33, 40, .8); border-color: rgba(255,255,255,.08); }
+body.tema-pizarra aside .tira .vu { background: rgba(255,255,255,.04); }
+body.tema-pizarra aside select { color: #eef0f3; }
+body.tema-pizarra aside select option { color: #000; }
+body.tema-pizarra #vozMenu { background: #2a2e36; }
+/* Cálido: marrón tostado con el dorado más vivo */
+body.tema-calido aside { --surco: rgba(255,255,255,.12); --tenue: #b3a492; --texto: #f4ede4; --consola: #30271f; --laton: #dcae58; color: #f4ede4; background: rgba(58, 50, 44, .76); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-left-color: rgba(255,255,255,.1); }
+body.tema-calido aside .ensayo, body.tema-calido aside .tira, body.tema-calido aside .general, body.tema-calido aside .metro, body.tema-calido aside .ancho { background: rgba(40, 33, 28, .94); border-color: rgba(255,240,220,.08); }
+body.tema-calido aside .seg button.on, body.tema-calido aside .separacion .seg button.on { background: #5a4630; color: #fff; }
+body.tema-calido aside .separacion .seg { background: rgba(32, 26, 22, .8); border-color: rgba(255,240,220,.08); }
+body.tema-calido aside .tira .vu { background: rgba(255,255,255,.04); }
+body.tema-calido aside select { color: #f4ede4; }
+body.tema-calido aside select option { color: #000; }
+body.tema-calido #vozMenu { background: #2e251e; }
 /* (14-12) Tema «Claro» del mezclador (Dev): fondo claro translúcido, tarjetas blancas, textos oscuros; acentos azul de
    la barra y dorado algo más hondo para que contraste sobre blanco */
 body.tema-claro aside { --surco: rgba(16,30,48,.14); --tenue: #556070; --texto: #16202e; --consola: #e9edf3; --laton: #b88a2e; color: #16202e; background: rgba(226, 230, 237, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-left-color: rgba(16,30,48,.12); box-shadow: -14px 0 34px rgba(0,0,0,.18); }
@@ -893,6 +922,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-tema="claro" title="Fondo claro, tarjetas blancas y textos oscuros">Claro</button>
         </div>
       </div>
+      <div class="seguim" id="filaTema2"><span>Pruebas</span>
+        <div class="seg" role="group" aria-label="Más temas para comparar">
+          <button data-tema="azul2" title="El azulado con menos contraste: textos secundarios en azul grisáceo, no en blanco">Azul suave</button>
+          <button data-tema="pizarra" title="Gris azulado neutro, algo más luminoso que el oscuro">Pizarra</button>
+          <button data-tema="calido" title="Marrón tostado con el dorado más vivo">Cálido</button>
+        </div>
+      </div>
       <div class="seguim" id="filaCabecera"><span>Cabecera</span>
         <div class="seg" role="group" aria-label="Qué se ve en la cabecera de la partitura">
           <button data-cabecera="titulo" title="Solo el título (y el título del movimiento), como hasta ahora">Título</button>
@@ -1019,7 +1055,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-13';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-14';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1079,7 +1115,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // guardaba sola al abrir y dejaría a todos en Oscuro)
     // (23-12) lo que se elige en Dev vale para todos: se guarda en el servidor (lista.php?ajustes) y llega al abrir
     try { localStorage.removeItem('atril:tema'); localStorage.removeItem('atril:tema2'); } catch (e) {}
-    const poner = v => { document.body.classList.toggle('tema-azul', v === 'azul'); document.body.classList.toggle('tema-claro', v === 'claro'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); };
+    const poner = v => { ['azul', 'claro', 'azul2', 'pizarra', 'calido'].forEach(t => document.body.classList.toggle('tema-' + t, v === t)); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); };
     poner('azul');
     ponerTema = poner;
     document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { poner(b.dataset.tema); guardarAjuste({ tema: b.dataset.tema }); });
