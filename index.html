@@ -58,6 +58,10 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--tinta); color: var(--texto); font: 14px/1.4 var(--cuerpo); display: flex; flex-direction: column; overflow: hidden; }
+body:not(.indice) { background: var(--fondo-hoja, var(--tinta)); }   /* (23-12) Dev › Fondo: gris detrás de las páginas */
+#filaFondo .fondo-c { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#filaFondo input[type=range] { flex: 1; min-width: 0; accent-color: var(--laton); }
+#filaFondo .fondo-v { width: 30px; text-align: right; font: 11px var(--mono); }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--laton); outline-offset: 2px; }
@@ -881,6 +885,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-cabecera="completa" title="También el subtítulo, el compositor, el arreglista y el letrista, si la partitura los trae (solo en este dispositivo)">Completa</button>
         </div>
       </div>
+      <div class="seguim" id="filaFondo"><span>Fondo</span>
+        <div class="fondo-c"><input type="range" id="fondoHoja" min="10" max="75" step="1" title="Gris detrás de las páginas, de casi negro (10) a gris claro (75). Solo en este dispositivo; doble clic: el de serie" aria-label="Gris del fondo"><span class="fondo-v" id="fondoHojaV"></span></div>
+      </div>
       <div class="seguim" id="filaTitulo"><span>Título</span>
         <div class="seg" role="group" aria-label="Tamaño del título de la partitura">
           <button data-tamtitulo="p" title="Título más pequeño (unos ⅔): más sitio para la música, sobre todo en el móvil">Pequeño</button>
@@ -998,7 +1005,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1116,6 +1123,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       return a + cuerpo + extra + b;
     });
   }
+  try { const g = +localStorage.getItem('atril:fondoHoja'); if (g) document.documentElement.style.setProperty('--fondo-hoja', 'hsl(220, 4%, ' + g + '%)'); } catch (e) {}
   let CABECERA = 'titulo'; try { CABECERA = localStorage.getItem('atril:cabecera') === 'completa' ? 'completa' : 'titulo'; } catch (e) {}
   // (23-12) tamaño del título (Dev, solo en este dispositivo): pequeño · normal · grande
   const TAM_TITULO = { p: .7, n: 1, g: 1.25 };
@@ -3935,6 +3943,18 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           if (!xmls.orig) { document.querySelectorAll('[data-texto]').forEach(x => { x.disabled = true; x.title = 'Esta obra solo tiene una letra'; }); $('textoUna').hidden = false; }
           $('verDev').onclick = () => { const v = $('zonaDev').hidden; $('zonaDev').hidden = !v; $('verDev').classList.toggle('on', v); $('verDev').setAttribute('aria-pressed', v); if (v) $('verDev').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
           sel.onchange = () => { guardar('letra', sel.value); location.reload(); };
+          (() => {   // (23-12) Dev › Fondo: gris de las páginas (10 ≈ el negro de serie)
+            const r = $('fondoHoja'), v = $('fondoHojaV');
+            let g = null; try { g = +localStorage.getItem('atril:fondoHoja') || null; } catch (e) {}
+            const pon = (n, guardarlo) => {
+              if (n) document.documentElement.style.setProperty('--fondo-hoja', 'hsl(220, 4%, ' + n + '%)'); else document.documentElement.style.removeProperty('--fondo-hoja');
+              r.value = n || 10; v.textContent = n ? n : 'serie';
+              if (guardarlo) try { n ? localStorage.setItem('atril:fondoHoja', n) : localStorage.removeItem('atril:fondoHoja'); } catch (e) {}
+            };
+            pon(g);
+            r.oninput = () => pon(+r.value, true);
+            r.ondblclick = () => pon(null, true);
+          })();
           document.querySelectorAll('[data-tamtitulo]').forEach(b => {
             b.classList.toggle('on', b.dataset.tamtitulo === TITULO);
             b.onclick = () => { if (b.dataset.tamtitulo === TITULO) return; try { localStorage.setItem('atril:tamTitulo', b.dataset.tamtitulo); } catch (e) {} location.reload(); };
