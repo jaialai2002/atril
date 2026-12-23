@@ -115,10 +115,17 @@ $CAMPOS = ['baseHue' => [0, 360], 'hueRange' => [0, 90], 'sat' => [0, 100], 'lig
 // (23-12) ajustes de Dev que ve todo el mundo: valores permitidos de cada uno (fondoHoja: número 10–75 o null = el de serie)
 $AJ_OK = ['cabecera' => ['titulo', 'completa'], 'tamTitulo' => ['p', 'n', 'g'], 'tema' => ['oscuro', 'azul', 'claro'],
   'fuente' => ['termes', 'gelasio', 'tinos', 'inter'], 'fondoHoja' => [10, 75]];
+// (23-12) {general: {…}, obras: {id: {…}}}: los de cada obra mandan sobre los generales (solo las claves que tenga).
+// El formato del primer día (las claves sueltas) son los generales.
+function leer_ajustes($f) {
+  $a = json_decode((string) @file_get_contents($f), true); if (!is_array($a)) $a = [];
+  if (!isset($a['general']) && !isset($a['obras'])) $a = ['general' => $a];
+  return ['general' => is_array($a['general'] ?? null) ? $a['general'] : [], 'obras' => is_array($a['obras'] ?? null) ? $a['obras'] : []];
+}
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['ajustes'])) {
   header('Cache-Control: no-cache');
-  $j = @file_get_contents($AJUSTES);
-  echo ($j !== false && json_decode($j) !== null) ? $j : '{}';
+  $a = leer_ajustes($AJUSTES);
+  echo json_encode(['general' => (object) $a['general'], 'obras' => (object) $a['obras']], JSON_UNESCAPED_UNICODE);
   exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fondo'])) {
@@ -461,16 +468,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $e = sesion_valida($correos, $fuera);
     if (!$e || !in_array($e, $admin, true)) { http_response_code(403); echo '{"error":"Solo la cuenta administradora puede cambiar estos ajustes"}'; exit; }
     if (!is_array($d['ajustes'])) { http_response_code(400); echo '{"error":"Ajustes no válidos"}'; exit; }
-    $aj = json_decode((string) @file_get_contents($AJUSTES), true); if (!is_array($aj)) $aj = [];
-    foreach ($AJ_OK as $k => $ok) {
+    // "obra": id -> solo para esa obra (si no, los generales); "quitar": true -> la obra vuelve a los generales
+    // (con "ajustes" vacío) o deja de tener propias las claves que lleguen
+    $todo = leer_ajustes($AJUSTES);
+    $oid = (string) ($d['obra'] ?? '');
+    if ($oid !== '' && !preg_match('/^[a-z0-9-]{1,120}$/', $oid)) { http_response_code(400); echo '{"error":"Obra no válida"}'; exit; }
+    $aj = $oid !== '' ? (array) ($todo['obras'][$oid] ?? []) : $todo['general'];
+    if (!empty($d['quitar'])) {
+      if (!$d['ajustes']) $aj = []; else foreach (array_keys($d['ajustes']) as $k) unset($aj[$k]);
+    } else foreach ($AJ_OK as $k => $ok) {
       if (!array_key_exists($k, $d['ajustes'])) continue;
       $v = $d['ajustes'][$k];
-      if ($k === 'fondoHoja') { if ($v === null || $v === '') unset($aj[$k]); elseif (is_numeric($v)) $aj[$k] = (int) max($ok[0], min($ok[1], $v + 0)); }
+      // fondoHoja: null = el de serie (en los generales se quita; en una obra se apunta 0 para no heredar el general)
+      if ($k === 'fondoHoja') { if ($v === null || $v === '' || $v === 0) { if ($oid !== '') $aj[$k] = 0; else unset($aj[$k]); } elseif (is_numeric($v)) $aj[$k] = (int) max($ok[0], min($ok[1], $v + 0)); }
       elseif (in_array($v, $ok, true)) $aj[$k] = $v;
     }
-    if (@file_put_contents($AJUSTES, json_encode($aj), LOCK_EX) === false) { http_response_code(500); echo '{"error":"No puedo guardar atril-ajustes.json"}'; exit; }
+    if ($oid !== '') { if ($aj) $todo['obras'][$oid] = $aj; else unset($todo['obras'][$oid]); } else $todo['general'] = $aj;
+    if (@file_put_contents($AJUSTES, json_encode(['general' => (object) $todo['general'], 'obras' => (object) $todo['obras']], JSON_UNESCAPED_UNICODE), LOCK_EX) === false) { http_response_code(500); echo '{"error":"No puedo guardar atril-ajustes.json"}'; exit; }
     @chmod($AJUSTES, 0644);
-    echo json_encode(['ok' => true, 'ajustes' => $aj]);
+    echo json_encode(['ok' => true, 'general' => (object) $todo['general'], 'obra' => (object) ($oid !== '' ? $aj : [])]);
     exit;
   }
   if (isset($d['fondo'])) {   // guardar el fondo: solo con sesión de una cuenta 'admin'

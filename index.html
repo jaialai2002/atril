@@ -59,6 +59,7 @@
 html, body { height: 100%; margin: 0; }
 body { background: var(--tinta); color: var(--texto); font: 14px/1.4 var(--cuerpo); display: flex; flex-direction: column; overflow: hidden; }
 body:not(.indice) { background: var(--fondo-hoja, var(--tinta)); }   /* (23-12) Dev › Fondo: gris detrás de las páginas */
+#ambitoNota button { background: none; border: 0; padding: 0; color: var(--laton); font: inherit; text-decoration: underline; cursor: pointer; }
 #filaFondo .fondo-c { display: flex; align-items: center; gap: 8px; min-width: 0; }
 #filaFondo input[type=range] { flex: 1; min-width: 0; accent-color: var(--laton); }
 #filaFondo .fondo-v { width: 30px; text-align: right; font: 11px var(--mono); }
@@ -859,6 +860,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         </div>
       </div>
       <div id="zonaDev" hidden>   <!-- solo la cuenta admin, al pulsar «Dev» (13-12): Pasar página, Texto, Letra, Carga -->
+      <div class="seguim" id="filaAmbito"><span>Guardar en</span>
+        <div class="seg" role="group" aria-label="Dónde se guardan los ajustes de abajo">
+          <button data-ambito="obra" title="Lo que cambies abajo (cabecera, título, fondo, tema, letra) vale solo para esta obra">Esta obra</button>
+          <button data-ambito="todas" title="Lo que cambies abajo vale para todas las obras que no tengan el suyo propio">Todas</button>
+        </div>
+        <span></span><span class="nota" id="ambitoNota"></span>
+      </div>
       <div class="seguim" id="panelDev"><span>Pasar página</span>
         <div class="seg" role="group" aria-label="La partitura avanza sola">
           <button data-seguir="1" title="La partitura se desplaza sola al sistema que suena (tecla S)">Sola</button>
@@ -873,7 +881,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         <span></span><span class="nota" id="textoUna" hidden>Esta obra solo tiene una letra</span>
       </div>
       <div class="seguim" id="filaLetra"><span>Letra</span>
-        <select id="letra" title="Tipo de letra del texto de las partituras (para todos)">
+        <select id="letra" title="Tipo de letra del texto de las partituras (esta obra o todas, según «Guardar en»)">
           <option value="termes">Termes (como Times)</option><option value="gelasio">Gelasio (como Georgia)</option><option value="tinos">Tinos</option>
           <option value="inter">Inter (sin serifa, como Helvetica)</option>
         </select>
@@ -888,11 +896,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       <div class="seguim" id="filaCabecera"><span>Cabecera</span>
         <div class="seg" role="group" aria-label="Qué se ve en la cabecera de la partitura">
           <button data-cabecera="titulo" title="Solo el título (y el título del movimiento), como hasta ahora">Título</button>
-          <button data-cabecera="completa" title="También el subtítulo, el compositor, el arreglista y el letrista, si la partitura los trae (para todos)">Completa</button>
+          <button data-cabecera="completa" title="También el subtítulo, el compositor, el arreglista y el letrista, si la partitura los trae (esta obra o todas, según «Guardar en»)">Completa</button>
         </div>
       </div>
       <div class="seguim" id="filaFondo"><span>Fondo</span>
-        <div class="fondo-c"><input type="range" id="fondoHoja" min="10" max="75" step="1" title="Gris detrás de las páginas, de casi negro (10) a gris claro (75). Para todos; doble clic: el de serie" aria-label="Gris del fondo"><span class="fondo-v" id="fondoHojaV"></span></div>
+        <div class="fondo-c"><input type="range" id="fondoHoja" min="10" max="75" step="1" title="Gris detrás de las páginas, de casi negro (10) a gris claro (75). Esta obra o todas, según «Guardar en»; doble clic: el de serie" aria-label="Gris del fondo"><span class="fondo-v" id="fondoHojaV"></span></div>
       </div>
       <div class="seguim" id="filaTitulo"><span>Título</span>
         <div class="seg" role="group" aria-label="Tamaño del título de la partitura">
@@ -1011,7 +1019,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-10';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-11';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1041,17 +1049,30 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   })();
   // (23-12) Ajustes de Dev para todos (cabecera, título, fondo, tema, letra): los guarda la cuenta admin en el servidor
   // y cada página los pide al abrirse. Antes se guardaban solo en el dispositivo de quien los elegía.
-  const AJUSTES = fetch('lista.php?ajustes', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  let ponerTema = () => {};
+  // (23-12, tarde) generales y de cada obra: {general, obras: {id: {…}}}; los de la obra mandan (solo las claves que tenga).
+  // En Dev, «Guardar en: Esta obra | Todas» decide dónde va lo que se cambia.
+  const AJUSTES = fetch('lista.php?ajustes', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+    .then(a => a && (a.general || a.obras) ? { general: a.general || {}, obras: a.obras || {} } : { general: a || {}, obras: {} });
+  let ponerTema = () => {}, OBRA_ID = '', PROPIOS = {}, pintarAmbito = () => {};
+  let AMBITO = 'obra'; try { if (localStorage.getItem('atril:devAmbito') === 'todas') AMBITO = 'todas'; } catch (e) {}
+  const post = cuerpo => fetch('lista.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
   async function guardarAjuste(cambio, recargar) {
     try {
-      const r = await fetch('lista.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ajustes: cambio }) });
-      if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.error || 'No se ha podido guardar el ajuste'); return; }
+      const enObra = AMBITO === 'obra' && OBRA_ID;
+      const r = await post({ ajustes: cambio, obra: enObra ? OBRA_ID : '' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { alert(j.error || 'No se ha podido guardar el ajuste'); return; }
+      if (enObra) PROPIOS = j.obra || {};
+      else {   // para todas: si esta obra tenía su propio valor de eso, deja de tenerlo (si no, aquí no se vería el cambio)
+        const suyas = Object.keys(cambio).filter(k => k in PROPIOS);
+        if (suyas.length && OBRA_ID) { const q = await post({ ajustes: Object.fromEntries(suyas.map(k => [k, null])), obra: OBRA_ID, quitar: true }); const jq = await q.json().catch(() => ({})); if (q.ok) PROPIOS = jq.obra || {}; }
+      }
+      pintarAmbito();
     } catch (e) { alert('Sin conexión: el ajuste no se ha guardado'); return; }
     if (recargar) location.reload();
   }
   const fondoHoja = n => { if (n) document.documentElement.style.setProperty('--fondo-hoja', 'hsl(220, 4%, ' + n + '%)'); else document.documentElement.style.removeProperty('--fondo-hoja'); };
-  AJUSTES.then(a => { if (a.tema) ponerTema(a.tema); fondoHoja(a.fondoHoja); });
+  AJUSTES.then(a => { if (OBRA_ID) return; const g = a.general; if (g.tema) ponerTema(g.tema); fondoHoja(g.fondoHoja); });   // la obra los corrige al cargar
   // Tema del mezclador (Dev): «oscuro», «azul» (de serie) o «claro»
   (() => {
     // (13-12) Azulado de serie para todos; solo se guarda lo que eliges a mano en Dev (clave nueva: la antigua se
@@ -2104,7 +2125,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // letra del texto de la partitura: Termes por defecto; la cuenta admin puede probar otra por obra (se guarda en este dispositivo).
   // Las «del sistema» caen a su réplica libre donde no existen (Android).
   const LETRAS = { termes: '"TeX Gyre Termes"', gelasio: 'Gelasio', tinos: 'Tinos', inter: 'Inter' };   // (Times y Georgia del sistema, retiradas: quien las tenía vuelve a Termes)
-  const AJ = await Promise.race([AJUSTES, new Promise(r => setTimeout(() => r({}), 2500))]);   // sin respuesta en 2,5 s: los de serie
+  const AJT = await Promise.race([AJUSTES, new Promise(r => setTimeout(() => r({ general: {}, obras: {} }), 2500))]);   // sin respuesta en 2,5 s: los de serie
+  OBRA_ID = cfg.id; PROPIOS = AJT.obras[cfg.id] || {};
+  const AJ = Object.assign({}, AJT.general, PROPIOS);
+  ponerTema(AJ.tema || 'azul'); fondoHoja(AJ.fondoHoja);
   if (AJ.cabecera === 'completa') CABECERA = 'completa';
   if (TAM_TITULO[AJ.tamTitulo]) TITULO = AJ.tamTitulo;
   const letraElegida = LETRAS[AJ.fuente] ? AJ.fuente : 'termes';
@@ -3968,6 +3992,18 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           if (!xmls.orig) { document.querySelectorAll('[data-texto]').forEach(x => { x.disabled = true; x.title = 'Esta obra solo tiene una letra'; }); $('textoUna').hidden = false; }
           $('verDev').onclick = () => { const v = $('zonaDev').hidden; $('zonaDev').hidden = !v; $('verDev').classList.toggle('on', v); $('verDev').setAttribute('aria-pressed', v); if (v) $('verDev').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
           sel.onchange = () => guardarAjuste({ fuente: sel.value }, true);
+          (() => {   // (23-12) Dev › Guardar en: esta obra o todas; y qué tiene propio esta obra
+            const NOMBRES = { cabecera: 'cabecera', tamTitulo: 'título', fondoHoja: 'fondo', tema: 'tema', fuente: 'letra' };
+            pintarAmbito = () => {
+              document.querySelectorAll('[data-ambito]').forEach(b => b.classList.toggle('on', b.dataset.ambito === AMBITO));
+              const k = Object.keys(PROPIOS), n = $('ambitoNota');
+              n.textContent = k.length ? 'Esta obra tiene propios: ' + k.map(x => NOMBRES[x] || x).join(', ') + ' · ' : 'Esta obra usa los de todas';
+              if (k.length) { const q = document.createElement('button'); q.textContent = 'quitarlos'; q.title = 'Esta obra vuelve a los ajustes de todas';
+                q.onclick = async () => { const r = await post({ ajustes: {}, obra: OBRA_ID, quitar: true }); if (r.ok) location.reload(); else alert('No se ha podido'); }; n.appendChild(q); }
+            };
+            document.querySelectorAll('[data-ambito]').forEach(b => b.onclick = () => { AMBITO = b.dataset.ambito; try { localStorage.setItem('atril:devAmbito', AMBITO); } catch (e) {} pintarAmbito(); });
+            pintarAmbito();
+          })();
           (() => {   // (23-12) Dev › Fondo: gris de las páginas (10 ≈ el negro de serie)
             const r = $('fondoHoja'), v = $('fondoHojaV');
             const pon = n => { fondoHoja(n); r.value = n || 10; v.textContent = n ? n : 'serie'; };
