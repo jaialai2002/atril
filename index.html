@@ -1048,7 +1048,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-01';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2144,6 +2144,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (!voces.length || voces.length === partes.length) return xml;
     const entrada = Math.min(...voces.map(i => { const k = comp[i].findIndex(suena); return k < 0 ? Infinity : k; }));
     if (!(entrada >= 2) || entrada === Infinity) return xml;
+    cortarIntro.entrada = entrada;
     let i = 0;
     return xml.replace(re, (m, id, cuerpo) => {
       const c = comp[i++][entrada]; if (!c) return m;
@@ -2173,9 +2174,18 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const masSitio = hueco !== 2 ? { bottomMarginHeader: Math.max(0, Math.round(hueco * 10) / 10) } : {};
     // (23-12) con saltos (de MuseScore o el de la introducción): 'smart' con breaksSmartSb 0 respeta todos los saltos y
     // reparte solo lo demás (antes, con 'line', solo había los saltos de la partitura)
-    const xv = cortarIntro(agruparVoces(unirElisiones(subtituloEnXml(xmls[v], cab))));
-    const saltos = /new-(?:system|page)="yes"/.test(xv);
-    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, saltos ? { breaks: 'smart', breaksSmartSb: 0 } : { breaks: 'auto' }, masSitio)); tk.loadData(tempoSuelto(subirTempos(xv)));
+    const xb = agruparVoces(unirElisiones(subtituloEnXml(xmls[v], cab)));
+    cortarIntro.entrada = 0;
+    let xv = cortarIntro(xb);
+    const cargar = x => { const sal = /new-(?:system|page)="yes"/.test(x);
+      tk.setOptions(Object.assign({}, OPC, sal ? { breaks: 'smart', breaksSmartSb: 0 } : { breaks: 'auto' }, masSitio)); tk.loadData(tempoSuelto(subirTempos(x))); };
+    const tk = new verovio.toolkit(); cargar(xv);
+    // (24-12) la introducción solo va aparte si cabe entera en la primera línea: si no, quedaría un sistema con uno o dos
+    // compases sueltos (Beboppin': c. 1–3 arriba y el 4 solo); entonces, el reparto de siempre
+    if (xv !== xb && cortarIntro.entrada) {
+      const sis1 = (tk.renderToSVG(1).split(/<g\b[^>]*\sclass="system"/)[1] || '');   // (svgHtml5 también pone data-class)
+      if ((sis1.match(/<g\b[^>]*\sclass="measure"/g) || []).length < cortarIntro.entrada) { xv = xb; cargar(xv); }
+    }
     // texto de la partitura (letra, títulos, indicaciones) en LETRA (Termes por defecto), la misma en todos los
     // sistemas (Android no trae Times); la música sigue en Leipzig
     const paginas = []; for (let i = 1, n = tk.getPageCount(); i <= n; i++) paginas.push(numeroPagina(elisiones(tk.renderToSVG(i).replace(/font-family="Times, serif"/g, "font-family='" + LETRA + ", Times, serif'"))));
