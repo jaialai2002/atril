@@ -1019,7 +1019,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-12';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-13';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1821,7 +1821,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       iniciarFondo();
       return;
     }
-    $('paginas').innerHTML = '<div class="obras entrar"><h1>Atril</h1><p class="nota">' + (aLaObra ? 'Esta obra solo la pueden abrir las personas invitadas. Entra con tu cuenta de Google.' : 'La lista de obras actualmente es privada. Para abrir una obra, usa su enlace.') + '</p>'
+    $('paginas').innerHTML = '<div class="obras entrar"><h1>Atril' + (aLaObra ? '' : ' · Partituras y voces para ensayar') + '</h1><p class="nota">' + (aLaObra ? 'Esta obra solo la pueden abrir las personas invitadas. Entra con tu cuenta de Google.' : 'La lista de obras actualmente es privada. Para abrir una obra, usa su enlace.') + '</p>'
       + '<div id="botonGoogle"></div><p class="nota" id="entrarError"></p><p class="version">Atril · versión ' + VERSION + '</p></div>';
     iniciarFondo();
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
