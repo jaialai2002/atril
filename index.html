@@ -993,7 +993,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -3189,24 +3189,48 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         }));
         if (!capa && sitios.length > 1) evs.sort((a, b) => { try { return a.getBBox().x - b.getBBox().x; } catch (e) { return 0; } });
         if (!evs.length) { actual = null; return; }
+        // (23-12) columnas: lo que suena a la vez (acordes y capas de un divisi en el mismo pentagrama). Si el pentagrama
+        // es solo de mi voz, un acorde son varias voces (div.): todas sus notas; con otras voces en él, solo la que toca.
+        const solo = !(n > 1 && !capa), cols = [];
         evs.forEach(e => {
-          if (/rest/i.test(e.getAttribute('class') || '')) { actual = null; return; }
-          let nt = e;
-          if (e.classList.contains('chord')) {
-            const ns = [...e.querySelectorAll('g.note')].map(x => [x, centro(x)]).filter(x => x[1]).sort((a, b) => a[1][1] - b[1][1]);
-            if (!ns.length) return;
-            nt = ns[n > 1 && !capa ? Math.round(k * (ns.length - 1) / (n - 1)) : 0][0];
+          let pts = [];
+          if (!/rest/i.test(e.getAttribute('class') || '')) {
+            if (e.classList.contains('chord')) {
+              const ns = [...e.querySelectorAll('g.note')].map(x => centro(x)).filter(Boolean).sort((a, b) => a[1] - b[1]);
+              if (!ns.length) return;
+              pts = solo ? ns : [ns[Math.round(k * (ns.length - 1) / (n - 1))]];
+            } else { const c = centro(e); if (!c) return; pts = [c]; }
           }
-          const c = centro(nt); if (!c) return;
+          let x; if (pts.length) x = pts[0][0]; else { try { const bb = e.getBBox(); x = bb.x + bb.width / 2; } catch (er) { x = 0; } }
+          const ult = cols[cols.length - 1], tol = (pts[0] ? pts[0][2] : alto || 0) * .9;
+          if (ult && tol && Math.abs(ult.x - x) < tol) { ult.pts.push(...pts); if (pts.length) ult.silencio = false; }
+          else cols.push({ x, pts, silencio: !pts.length });
+        });
+        cols.forEach(cl => {
+          if (cl.silencio) { actual = null; return; }
+          const vistos = new Set(); cl.pts = cl.pts.filter(q => { const key = Math.round(q[1]); if (vistos.has(key)) return false; vistos.add(key); return true; }).sort((a, b) => a[1] - b[1]);
           if (!actual) tramos.push(actual = []);
-          actual.push(c); alto = Math.max(alto, c[2]);
+          actual.push(cl.pts); cl.pts.forEach(q => { alto = Math.max(alto, q[2]); });
         });
       });
-      tramos.forEach(pts => {
-        if (pts.length < 2) return;
+      // de una columna a la siguiente: mismas voces, cada una con la suya (por altura); de una a varias, se abre en
+      // abanico; de varias a una, se juntan; si cambia el número, cada nota con la más cercana (y ninguna sin enlazar)
+      const enlaces = (A, B) => {
+        if (A.length === B.length) return A.map((q, i) => [q, B[i]]);
+        if (A.length === 1) return B.map(q => [A[0], q]);
+        if (B.length === 1) return A.map(q => [q, B[0]]);
+        const cerca = (q, L) => L.reduce((m, r) => Math.abs(r[1] - q[1]) < Math.abs(m[1] - q[1]) ? r : m);
+        const l = B.map(q => [cerca(q, A), q]);
+        A.forEach(q => { if (!l.some(e => e[0] === q)) l.push([q, cerca(q, B)]); });
+        return l;
+      };
+      tramos.forEach(cols => {
+        if (cols.length < 2) return;
+        let d = '';
+        for (let i = 1; i < cols.length; i++) enlaces(cols[i - 1], cols[i]).forEach(([p, q]) => { d += 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' L' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ' '; });
         const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         el.setAttribute('class', 'at-melodia');
-        el.setAttribute('d', 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L'));
+        el.setAttribute('d', d.trim());
         el.style.stroke = color; el.style.strokeWidth = (alto * .55).toFixed(1); el.style.opacity = .75;
         sis.insertBefore(el, sis.firstChild);
       });
