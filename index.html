@@ -993,7 +993,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-04';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2025,8 +2025,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const suena = c => /<note\b(?:(?!<\/note>)[\s\S])*?<pitch>/.test(c);
     const nuevos = comp.map(l => l.slice());
     let hay = 0;
+    // (23-12) solo si esa parte calla en todo lo que será su sistema (hasta el próximo salto de sistema que se conozca,
+    // o 4 compases): si canta en ese mismo sistema, Verovio no la esconde y el tempo se queda donde estaba (Wanna Be
+    // Happy?: el tempo de la anacrusa bajaba al piano aunque las voces entraban en el c. 4 de la misma línea)
+    const salto = c => /<print\b[^>]*new-(?:system|page)="yes"/.test(c);
+    const callaSistema = k => { for (let i = k, n = 0; i < comp[0].length; i++, n++) { if (i > k && salto(comp[0][i])) return true; if (n >= 4) return true; if (suena(comp[0][i])) return false; } return true; };
     comp[0].forEach((c, k) => {
-      if (suena(c)) return;
+      if (suena(c) || !callaSistema(k)) return;
       const cabeza = c.split(/<(?:note|forward|backup)\b/)[0];
       const dirs = (cabeza.match(/<direction\b[\s\S]*?<\/direction>/g) || []).filter(d => /<metronome\b|<sound\b[^>]*\btempo=/.test(d) && /<words\b|<metronome\b/.test(d));
       if (!dirs.length) return;
@@ -2040,6 +2045,25 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (!hay) return xml;
     let i = 0;
     return xml.replace(re, (m, id, cuerpo) => { const l = comp[i], nl = nuevos[i]; i++; l.forEach((c, k) => { if (c !== nl[k]) cuerpo = cuerpo.replace(c, nl[k]); }); return '<part id="' + id + '">' + cuerpo + '</part>'; });
+  };
+  // (23-12) introducción instrumental (dos compases o más antes de que cante ninguna voz, las partes con letra): la
+  // primera línea acaba justo antes de la entrada, así esa línea queda solo con los instrumentos (los pentagramas que
+  // callan en todo el sistema se esconden), como en las ediciones impresas. Si la partitura ya trae saltos, no se toca.
+  const cortarIntro = xml => {
+    if (/new-(?:system|page)="yes"/.test(xml)) return xml;
+    const re = /<part id="([^"]+)">([\s\S]*?)<\/part>/g, partes = [...xml.matchAll(re)];
+    const comp = partes.map(m => [...m[2].matchAll(/<measure\b[\s\S]*?<\/measure>/g)].map(x => x[0]));
+    const suena = c => /<note\b(?:(?!<\/note>)[\s\S])*?<pitch>/.test(c);
+    const voces = partes.map((m, i) => /<lyric\b/.test(m[2]) ? i : -1).filter(i => i >= 0);
+    if (!voces.length || voces.length === partes.length) return xml;
+    const entrada = Math.min(...voces.map(i => { const k = comp[i].findIndex(suena); return k < 0 ? Infinity : k; }));
+    if (!(entrada >= 2) || entrada === Infinity) return xml;
+    let i = 0;
+    return xml.replace(re, (m, id, cuerpo) => {
+      const c = comp[i++][entrada]; if (!c) return m;
+      const n = /^<measure\b[^>]*>\s*<print\b/.test(c) ? c.replace(/<print\b/, '<print new-system="yes"') : c.replace(/^<measure\b[^>]*>/, t => t + '<print new-system="yes"/>');
+      return '<part id="' + id + '">' + cuerpo.replace(c, n) + '</part>';
+    });
   };
   const tempoSuelto = xml => xml.replace(/<direction\b[\s\S]*?<\/direction>|(<sound\b[^>]*\btempo="[^"]*"[^>]*\/>)/g,
     (m, s) => s ? '<direction><direction-type><words print-object="no"></words></direction-type>' + s + '</direction>' : m);
@@ -2055,7 +2079,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // con letrista y arreglista, el arreglista va en una 3.ª línea: más sitio bajo la cabecera (unidades MEI; de serie 2)
     const fT = TAM_TITULO[TITULO], hueco = (cab && cab.letrista && cab.arreglista ? 6 : 2) + (fT === 1 ? 0 : 607 * (fT - 1) * 1.1 / 90);
     const masSitio = hueco !== 2 ? { bottomMarginHeader: Math.max(0, Math.round(hueco * 10) / 10) } : {};
-    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, { breaks: conSaltos ? 'line' : 'auto' }, masSitio)); tk.loadData(tempoSuelto(subirTempos(agruparVoces(unirElisiones(subtituloEnXml(xmls[v], cab))))));
+    // (23-12) con saltos (de MuseScore o el de la introducción): 'smart' con breaksSmartSb 0 respeta todos los saltos y
+    // reparte solo lo demás (antes, con 'line', solo había los saltos de la partitura)
+    const xv = cortarIntro(agruparVoces(unirElisiones(subtituloEnXml(xmls[v], cab))));
+    const saltos = /new-(?:system|page)="yes"/.test(xv);
+    const tk = new verovio.toolkit(); tk.setOptions(Object.assign({}, OPC, saltos ? { breaks: 'smart', breaksSmartSb: 0 } : { breaks: 'auto' }, masSitio)); tk.loadData(tempoSuelto(subirTempos(xv)));
     // texto de la partitura (letra, títulos, indicaciones) en LETRA (Termes por defecto), la misma en todos los
     // sistemas (Android no trae Times); la música sigue en Leipzig
     const paginas = []; for (let i = 1, n = tk.getPageCount(); i <= n; i++) paginas.push(numeroPagina(elisiones(tk.renderToSVG(i).replace(/font-family="Times, serif"/g, "font-family='" + LETRA + ", Times, serif'"))));
