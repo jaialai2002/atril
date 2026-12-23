@@ -1048,7 +1048,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-02';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -3014,7 +3014,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (g !== compasVisto || firma !== firmaVista) {
       bandas.forEach(b => b.remove()); bandas = []; if (cabeza) cabeza.remove();
       compasVisto = g; firmaVista = firma; caja = g.getBBox();
-      const ry = 90, arriba = caja.y - ry, abajo = caja.y + caja.height + ry;
+      // (24-12) arriba: no más de 3 espacios sobre la 1.ª línea del primer pentagrama. La caja del compás incluye lo que va
+      // encima (tempo, ensayo, matices), y en el primer sistema la banda subía hasta el subtítulo y el arreglista
+      const ry = 90, sp = [...g.querySelectorAll(':scope > g.staff')].map(st => Math.min(...[...st.querySelectorAll(':scope > path')].slice(0, 5)
+        .map(q => +(/M\s*[-\d.]+[ ,]+([-\d.]+)/.exec(q.getAttribute('d')) || [])[1]).filter(v => !isNaN(v)))).filter(isFinite);
+      const arriba = Math.max(caja.y - ry, sp.length ? Math.min(...sp) - 3 * 180 : -Infinity), abajo = caja.y + caja.height + ry;
       cabeza = rect('at-cabeza');
       cabeza.setAttribute('y', arriba); cabeza.setAttribute('width', 50); cabeza.setAttribute('height', abajo - arriba); cabeza.setAttribute('rx', 25);
       g.insertBefore(cabeza, g.firstChild);
