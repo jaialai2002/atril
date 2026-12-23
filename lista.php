@@ -36,6 +36,7 @@ if (!is_array($cfg) || empty($cfg['cliente']) || empty($cfg['correos'])) { http_
 $correos = array_map('strtolower', array_map('trim', (array) $cfg['correos']));
 $admin = array_map('strtolower', array_map('trim', (array) ($cfg['admin'] ?? [$cfg['correos'][0]])));
 $FONDO = $fuera . '/atril-fondo.json';
+$AJUSTES = $fuera . '/atril-ajustes.json';   // (23-12) lo que la cuenta admin elige en Dev, para todos
 $INDICE = $fuera . '/atril-indice.json';
 $ESTAD = $fuera . '/atril-estadisticas.json';   // {obras:{id:{total, ultima, dias:{AAAA-MM-DD: n}}}}: solo contadores
 date_default_timezone_set('Europe/Madrid');
@@ -111,6 +112,15 @@ function guardar_indice($f, $i) { return @file_put_contents($f, json_encode($i, 
 $CAMPOS = ['baseHue' => [0, 360], 'hueRange' => [0, 90], 'sat' => [0, 100], 'light' => [4, 30], 'cellSize' => [40, 160],
   'variance' => [0, 0.5], 'speed' => [0, 0.05], 'mouseRadius' => [0, 300], 'lineA' => [0, 0.5], 'dots' => 'b',
   'dotR' => [0.5, 4], 'dotA' => [0, 1], 'wire' => 'b'];
+// (23-12) ajustes de Dev que ve todo el mundo: valores permitidos de cada uno (fondoHoja: número 10–75 o null = el de serie)
+$AJ_OK = ['cabecera' => ['titulo', 'completa'], 'tamTitulo' => ['p', 'n', 'g'], 'tema' => ['oscuro', 'azul', 'claro'],
+  'fuente' => ['termes', 'gelasio', 'tinos', 'inter'], 'fondoHoja' => [10, 75]];
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['ajustes'])) {
+  header('Cache-Control: no-cache');
+  $j = @file_get_contents($AJUSTES);
+  echo ($j !== false && json_decode($j) !== null) ? $j : '{}';
+  exit;
+}
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['fondo'])) {
   $j = @file_get_contents($FONDO);
   echo ($j !== false && json_decode($j) !== null) ? $j : '{}';
@@ -445,6 +455,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (@file_put_contents($tmp, json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n") === false || !@rename($tmp, $f)) { http_response_code(500); echo '{"error":"No puedo escribir obra.json"}'; exit; }
     @chmod($f, 0644);
     echo json_encode(['ok' => true, 'color' => $col]);
+    exit;
+  }
+  if (isset($d['ajustes'])) {   // (23-12) ajustes de Dev para todos: solo la cuenta 'admin'; se mezclan con los guardados
+    $e = sesion_valida($correos, $fuera);
+    if (!$e || !in_array($e, $admin, true)) { http_response_code(403); echo '{"error":"Solo la cuenta administradora puede cambiar estos ajustes"}'; exit; }
+    if (!is_array($d['ajustes'])) { http_response_code(400); echo '{"error":"Ajustes no válidos"}'; exit; }
+    $aj = json_decode((string) @file_get_contents($AJUSTES), true); if (!is_array($aj)) $aj = [];
+    foreach ($AJ_OK as $k => $ok) {
+      if (!array_key_exists($k, $d['ajustes'])) continue;
+      $v = $d['ajustes'][$k];
+      if ($k === 'fondoHoja') { if ($v === null || $v === '') unset($aj[$k]); elseif (is_numeric($v)) $aj[$k] = (int) max($ok[0], min($ok[1], $v + 0)); }
+      elseif (in_array($v, $ok, true)) $aj[$k] = $v;
+    }
+    if (@file_put_contents($AJUSTES, json_encode($aj), LOCK_EX) === false) { http_response_code(500); echo '{"error":"No puedo guardar atril-ajustes.json"}'; exit; }
+    @chmod($AJUSTES, 0644);
+    echo json_encode(['ok' => true, 'ajustes' => $aj]);
     exit;
   }
   if (isset($d['fondo'])) {   // guardar el fondo: solo con sesión de una cuenta 'admin'

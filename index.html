@@ -867,7 +867,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         <span></span><span class="nota" id="textoUna" hidden>Esta obra solo tiene una letra</span>
       </div>
       <div class="seguim" id="filaLetra"><span>Letra</span>
-        <select id="letra" title="Tipo de letra del texto de esta partitura (solo tu cuenta y este dispositivo)">
+        <select id="letra" title="Tipo de letra del texto de las partituras (para todos)">
           <option value="termes">Termes (como Times)</option><option value="gelasio">Gelasio (como Georgia)</option><option value="tinos">Tinos</option>
           <option value="inter">Inter (sin serifa, como Helvetica)</option>
         </select>
@@ -882,11 +882,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       <div class="seguim" id="filaCabecera"><span>Cabecera</span>
         <div class="seg" role="group" aria-label="Qué se ve en la cabecera de la partitura">
           <button data-cabecera="titulo" title="Solo el título (y el título del movimiento), como hasta ahora">Título</button>
-          <button data-cabecera="completa" title="También el subtítulo, el compositor, el arreglista y el letrista, si la partitura los trae (solo en este dispositivo)">Completa</button>
+          <button data-cabecera="completa" title="También el subtítulo, el compositor, el arreglista y el letrista, si la partitura los trae (para todos)">Completa</button>
         </div>
       </div>
       <div class="seguim" id="filaFondo"><span>Fondo</span>
-        <div class="fondo-c"><input type="range" id="fondoHoja" min="10" max="75" step="1" title="Gris detrás de las páginas, de casi negro (10) a gris claro (75). Solo en este dispositivo; doble clic: el de serie" aria-label="Gris del fondo"><span class="fondo-v" id="fondoHojaV"></span></div>
+        <div class="fondo-c"><input type="range" id="fondoHoja" min="10" max="75" step="1" title="Gris detrás de las páginas, de casi negro (10) a gris claro (75). Para todos; doble clic: el de serie" aria-label="Gris del fondo"><span class="fondo-v" id="fondoHojaV"></span></div>
       </div>
       <div class="seguim" id="filaTitulo"><span>Título</span>
         <div class="seg" role="group" aria-label="Tamaño del título de la partitura">
@@ -1005,7 +1005,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.23-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.23-09';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1033,14 +1033,29 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     document.addEventListener('visibilitychange', () => { if (!document.hidden) mirarPrograma(); });
     setInterval(mirarPrograma, 10 * 60000);
   })();
-  // Tema del mezclador (Dev): «oscuro» (de serie) o «azul»; se recuerda en este dispositivo
+  // (23-12) Ajustes de Dev para todos (cabecera, título, fondo, tema, letra): los guarda la cuenta admin en el servidor
+  // y cada página los pide al abrirse. Antes se guardaban solo en el dispositivo de quien los elegía.
+  const AJUSTES = fetch('lista.php?ajustes', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  let ponerTema = () => {};
+  async function guardarAjuste(cambio, recargar) {
+    try {
+      const r = await fetch('lista.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ajustes: cambio }) });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.error || 'No se ha podido guardar el ajuste'); return; }
+    } catch (e) { alert('Sin conexión: el ajuste no se ha guardado'); return; }
+    if (recargar) location.reload();
+  }
+  const fondoHoja = n => { if (n) document.documentElement.style.setProperty('--fondo-hoja', 'hsl(220, 4%, ' + n + '%)'); else document.documentElement.style.removeProperty('--fondo-hoja'); };
+  AJUSTES.then(a => { if (a.tema) ponerTema(a.tema); fondoHoja(a.fondoHoja); });
+  // Tema del mezclador (Dev): «oscuro», «azul» (de serie) o «claro»
   (() => {
     // (13-12) Azulado de serie para todos; solo se guarda lo que eliges a mano en Dev (clave nueva: la antigua se
     // guardaba sola al abrir y dejaría a todos en Oscuro)
-    let t = 'azul'; try { t = localStorage.getItem('atril:tema2') || 'azul'; localStorage.removeItem('atril:tema'); } catch (e) {}
-    const poner = (v, guardarlo) => { t = v; document.body.classList.toggle('tema-azul', v === 'azul'); document.body.classList.toggle('tema-claro', v === 'claro'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); if (guardarlo) try { localStorage.setItem('atril:tema2', v); } catch (e) {} };
-    poner(t);
-    document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => poner(b.dataset.tema, true));
+    // (23-12) lo que se elige en Dev vale para todos: se guarda en el servidor (lista.php?ajustes) y llega al abrir
+    try { localStorage.removeItem('atril:tema'); localStorage.removeItem('atril:tema2'); } catch (e) {}
+    const poner = v => { document.body.classList.toggle('tema-azul', v === 'azul'); document.body.classList.toggle('tema-claro', v === 'claro'); document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); };
+    poner('azul');
+    ponerTema = poner;
+    document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { poner(b.dataset.tema); guardarAjuste({ tema: b.dataset.tema }); });
   })();
   // «Atajos» en el pie del mezclador: la lista de atajos de teclado, en una burbuja (se cierra al tocar fuera o con Esc)
   (() => {
@@ -1123,11 +1138,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       return a + cuerpo + extra + b;
     });
   }
-  try { const g = +localStorage.getItem('atril:fondoHoja'); if (g) document.documentElement.style.setProperty('--fondo-hoja', 'hsl(220, 4%, ' + g + '%)'); } catch (e) {}
-  let CABECERA = 'titulo'; try { CABECERA = localStorage.getItem('atril:cabecera') === 'completa' ? 'completa' : 'titulo'; } catch (e) {}
+  try { ['atril:fondoHoja', 'atril:cabecera', 'atril:tamTitulo'].forEach(k => localStorage.removeItem(k)); } catch (e) {}   // (antes, por dispositivo)
+  let CABECERA = 'titulo';   // del servidor (AJUSTES), antes de dibujar
   // (23-12) tamaño del título (Dev, solo en este dispositivo): pequeño · normal · grande
   const TAM_TITULO = { p: .7, n: 1, g: 1.25 };
-  let TITULO = 'n'; try { const v = localStorage.getItem('atril:tamTitulo'); if (TAM_TITULO[v]) TITULO = v; } catch (e) {}
+  let TITULO = 'n';
   // cambia el cuerpo del título de la 1.ª página y baja (o sube) lo que va debajo; dibujar() ajusta el hueco hasta
   // el primer sistema con bottomMarginHeader (unidades MEI = 90 del SVG) para que no se pise ni quede de más
   function tamTitulo(svg, f) {
@@ -2083,7 +2098,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // letra del texto de la partitura: Termes por defecto; la cuenta admin puede probar otra por obra (se guarda en este dispositivo).
   // Las «del sistema» caen a su réplica libre donde no existen (Android).
   const LETRAS = { termes: '"TeX Gyre Termes"', gelasio: 'Gelasio', tinos: 'Tinos', inter: 'Inter' };   // (Times y Georgia del sistema, retiradas: quien las tenía vuelve a Termes)
-  const letraElegida = LETRAS[leer('letra', 'termes')] ? leer('letra', 'termes') : 'termes';
+  const AJ = await Promise.race([AJUSTES, new Promise(r => setTimeout(() => r({}), 2500))]);   // sin respuesta en 2,5 s: los de serie
+  if (AJ.cabecera === 'completa') CABECERA = 'completa';
+  if (TAM_TITULO[AJ.tamTitulo]) TITULO = AJ.tamTitulo;
+  const letraElegida = LETRAS[AJ.fuente] ? AJ.fuente : 'termes';
   const LETRA = LETRAS[letraElegida];
   // el «‿» de Termes (y Times) ya es estrecho; el de Tinos, Gelasio y Georgia es ancho y se dibuja más pequeño
   document.documentElement.style.setProperty('--elis', letraElegida === 'termes' ? '1em' : '.65em');
@@ -3942,26 +3960,22 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           // «Dev»: muestra u oculta al final del mezclador Pasar página, Texto, tiempos de carga y Letra. Siempre empieza oculto.
           if (!xmls.orig) { document.querySelectorAll('[data-texto]').forEach(x => { x.disabled = true; x.title = 'Esta obra solo tiene una letra'; }); $('textoUna').hidden = false; }
           $('verDev').onclick = () => { const v = $('zonaDev').hidden; $('zonaDev').hidden = !v; $('verDev').classList.toggle('on', v); $('verDev').setAttribute('aria-pressed', v); if (v) $('verDev').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-          sel.onchange = () => { guardar('letra', sel.value); location.reload(); };
+          sel.onchange = () => guardarAjuste({ fuente: sel.value }, true);
           (() => {   // (23-12) Dev › Fondo: gris de las páginas (10 ≈ el negro de serie)
             const r = $('fondoHoja'), v = $('fondoHojaV');
-            let g = null; try { g = +localStorage.getItem('atril:fondoHoja') || null; } catch (e) {}
-            const pon = (n, guardarlo) => {
-              if (n) document.documentElement.style.setProperty('--fondo-hoja', 'hsl(220, 4%, ' + n + '%)'); else document.documentElement.style.removeProperty('--fondo-hoja');
-              r.value = n || 10; v.textContent = n ? n : 'serie';
-              if (guardarlo) try { n ? localStorage.setItem('atril:fondoHoja', n) : localStorage.removeItem('atril:fondoHoja'); } catch (e) {}
-            };
-            pon(g);
-            r.oninput = () => pon(+r.value, true);
-            r.ondblclick = () => pon(null, true);
+            const pon = n => { fondoHoja(n); r.value = n || 10; v.textContent = n ? n : 'serie'; };
+            pon(AJ.fondoHoja || null);
+            r.oninput = () => pon(+r.value);
+            r.onchange = () => guardarAjuste({ fondoHoja: +r.value });
+            r.ondblclick = () => { pon(null); guardarAjuste({ fondoHoja: null }); };
           })();
           document.querySelectorAll('[data-tamtitulo]').forEach(b => {
             b.classList.toggle('on', b.dataset.tamtitulo === TITULO);
-            b.onclick = () => { if (b.dataset.tamtitulo === TITULO) return; try { localStorage.setItem('atril:tamTitulo', b.dataset.tamtitulo); } catch (e) {} location.reload(); };
+            b.onclick = () => { if (b.dataset.tamtitulo !== TITULO) guardarAjuste({ tamTitulo: b.dataset.tamtitulo }, true); };
           });
           document.querySelectorAll('[data-cabecera]').forEach(b => {
             b.classList.toggle('on', b.dataset.cabecera === CABECERA);
-            b.onclick = () => { if (b.dataset.cabecera === CABECERA) return; try { localStorage.setItem('atril:cabecera', b.dataset.cabecera); } catch (e) {} location.reload(); };
+            b.onclick = () => { if (b.dataset.cabecera !== CABECERA) guardarAjuste({ cabecera: b.dataset.cabecera }, true); };
           });
         }
         capas.mia = (j.mia && j.mia.items) || []; capas.director = (j.director && j.director.items) || [];
