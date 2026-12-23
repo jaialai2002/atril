@@ -113,7 +113,7 @@ $CAMPOS = ['baseHue' => [0, 360], 'hueRange' => [0, 90], 'sat' => [0, 100], 'lig
   'variance' => [0, 0.5], 'speed' => [0, 0.05], 'mouseRadius' => [0, 300], 'lineA' => [0, 0.5], 'dots' => 'b',
   'dotR' => [0.5, 4], 'dotA' => [0, 1], 'wire' => 'b'];
 // (23-12) ajustes de Dev que ve todo el mundo: valores permitidos de cada uno (fondoHoja: número 10–75 o null = el de serie)
-$AJ_OK = ['cabecera' => ['titulo', 'completa'], 'tamTitulo' => ['p', 'n', 'g'], 'tema' => ['oscuro', 'azul', 'claro', 'azul2', 'pizarra', 'calido', 'nocturno', 'perla', 'papel'],
+$AJ_OK = ['cabecera' => ['titulo', 'completa'], 'tamTitulo' => ['p', 'n', 'g'], 'tema' => ['nocturno', 'perla'],
   'fuente' => ['termes', 'gelasio', 'tinos', 'inter'], 'fondoHoja' => [10, 75]];
 // (23-12) {general: {…}, obras: {id: {…}}}: los de cada obra mandan sobre los generales (solo las claves que tenga).
 // El formato del primer día (las claves sueltas) son los generales.
