@@ -1048,7 +1048,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-03';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-04';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2177,8 +2177,15 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const xb = agruparVoces(unirElisiones(subtituloEnXml(xmls[v], cab)));
     cortarIntro.entrada = 0;
     let xv = cortarIntro(xb);
-    const cargar = x => { const sal = /new-(?:system|page)="yes"/.test(x);
-      tk.setOptions(Object.assign({}, OPC, sal ? { breaks: 'smart', breaksSmartSb: 0 } : { breaks: 'auto' }, masSitio)); tk.loadData(tempoSuelto(subirTempos(x))); };
+    // (24-12) saltos: con la disposición completa de MuseScore (exportada con todos los saltos de sistema: dos o más y
+    // de media no más de 10 compases por línea) se copia tal cual ('line': aprieta lo que haga falta para que quepa);
+    // con solo algunos saltos, se respetan y lo demás se reparte ('smart')
+    const cargar = x => {
+      const p1 = (x.match(/<part id="[^"]+">([\s\S]*?)<\/part>/) || [])[1] || '';
+      const nSaltos = (p1.match(/<print\b[^>]*new-(?:system|page)="yes"/g) || []).length, nComp = (p1.match(/<measure\b/g) || []).length;
+      const modo = !nSaltos ? { breaks: 'auto' } : nSaltos >= 2 && nComp / (nSaltos + 1) <= 10 ? { breaks: 'line' } : { breaks: 'smart', breaksSmartSb: 0 };
+      tk.setOptions(Object.assign({}, OPC, modo, masSitio)); tk.loadData(tempoSuelto(subirTempos(x)));
+    };
     const tk = new verovio.toolkit(); cargar(xv);
     // (24-12) la introducción solo va aparte si cabe entera en la primera línea: si no, quedaría un sistema con uno o dos
     // compases sueltos (Beboppin': c. 1–3 arriba y el 4 solo); entonces, el reparto de siempre
