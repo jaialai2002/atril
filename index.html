@@ -1060,7 +1060,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-19';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-20';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2586,6 +2586,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     try { const t = localStorage.getItem('atril:timbre'); if (SF[t]) timbre = t; } catch (e) {}
     const cache = {};
     const porId = {}; pistas.forEach(p => { porId[p.id] = p; });
+    // (24-12) el timbre elegido es solo para las voces: los instrumentos (el piano, casi siempre) suenan siempre a piano
+    const timbreDe = x => porId[x.p] && !porId[x.p].voz ? 'piano' : timbre;
+    const hayInstr = () => lista.some(x => porId[x.p] && !porId[x.p].voz);
     function dinamicas() {   // parte -> [[índice del compás en el XML, negras desde su inicio, valor 0-127+]]
       const r = {};
       for (const m of xmls.cant.matchAll(/<part id="([^"]+)">([\s\S]*?)<\/part>/g)) {
@@ -2693,10 +2696,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       }));
       return cache[t] = bufs;
     }
-    function tocar(c, destino, x, t, dur, bufs) {
-      const b = bufs && bufs[x.m]; if (!b) return null;
+    function tocar(c, destino, x, t, dur) {
+      const tb = timbreDe(x), bufs = cache[tb], b = bufs && bufs[x.m]; if (!b) return null;
       const f = c.createBufferSource(); f.buffer = b;
-      const sost = timbre !== 'piano', g = c.createGain(), v = NIVEL * x.g;
+      const sost = tb !== 'piano', g = c.createGain(), v = NIVEL * x.g;
       const leg = sost && x.sigue, ent = sost && x.entra ? 0.06 : 0.008;   // legato: entrada suave y solape con la siguiente
       const rel = leg ? 0.09 : sost ? 0.12 : 0.3, fin = t + Math.max(0.06, dur) + (leg ? 0.05 : 0);
       if (sost && fin + rel - t > b.duration - 0.2) { f.loop = true; f.loopStart = 0.6; f.loopEnd = b.duration - 0.2; }   // notas largas: el centro de la muestra en bucle
@@ -2706,7 +2709,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     }
     function prog(x, t, dur) {
       const p = porId[x.p]; if (!p) return;
-      const f = tocar(ctx, p.gan, x, t, dur, cache[timbre]); if (!f) return;
+      const f = tocar(ctx, p.gan, x, t, dur); if (!f) return;
       vivas.push(f); f.onended = () => { const i = vivas.indexOf(f); if (i >= 0) vivas.splice(i, 1); };
     }
     function paso() {
@@ -2722,7 +2725,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       get listo() { return !!(lista && cache[timbre]); },
       async preparar(t) {
         if (!lista) lista = construir();
-        await cargar(t); timbre = t;
+        await cargar(t); if (t !== 'piano' && hayInstr()) await cargar('piano');
+        timbre = t;
         try { localStorage.setItem('atril:timbre', t); } catch (e) {}
       },
       empezar() {
@@ -2740,7 +2744,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           if (x.s + x.d <= ini || x.s >= fin) return;
           const dest = destinoDe(x.p); if (!dest) return;
           const st = Math.max(x.s, ini);
-          tocar(oc, dest, x, musica + (st - ini) / velo, (Math.min(x.s + x.d, fin + 0.3) - st) / velo, cache[timbre]);
+          tocar(oc, dest, x, musica + (st - ini) / velo, (Math.min(x.s + x.d, fin + 0.3) - st) / velo);
         });
       },
     };
@@ -4435,7 +4439,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       <li><b>Voces:</b> lo de siempre, las voces cantadas, cada una en su pista del mezclador.</li>
       <li><b>Notas:</b> suenan las notas de la partitura con un instrumento, como un MIDI. Sirve para oír las notas limpias y para <b>ensayar más despacio</b>.</li>
       <li><b>Tempo</b> (con Notas): del 50 % al 120 %; con los botones 60 %, 75 % y 100 % vas directo.</li>
-      <li><b>Timbre:</b> piano, coro u órgano.</li>
+      <li><b>Timbre</b> de las voces: piano, coro u órgano. Los instrumentos suenan siempre a piano.</li>
     </ul>
     <p>Con las notas el mezclador sigue funcionando igual: «Mi voz», los volúmenes, el balance y el silencio de cada voz.</p>
   </div></div>
