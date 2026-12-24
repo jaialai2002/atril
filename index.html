@@ -141,6 +141,14 @@ body.plegado aside { transform: translateX(calc(100% + 30px)); visibility: hidde
 /* ---------- partitura + mezclador */
 main { flex: 1; display: flex; min-height: 0; }
 #hoja { flex: 1; overflow: auto; padding: 22px; scroll-behavior: smooth; position: relative; }
+/* (24-12) escritorio: la barra de desplazamiento de la partitura, con fondo papel y la barrita gris de siempre */
+@media (pointer: fine) {
+  #hoja { scrollbar-color: #a9acb2 var(--papel); }
+  #hoja::-webkit-scrollbar { width: 12px; height: 12px; background: var(--papel); }
+  #hoja::-webkit-scrollbar-track, #hoja::-webkit-scrollbar-corner { background: var(--papel); }
+  #hoja::-webkit-scrollbar-thumb { background: #a9acb2; border-radius: 6px; border: 3px solid var(--papel); }
+  #hoja::-webkit-scrollbar-thumb:hover { background: #8d9097; }
+}
 /* (23-12) zoom con dos dedos (pantallas táctiles): solo la partitura crece; barra y mezclador, como están */
 body.zoom-p #paginas { width: calc(100% * var(--zoom-p, 1)); }
 body.zoom-p .pagina { max-width: none; margin-left: 0; margin-right: 0; }
@@ -1067,7 +1075,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-21';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-22';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
