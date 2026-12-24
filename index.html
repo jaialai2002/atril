@@ -611,6 +611,9 @@ body.con-manual { overflow: hidden; }
 .m-pie { font-size: 8.8pt; color: #5b5f69; margin: 1mm 0 3mm; }
 .m-barra { position: relative; padding-bottom: 9mm; }
 .m-barra header { position: relative !important; top: auto !important; border-radius: 2mm; }
+.m-barra .redondo { color: var(--texto); }   /* (24-12) el icono de «al principio» salía negro sobre la barra */
+.m-barra { padding-bottom: 17mm; }   /* debajo cuelga la pestaña del mezclador: los números van por debajo de ella */
+.m-num::before { height: var(--l, 3mm) !important; }
 .m-num { position: absolute; bottom: 0; width: 5.6mm; height: 5.6mm; margin-left: -2.8mm; border-radius: 50%; background: #c0283f; color: #fff; font: 700 8.5pt var(--cuerpo); font-style: normal; display: flex; align-items: center; justify-content: center; }
 .m-num::before { content: ""; position: absolute; bottom: 100%; left: 50%; width: .5mm; height: 3mm; margin-left: -.25mm; background: #c0283f; }
 .m-leyenda { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5mm 5mm; font-size: 9.4pt; margin: 1mm 0 3mm; }
@@ -1048,7 +1051,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -4289,7 +4292,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // partitura sonando (compás 2) y barra de arriba
     if (compases.length > 1) ir(compases[1].t + arranque);
     pintar(true); await espera(30); pintar(false); await espera(30);
-    const capPartitura = clon(document.querySelector('.pagina')), capBarra = clon(document.querySelector('header'));
+    const capPartitura = clon(document.querySelector('.pagina'));
+    ir(duracion * .35); pintar(true); await espera(30); pintar(false); await espera(30);   // (24-12) barra con parte en rojo
+    const capBarra = clon(document.querySelector('header'));
+    if (compases.length > 1) ir(compases[1].t + arranque); pintar(true);
 
     // textos que dependen de la obra
     const url = /(^|\.)sigan\.me$/.test(location.hostname) ? location.origin + '/' + cfg.id : location.origin + location.pathname.replace(/index\.html$/, '') + '#' + cfg.id;
@@ -4302,7 +4308,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       : 'En esta obra vienen repartidas así: ' + y(lados.map(l => y(porLado[l].map(n => '<b>' + esc(n) + '</b>')) + ' ' + l)) + '.';
     const callados = pistas.filter(p => p.orig.muda || p.orig.vol <= -20);
     const nInst = p => slug(p.nombre).length <= 3 ? instrEs(p) + ' (' + p.nombre + ')' : p.nombre.toLowerCase();
-    const tipoObra = (voces.length ? (voces.length === 1 ? 'una voz' : (NUM[voces.length] || voces.length) + ' voces') + ' (' + y(voces.map(p => b(nombreLargo(p)))) + ')' : '')
+    const tipoObra = (voces.length ? (voces.length === 1 ? 'una voz' : (NUM[voces.length] || voces.length) + ' voces') + ' (' + y(voces.map(p => b(slug(p.nombre).length <= 3 ? nombreLargo(p) : p.nombre))) + ')' : '')
       + (inst.length ? (voces.length ? ' y ' : '') + y(inst.map(p => b(nInst(p)))) : ', sin instrumentos');
     const leyenda = y(voces.map(p => '<span class="m-voz" style="background:' + p.color + '"></span>' + esc(p.nombre))) + (inst.length ? (inst.length > 1 ? '; los instrumentos van en gris' : '; ' + esc(inst[0].nombre) + ' va en gris') : '');
     const autor = cfg.autor ? ' · ' + esc(cfg.autor) : '';
@@ -4320,18 +4326,18 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   <p>Esta obra es para ${tipoObra}.</p>
   ${callados.length ? '<div class="m-consejo"><b>Atención:</b> en la mezcla original ' + y(callados.map(p => b(p.nombre))) + (callados.length > 1 ? ' empiezan' : ' empieza') + ' apagado o muy bajo. Usa su altavoz y su volumen para oírlo.</div>' : ''}
   <div class="m-fig m-partitura" id="mPart"></div>
-  <div class="m-pie">La partitura mientras suena: la línea roja vertical marca por dónde va la música y la página avanza sola.</div>
+  <div class="m-pie">La partitura mientras suena: una línea roja vertical (o, si lo eliges, una banda que sombrea el compás entero) marca por dónde va la música, y la página avanza sola. Se elige en <b>General › Seguimiento</b>.</div>
   <h3>La barra de arriba</h3>
   <div class="m-barra" id="mBarra"></div>
   <div class="m-leyenda">
     <div><b>1</b>Logo: vuelve a la lista de obras</div><div><b>2</b>Volver al principio</div><div><b>3</b>Reproducir / parar (o la barra espaciadora)</div>
-    <div><b>4</b>Tiempo y número de compás</div><div><b>5</b>Barra de progreso: pulsa para saltar</div><div><b>6</b>Abre y cierra el mezclador</div>
+    <div><b>4</b>Tiempo y número de compás</div><div><b>5</b>Barra de progreso: en rojo, lo que ya ha sonado; pulsa para saltar</div><div><b>6</b>Pestaña ⚙ con el nombre de la obra: abre y cierra el mezclador</div>
   </div>
   <p><b>Para ir a un sitio concreto</b>, pulsa sobre cualquier nota o compás de la partitura: la música salta ahí.</p>
 </section>
 <section class="m-hoja">
   <h2><span class="m-n">1</span>Mi voz: lo más fácil</h2>
-  <p>Arriba del mezclador (botón <b>6</b>) está <b>«Mi voz»</b>. Es el atajo pensado para el coro: eliges tu voz una vez y, con un solo botón, decides cómo quieres oírla respecto a las demás. <b>No hace falta tocar nada más del mezclador.</b></p>
+  <p>Arriba del mezclador (pestaña <b>6</b>) está <b>«Mi voz»</b>. Es el atajo pensado para el coro: eliges tu voz una vez y, con un solo botón, decides cómo quieres oírla respecto a las demás. <b>No hace falta tocar nada más del mezclador.</b></p>
   <div class="m-panel m-solo" id="mEnsayo"></div>
   <table class="m-modos">
     <tr><td>Aislar</td><td>Solo suena tu voz. Para <b>aprender las notas</b>.</td></tr>
@@ -4380,7 +4386,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     </ul>
     <h3>Atajos de teclado (en ordenador)</h3>
     <p><kbd>Espacio</kbd> reproducir / parar &nbsp; <kbd>←</kbd> <kbd>→</kbd> compás anterior / siguiente<br><kbd>M</kbd> abrir / cerrar el mezclador &nbsp; <kbd>B</kbd> Banda o Línea &nbsp; <kbd>S</kbd> pasar página sola o a mano</p>
-    <div class="m-consejo"><b>En la tablet o el móvil</b> todo funciona tocando con el dedo. Si el mezclador tapa la partitura, ciérralo con su botón (<b>6</b>) o tocando sobre la partitura.</div>
+    <div class="m-consejo"><b>En la tablet o el móvil</b> todo funciona tocando con el dedo. Si el mezclador tapa la partitura, ciérralo con su pestaña (<b>6</b>) o tocando sobre la partitura.</div>
   </div></div>
   <div class="m-final">Atril · ${esc(location.host || 'atril')}</div>
 </section>`;
@@ -4394,10 +4400,11 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // números de la barra, debajo de cada elemento
     await espera(30);
     const zona = $('mBarra'), z = zona.getBoundingClientRect();
-    [['.marca', 1], ['#inicio', 2], ['#play', 3], ['.reloj', 4], ['#barra', 5], ['#pastilla', 6]].forEach(([sel, n]) => {
+    [['.marca', 1], ['#inicio', 2], ['#play', 3], ['.reloj', 4], ['#hecho', 5], ['#pastilla', 6]].forEach(([sel, n]) => {
       const e = capBarra.querySelector(sel); if (!e) return;
       const r = e.getBoundingClientRect(), i = document.createElement('i');
       i.className = 'm-num'; i.textContent = n; i.style.left = (r.left + r.width / 2 - z.left) + 'px'; zona.appendChild(i);
+      const ri = i.getBoundingClientRect(); i.style.setProperty('--l', Math.max(4, ri.top - r.bottom) + 'px');   // raya hasta el elemento
     });
     // código QR de la obra (qrcode-generator de cdnjs); si no carga, queda la dirección escrita
     try {
