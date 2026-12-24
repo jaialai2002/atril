@@ -51,7 +51,7 @@ function obra_valida($id) {
   if (!(is_string($id) && preg_match('/^[a-z0-9][a-z0-9-]{0,119}$/', $id) && is_file(__DIR__ . '/obras/' . $id . '/obra.json'))) return false;
   if ($esAdmin) return true;
   $org = is_array($IXN['obras'][$id] ?? null) ? $IXN['obras'][$id] : [];
-  $acc = (string) ($org['acceso'] ?? (empty($IXN['acceso_v']) ? 'enlace' : 'yo'));
+  $acc = (string) ($org['acceso'] ?? ((int) ($IXN['acceso_v'] ?? 0) === 1 ? 'yo' : 'enlace'));   // sin decidir: con enlace (24-12, como lista.php)
   return $acc === 'enlace' || ($acc === 'invitados' && in_array($e, array_map('strtolower', (array) ($org['invitados'] ?? [])), true));
 }
 function archivo_capa($dir, $capa, $correo) { return $dir . '/' . ($capa === 'director' ? 'director' : 'p-' . substr(hash('sha256', 'atril-notas|' . $correo), 0, 24)) . '.json'; }

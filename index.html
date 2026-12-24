@@ -751,6 +751,14 @@ body.indice:has(.cab-barra:not(:empty)) .transporte { display: none; }
 .acc-err { margin: 0; color: #e07a7a; font-size: 12px; }
 .acc-err:empty { display: none; }
 .acc-pie { display: flex; justify-content: flex-end; }
+.ps-panel { margin: 0 0 12px; }
+.ps-panel .acc-lista label { padding: 2px 0; }
+.ps-pegar summary { cursor: pointer; color: var(--laton); }
+.ps-pegar textarea { width: 100%; box-sizing: border-box; margin-top: 6px; background: #2a2e37; border: 1px solid var(--surco); border-radius: 7px; color: var(--texto); padding: 6px 8px; font: 12.5px var(--mono); resize: vertical; }
+.ps-ok:empty { display: none; }
+.ps-ok { color: var(--laton); }
+.ps-panel .acc-pie { align-items: center; gap: 10px; }
+.ps-nota { margin-right: auto; color: #8d919a; font-size: 12px; }
 .ix-candado { flex: none; font-size: 13px; margin-left: -2px; opacity: .8; white-space: nowrap; }
 .ix-conc { margin: 0 0 18px; display: grid; gap: 6px; }
 .ix-conc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1088,7 +1096,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-23';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-24';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1490,7 +1498,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const enlace = id => (/(^|\.)sigan\.me$/.test(location.hostname) ? '/' : '#') + encodeURIComponent(id);
     const copia = x => JSON.parse(JSON.stringify(x));
     let datos = { categorias: (l.categorias || []).slice(), obras: copia(l.obras || []), conciertos: copia(l.conciertos || []), personas: copia(l.personas || []) };
-    let concSel = 0;
+    let concSel = 0, personasAbierto = false;
     // enlace a una obra dentro de un concierto: lleva ?c=<concierto> (en sigan.me /obra?c=…; en local ?c=…#obra)
     // (siempre /?c=…#obra: el obra.php antiguo, al servir /obra, dejaba la dirección en /#obra y se perdía el ?c)
     const enlaceC = (id, c) => (/(^|\.)sigan\.me$/.test(location.hostname) ? '/' : '') + '?c=' + encodeURIComponent(c) + '#' + encodeURIComponent(id);
@@ -1571,7 +1579,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       const grupos = agrupar(datos, orden, filtro).filter(g => g.obras.length);
       const conCats = grupos.some(g => g.cat);
       const fila = o => { const v = vocesDe(o); return '<a class="obra ix-fila" href="' + enlace(o.id) + '" title="' + esc(fechas(o)) + '"><b>' + esc(o.obra) + '</b>' + (l.admin && o.acceso && o.acceso !== 'enlace' ? '<span class="ix-candado" title="' + (o.acceso === 'invitados' ? 'Solo invitados' : 'Solo yo') + '">' + (o.acceso === 'invitados' ? '👥' : '🔒') + '</span>' : '') + (v ? '<em class="ix-voces">' + esc(v) + '</em>' : '') + (idiomaDe(o) ? '<em class="ix-voces ix-idioma">' + esc(idiomaDe(o)) + '</em>' : '') + marca(o) + (o.autor ? '<span class="ix-autor">' + esc(o.autor) + '</span>' : '') + '</a>'; };
-      const concs = l.admin && !q ? (datos.conciertos || []).filter(c => c.obras.length) : [];
+      const concs = !q ? (datos.conciertos || []).filter(c => c.obras.length) : [];   // (24-12) también para quien no es admin (el servidor ya los filtra)
       const concHTML = concs.length ? '<div class="ix-cat ix-cat-conc" aria-hidden="true"><span class="fl">♪</span>Conciertos<span class="n">' + concs.length + '</span></div><div class="ix-grupo">'
         + concs.map(c => '<a class="obra ix-fila ix-conc-fila" href="' + enlaceC(c.obras[0], c.id) + '" title="Abre la primera obra; al final de cada una, el enlace a la siguiente"><b>' + esc(c.nombre) + '</b><em class="ix-voces ix-idioma">' + c.obras.length + (c.obras.length === 1 ? ' obra' : ' obras') + '</em><span class="ix-autor ix-escuchar">▶ Escuchar en orden</span></a>').join('') + '</div>' : '';
       $('ixLista').innerHTML = concHTML + (!grupos.length ? '<p class="nota">' + (q ? 'Ninguna obra coincide con la búsqueda.' : 'Todavía no hay obras.') + '</p>'
@@ -1591,9 +1599,57 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const OJO_NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
     // ---------- acceso de cada obra (ver archivo.php): con enlace / solo yo / invitados (personas dadas de alta aquí)
     const iconoAcceso = o => o.acceso === 'enlace' ? '🔗' : o.acceso === 'invitados' ? '👥 ' + (o.invitados || []).length : '🔒';
-    const textoAcceso = o => o.acceso === 'enlace' ? 'Con enlace: la abre cualquiera que tenga el enlace'
+    const textoAcceso = o => o.acceso === 'enlace' ? 'Con enlace: la abre cualquiera que tenga el enlace.' + ((borrador.personas || []).length
+        ? ' Con su cuenta, además, la ven en el índice y pueden anotar: ' + borrador.personas.map(x => x.nombre || x.correo).join(', ') + ' (👤 Personas).'
+        : ' Para que alguien pueda anotar, dalo de alta en 👤 Personas.')
       : o.acceso === 'invitados' ? 'Solo invitados: ' + ((o.invitados || []).map(c => { const p = (borrador.personas || []).find(x => x.correo === c); return p && p.nombre || c; }).join(', ') || 'nadie todavía')
       : 'Solo yo: nadie más puede abrirla (ni con el enlace)';
+    // ---------- (24-12) Personas: la lista de quienes pueden entrar con su cuenta, aparte del acceso de cada obra
+    function panelPersonas() {
+      const ps = borrador.personas || [];
+      return '<div class="acc-panel ps-panel"><p class="acc-ayuda">Pueden entrar con su cuenta de Google: en el índice ven las obras <b>🔗 Con enlace</b> y las <b>👥 Solo invitados</b> en las que estén marcadas, y en ellas pueden anotar. No ven las <b>🔒 Solo yo</b>.</p>'
+        + (ps.length ? '<div class="acc-lista">' + ps.map(x => '<label><b>' + esc(x.nombre || x.correo) + '</b> <span>' + esc(x.correo) + '</span><button class="acc-quita" data-pq="' + esc(x.correo) + '" title="Quitar a esta persona del Atril (de todas las obras)">✕</button></label>').join('') + '</div>'
+          : '<p class="acc-vacio">Aún no hay nadie.</p>')
+        + '<div class="acc-nueva"><input id="psNom" placeholder="Nombre" maxlength="60"><input id="psCor" placeholder="correo de Google" maxlength="120" type="email"><button id="psAdd">Añadir</button></div>'
+        + '<details class="ps-pegar"' + (personasAbierto === 'pegar' ? ' open' : '') + '><summary>Pegar una lista</summary><textarea id="psTexto" rows="5" placeholder="Un correo por línea, o «Nombre &lt;correo&gt;», o lo copiado de un grupo de Google o de una hoja de cálculo"></textarea><div class="acc-pie"><button id="psPegar">Añadir los de la lista</button></div></details>'
+        + '<p class="acc-err" id="psErr"></p><p class="acc-ayuda ps-ok" id="psOk"></p>'
+        + '<div class="acc-pie"><span class="ps-nota">Los cambios se quedan al pulsar <b>Guardar</b> abajo.</span><button id="psListo">Listo</button></div></div>';
+    }
+    function leerLista(texto) {   // [{nombre, correo}] de lo que se pegue: «Nombre <correo>», CSV, correos sueltos…
+      const fuera = [];
+      String(texto || '').split(/\r?\n/).forEach(lin => {
+        const re = /[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g; let m, antes = 0;
+        while ((m = re.exec(lin))) {
+          const trozo = lin.slice(antes, m.index); antes = m.index + m[0].length;
+          let nom = trozo.replace(/[<>"';,\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!nom) { const tras = lin.slice(antes).split(/[,;\t]/).map(x => x.replace(/[<>"]/g, '').trim()).filter(Boolean); if (tras[0] && !/@/.test(tras[0]) && tras[0].length < 60) nom = tras[0]; }
+          fuera.push({ nombre: nom.slice(0, 60), correo: m[0].toLowerCase() });
+        }
+      });
+      return fuera;
+    }
+    function atarPersonas() {
+      const ps = borrador.personas || (borrador.personas = []), err = t => { $('psErr').textContent = t; };
+      raiz.querySelectorAll('[data-pq]').forEach(b => b.onclick = e => {
+        e.preventDefault();
+        const c = b.dataset.pq; if (!confirm('¿Quitar a ' + c + ' del Atril? Dejará de poder entrar y de ver sus obras.')) return;
+        borrador.personas = ps.filter(x => x.correo !== c); borrador.obras.forEach(x => { if (x.invitados) x.invitados = x.invitados.filter(y => y !== c); }); organizar();
+      });
+      $('psAdd').onclick = () => {
+        const nom = $('psNom').value.trim(), cor = $('psCor').value.trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cor)) return err('Escribe un correo válido (el de su cuenta de Google).');
+        if (ps.some(x => x.correo === cor)) return err('Esa persona ya está.');
+        ps.push({ nombre: nom, correo: cor }); organizar();
+      };
+      $('psPegar').onclick = () => {
+        const nuevas = leerLista($('psTexto').value), ya = new Set(ps.map(x => x.correo)); let n = 0, rep = 0;
+        if (!nuevas.length) return err('No he encontrado ningún correo en lo pegado.');
+        nuevas.forEach(x => { if (ya.has(x.correo)) { rep++; const q = ps.find(y => y.correo === x.correo); if (q && !q.nombre && x.nombre) q.nombre = x.nombre; return; } ya.add(x.correo); ps.push(x); n++; });
+        personasAbierto = true; organizar();
+        $('psOk').textContent = n + (n === 1 ? ' persona añadida' : ' personas añadidas') + (rep ? ' · ' + rep + ' ya estaban' : '') + '. Pulsa Guardar para que se quede.';
+      };
+      $('psListo').onclick = () => { personasAbierto = false; organizar(); };
+    }
     function abrirAcceso(o, fila) {
       document.querySelectorAll('.acc-panel').forEach(x => x.remove());
       const p = document.createElement('div'); p.className = 'acc-panel';
@@ -1687,7 +1743,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       const cambiado = JSON.stringify(borrador) !== JSON.stringify(datos);
       const opciones = sel => '<option value="">Sin categoría</option>' + borrador.categorias.filter(c => c).map(c => '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
       const grupos = agrupar(borrador, 'propio');
-      raiz.innerHTML = '<div class="ix-barra"><button class="ix-boton dor" id="ixHecho">✓ Organizando</button><button class="ix-boton" id="ixNueva">+ Nueva categoría</button></div>'
+      raiz.innerHTML = '<div class="ix-barra"><button class="ix-boton dor" id="ixHecho">✓ Organizando</button><button class="ix-boton" id="ixNueva">+ Nueva categoría</button><button class="ix-boton' + (personasAbierto ? ' dor' : '') + '" id="ixPersonas" title="Las personas que pueden entrar con su cuenta de Google: ven en el índice las obras «Con enlace» y las «Solo invitados» en las que estén, y pueden anotar">👤 Personas · ' + (borrador.personas || []).length + '</button></div>' + (personasAbierto ? panelPersonas() : '')
         + '<p class="ix-aviso">Arrastra <b>⋮⋮</b> para ordenar (también a otra categoría) · escribe cómo se llaman sus voces, el autor y el idioma (vacío: los de la partitura) · elige la categoría de cada obra · el ojo la oculta del índice · la papelera la borra del Atril · la fecha es la de la grabación; con ⚠, la obra aún no lleva los compases medidos en el audio (suelta su carpeta en la rueda del Taller)</p>'
         + concEditor()
         + '<div id="ixOrg" class="ix-org">' + grupos.map(g => {
@@ -1834,6 +1890,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         inp.focus(); inp.select();
       }
       $('ixNueva').onclick = () => { borrador.categorias.push(''); editando = borrador.categorias.length - 1; organizar(); };
+      $('ixPersonas').onclick = () => { personasAbierto = !personasAbierto; organizar(); };
+      if (personasAbierto) atarPersonas();
       // Cancelar descarta; «✓ Organizando» sale, pero si hay cambios avisa la primera vez
       $('ixCancelar').onclick = () => { organizando = false; editando = -1; avisado = false; render(); };
       $('ixHecho').onclick = () => {

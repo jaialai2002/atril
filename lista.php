@@ -268,7 +268,9 @@ function entregar_lista($correo, $admin) {
     if ($o['oculta'] && !$esAdmin) continue;
     $o['acceso'] = acceso_de($ix, $id);
     $inv = array_map('strtolower', (array) ($org['invitados'] ?? []));
-    if (!$esAdmin && !($o['acceso'] === 'invitados' && in_array($correo, $inv, true))) continue;   // invitados: solo sus obras
+    // (24-12) quien entra con su cuenta y no es admin ve las «Con enlace» y las «Solo invitados» en las que está; nunca las «Solo yo»
+    if (!$esAdmin && !($o['acceso'] === 'enlace' || ($o['acceso'] === 'invitados' && in_array($correo, $inv, true)))) continue;
+    if (!$esAdmin) unset($o['acceso']);
     if ($esAdmin) $o['invitados'] = array_values($inv);
     if ($esAdmin) {   // ¿lleva los compases medidos en el audio (Taller 2.88+)? Organizar avisa de las que no
       $oj = @file_get_contents(__DIR__ . '/obras/' . $id . '/obra.json');
@@ -279,12 +281,14 @@ function entregar_lista($correo, $admin) {
   if ($cambio) guardar_indice($INDICE, $ix);
   $l['obras'] = $obras; $l['categorias'] = $ix['categorias']; $l['admin'] = $esAdmin;
   if ($esAdmin) $l['personas'] = $ix['personas'];
-  if ($esAdmin) {   // conciertos (listas ordenadas de obras): de momento solo los ve la cuenta admin
+  {   // conciertos (listas ordenadas de obras), cada uno solo con las obras que esa cuenta puede abrir (24-12: también
+      // para los que no son admin; a ellos no les llega un concierto sin ninguna obra suya)
     $hay = []; foreach ($obras as $o) if (isset($o['id'])) $hay[(string) $o['id']] = true;
     $l['conciertos'] = [];
     foreach ($ix['conciertos'] as $c) {
       $lista = [];
       foreach ((array) ($c['obras'] ?? []) as $x) if (isset($hay[(string) $x])) $lista[] = (string) $x;
+      if (!$esAdmin && !$lista) continue;
       $l['conciertos'][] = ['id' => (string) ($c['id'] ?? ''), 'nombre' => (string) ($c['nombre'] ?? ''), 'obras' => $lista];
     }
   }
