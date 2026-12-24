@@ -889,10 +889,16 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-seg="linea" title="Línea rojiza que avanza de nota en nota">Línea</button>
         </div>
       </div>
+      <div class="seguim" id="filaTema"><span>Tema</span>
+        <div class="seg" role="group" aria-label="Colores del mezclador">
+          <button data-tema="nocturno" title="Oscuro: tarjetas del azul de la barra">Nocturno</button>
+          <button data-tema="perla" title="Claro: blanco apenas templado y grises neutros">Perla</button>
+        </div>
+      </div>
       <div id="zonaDev" hidden>   <!-- solo la cuenta admin, al pulsar «Dev» (13-12): Pasar página, Texto, Letra, Carga -->
       <div class="seguim" id="filaAmbito"><span>Guardar en</span>
         <div class="seg" role="group" aria-label="Dónde se guardan los ajustes de abajo">
-          <button data-ambito="obra" title="Lo que cambies abajo (cabecera, título, fondo, tema, letra) vale solo para esta obra">Esta obra</button>
+          <button data-ambito="obra" title="Lo que cambies abajo (cabecera, título, fondo, letra) vale solo para esta obra">Esta obra</button>
           <button data-ambito="todas" title="Lo que cambies abajo vale para todas las obras que no tengan el suyo propio">Todas</button>
         </div>
         <span></span><span class="nota" id="ambitoNota"></span>
@@ -915,12 +921,6 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <option value="termes">Termes (como Times)</option><option value="gelasio">Gelasio (como Georgia)</option><option value="tinos">Tinos</option>
           <option value="inter">Inter (sin serifa, como Helvetica)</option>
         </select>
-      </div>
-      <div class="seguim" id="filaTema"><span>Tema</span>
-        <div class="seg" role="group" aria-label="Colores del mezclador">
-          <button data-tema="nocturno" title="De serie: tarjetas del azul de la barra; textos secundarios en azul grisáceo">Nocturno</button>
-          <button data-tema="perla" title="Fondo claro: blanco apenas templado y grises neutros">Perla</button>
-        </div>
       </div>
       <div class="seguim" id="filaCabecera"><span>Cabecera</span>
         <div class="seg" role="group" aria-label="Qué se ve en la cabecera de la partitura">
@@ -1048,7 +1048,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-04';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-05';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1108,12 +1108,14 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // (13-12) Azulado de serie para todos; solo se guarda lo que eliges a mano en Dev (clave nueva: la antigua se
     // guardaba sola al abrir y dejaría a todos en Oscuro)
     // (23-12) lo que se elige en Dev vale para todos: se guarda en el servidor (lista.php?ajustes) y llega al abrir
+    // (24-12) el tema ya no va en Dev: lo elige cada cual en GENERAL y se recuerda en su dispositivo (atril:tema3)
     try { localStorage.removeItem('atril:tema'); localStorage.removeItem('atril:tema2'); } catch (e) {}
+    let elegido = null; try { elegido = localStorage.getItem('atril:tema3'); } catch (e) {}
     const poner = v => { v = TEMAS.includes(v) ? v : 'nocturno'; /* (23-12) solo Nocturno (de serie) y Perla; lo demás guardado, a Nocturno */
       TEMAS.forEach(t => document.body.classList.toggle('tema-' + t, v === t)); document.body.classList.toggle('tema-claro', v === 'perla'); /* Perla se monta sobre «Claro» */ document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('on', b.dataset.tema === v)); };
-    poner('nocturno');
-    ponerTema = poner;
-    document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { poner(b.dataset.tema); guardarAjuste({ tema: b.dataset.tema }); });
+    poner(elegido || 'nocturno');
+    ponerTema = v => poner(elegido || v);   // lo que llegue del servidor solo vale si la persona no ha elegido
+    document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { elegido = b.dataset.tema; poner(elegido); try { localStorage.setItem('atril:tema3', elegido); } catch (e) {} });
   })();
   // «Atajos» en el pie del mezclador: la lista de atajos de teclado, en una burbuja (se cierra al tocar fuera o con Esc)
   (() => {
