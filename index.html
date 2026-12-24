@@ -1096,7 +1096,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-24';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-25';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1598,16 +1598,15 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const OJO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
     const OJO_NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
     // ---------- acceso de cada obra (ver archivo.php): con enlace / solo yo / invitados (personas dadas de alta aquí)
-    const iconoAcceso = o => o.acceso === 'enlace' ? '🔗' : o.acceso === 'invitados' ? '👥 ' + (o.invitados || []).length : '🔒';
-    const textoAcceso = o => o.acceso === 'enlace' ? 'Con enlace: la abre cualquiera que tenga el enlace.' + ((borrador.personas || []).length
-        ? ' Con su cuenta, además, la ven en el índice y pueden anotar: ' + borrador.personas.map(x => x.nombre || x.correo).join(', ') + ' (👤 Personas).'
-        : ' Para que alguien pueda anotar, dalo de alta en 👤 Personas.')
+    const iconoAcceso = o => o.acceso === 'enlace' ? '🔗' + ((o.invitados || []).length ? ' ' + o.invitados.length : '') : o.acceso === 'invitados' ? '👥 ' + (o.invitados || []).length : '🔒';
+    const nombresDe = o => (o.invitados || []).map(c => { const p = (borrador.personas || []).find(x => x.correo === c); return p && p.nombre || c; }).join(', ');
+    const textoAcceso = o => o.acceso === 'enlace' ? 'Con enlace: la abre cualquiera que tenga el enlace' + ((o.invitados || []).length ? '; en su índice la ven: ' + nombresDe(o) : '')
       : o.acceso === 'invitados' ? 'Solo invitados: ' + ((o.invitados || []).map(c => { const p = (borrador.personas || []).find(x => x.correo === c); return p && p.nombre || c; }).join(', ') || 'nadie todavía')
       : 'Solo yo: nadie más puede abrirla (ni con el enlace)';
     // ---------- (24-12) Personas: la lista de quienes pueden entrar con su cuenta, aparte del acceso de cada obra
     function panelPersonas() {
       const ps = borrador.personas || [];
-      return '<div class="acc-panel ps-panel"><p class="acc-ayuda">Pueden entrar con su cuenta de Google: en el índice ven las obras <b>🔗 Con enlace</b> y las <b>👥 Solo invitados</b> en las que estén marcadas, y en ellas pueden anotar. No ven las <b>🔒 Solo yo</b>.</p>'
+      return '<div class="acc-panel ps-panel"><p class="acc-ayuda">Pueden entrar con su cuenta de Google: en su índice ven solo las obras en las que los marques (en el icono de acceso de cada obra) y pueden anotar en las que abran. Las <b>🔒 Solo yo</b> no las ven nunca.</p>'
         + (ps.length ? '<div class="acc-lista">' + ps.map(x => '<label><b>' + esc(x.nombre || x.correo) + '</b> <span>' + esc(x.correo) + '</span><button class="acc-quita" data-pq="' + esc(x.correo) + '" title="Quitar a esta persona del Atril (de todas las obras)">✕</button></label>').join('') + '</div>'
           : '<p class="acc-vacio">Aún no hay nadie.</p>')
         + '<div class="acc-nueva"><input id="psNom" placeholder="Nombre" maxlength="60"><input id="psCor" placeholder="correo de Google" maxlength="120" type="email"><button id="psAdd">Añadir</button></div>'
@@ -1657,8 +1656,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
         const ps = borrador.personas || (borrador.personas = []);
         p.innerHTML = '<div class="acc-modos">'
           + [['enlace', '🔗 Con enlace'], ['yo', '🔒 Solo yo'], ['invitados', '👥 Solo invitados']].map(([v, t]) => '<button data-modo="' + v + '" class="' + ((o.acceso || 'yo') === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
-          + ((o.acceso || 'yo') === 'invitados'
-            ? '<div class="acc-lista">' + (ps.length ? ps.map(x => '<label><input type="checkbox" data-c="' + esc(x.correo) + '"' + ((o.invitados || []).includes(x.correo) ? ' checked' : '') + '> <b>' + esc(x.nombre || x.correo) + '</b> <span>' + esc(x.correo) + '</span><button class="acc-quita" data-q="' + esc(x.correo) + '" title="Quitar a esta persona del Atril (de todas las obras)">✕</button></label>').join('') : '<p class="acc-vacio">Aún no hay personas. Añade la primera:</p>') + '</div>'
+          + ((o.acceso || 'yo') !== 'yo'
+            ? '<p class="acc-ayuda">' + ((o.acceso || 'yo') === 'enlace' ? 'La abre cualquiera que tenga el enlace. Aparece en el índice de:' : 'Solo la pueden abrir (y la ven en su índice):') + '</p>'
+              + '<div class="acc-lista">' + (ps.length ? ps.map(x => '<label><input type="checkbox" data-c="' + esc(x.correo) + '"' + ((o.invitados || []).includes(x.correo) ? ' checked' : '') + '> <b>' + esc(x.nombre || x.correo) + '</b> <span>' + esc(x.correo) + '</span><button class="acc-quita" data-q="' + esc(x.correo) + '" title="Quitar a esta persona del Atril (de todas las obras)">✕</button></label>').join('') : '<p class="acc-vacio">Aún no hay personas. Añade la primera:</p>') + '</div>'
               + '<div class="acc-nueva"><input id="accNom" placeholder="Nombre" maxlength="60"><input id="accCor" placeholder="correo de Google" maxlength="120" type="email"><button id="accAdd">Añadir</button></div><p class="acc-err" id="accErr"></p>'
             : '<p class="acc-ayuda">' + esc(textoAcceso(o)) + '</p>')
           + '<div class="acc-pie"><button id="accListo">Listo</button></div>';
@@ -1743,7 +1743,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       const cambiado = JSON.stringify(borrador) !== JSON.stringify(datos);
       const opciones = sel => '<option value="">Sin categoría</option>' + borrador.categorias.filter(c => c).map(c => '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
       const grupos = agrupar(borrador, 'propio');
-      raiz.innerHTML = '<div class="ix-barra"><button class="ix-boton dor" id="ixHecho">✓ Organizando</button><button class="ix-boton" id="ixNueva">+ Nueva categoría</button><button class="ix-boton' + (personasAbierto ? ' dor' : '') + '" id="ixPersonas" title="Las personas que pueden entrar con su cuenta de Google: ven en el índice las obras «Con enlace» y las «Solo invitados» en las que estén, y pueden anotar">👤 Personas · ' + (borrador.personas || []).length + '</button></div>' + (personasAbierto ? panelPersonas() : '')
+      raiz.innerHTML = '<div class="ix-barra"><button class="ix-boton dor" id="ixHecho">✓ Organizando</button><button class="ix-boton" id="ixNueva">+ Nueva categoría</button><button class="ix-boton' + (personasAbierto ? ' dor' : '') + '" id="ixPersonas" title="Las personas que pueden entrar con su cuenta de Google: ven en su índice las obras en las que las marques, y pueden anotar">👤 Personas · ' + (borrador.personas || []).length + '</button></div>' + (personasAbierto ? panelPersonas() : '')
         + '<p class="ix-aviso">Arrastra <b>⋮⋮</b> para ordenar (también a otra categoría) · escribe cómo se llaman sus voces, el autor y el idioma (vacío: los de la partitura) · elige la categoría de cada obra · el ojo la oculta del índice · la papelera la borra del Atril · la fecha es la de la grabación; con ⚠, la obra aún no lleva los compases medidos en el audio (suelta su carpeta en la rueda del Taller)</p>'
         + concEditor()
         + '<div id="ixOrg" class="ix-org">' + grupos.map(g => {

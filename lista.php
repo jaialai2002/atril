@@ -268,8 +268,9 @@ function entregar_lista($correo, $admin) {
     if ($o['oculta'] && !$esAdmin) continue;
     $o['acceso'] = acceso_de($ix, $id);
     $inv = array_map('strtolower', (array) ($org['invitados'] ?? []));
-    // (24-12) quien entra con su cuenta y no es admin ve las «Con enlace» y las «Solo invitados» en las que está; nunca las «Solo yo»
-    if (!$esAdmin && !($o['acceso'] === 'enlace' || ($o['acceso'] === 'invitados' && in_array($correo, $inv, true)))) continue;
+    // (24-12) quien entra con su cuenta y no es admin ve en su índice solo las obras en las que está marcado
+    // («Con enlace» o «Solo invitados»); nunca las «Solo yo»
+    if (!$esAdmin && !($o['acceso'] !== 'yo' && in_array($correo, $inv, true))) continue;
     if (!$esAdmin) unset($o['acceso']);
     if ($esAdmin) $o['invitados'] = array_values($inv);
     if ($esAdmin) {   // ¿lleva los compases medidos en el audio (Taller 2.88+)? Organizar avisa de las que no
