@@ -893,7 +893,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     <h2>General</h2>
     <div class="general">
       <div class="mando"><span>Volumen</span><span class="rv" style="--cero:0.7058823529411765"><input type="range" id="maestro" min="-24" max="10" step="0.5" value="0" aria-label="Volumen general"></span><output id="maestroV">0 dB</output></div>
-      <div class="mando anchoM" id="anchoP" title="Ancho de la partitura con la pantalla en horizontal (teclas [ y ]; doble clic: todo el ancho)"><span>Ancho apaisado</span><input type="range" id="anchoVal" min="50" max="100" step="5" aria-label="Ancho de la partitura"><output id="anchoTxt"></output></div>
+      <div class="mando anchoM" id="anchoP" title="Ancho de la partitura con la pantalla en horizontal (doble clic: todo el ancho)"><span>Ancho apaisado</span><input type="range" id="anchoVal" min="50" max="100" step="5" aria-label="Ancho de la partitura"><output id="anchoTxt"></output></div>
       <div class="seguim"><span>Seguimiento</span>
         <div class="seg" role="group" aria-label="Seguimiento de la reproducción">
           <button data-seg="no" title="Sin banda ni línea: solo la nota que suena en rojo">Ninguno</button>
@@ -1060,7 +1060,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-18';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-19';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1134,7 +1134,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const b = document.getElementById('verAtajos'), d = document.getElementById('atajos');
     if (!b || !d) return;
     const filas = [['Clic', 'en una nota o un compás: ir ahí'], ['Espacio', 'reproducir / parar'], ['← →', 'compás anterior / siguiente'], ['M', 'abrir / cerrar el mezclador'],
-      ['B', 'seguimiento: Banda o Línea'], ['K', 'metrónomo: clic'], ['C', 'metrónomo: cuenta previa'], ['[  ]', 'ancho de la partitura en horizontal'],
+      ['B', 'seguimiento: Banda o Línea'], ['K', 'metrónomo: clic'], ['C', 'metrónomo: cuenta previa'],
       ['Esc', 'cerrar o salir de las anotaciones'], ['⌘ Z', 'deshacer en las anotaciones'], ['Supr', 'borrar las anotaciones seleccionadas'], ['Doble clic', 'en un control: volver a su valor']];
     d.innerHTML = '<table>' + filas.map(f => '<tr' + (/anotaciones/.test(f[1]) ? ' class="tecla-notas"' : '') + '><td>' + f[0] + '</td><td>' + f[1] + '</td></tr>').join('') + '</table>';
     const flecha = () => d.style.setProperty('--flecha', (b.offsetLeft + b.offsetWidth / 2) + 'px');   // el pico, sobre «Atajos»
@@ -2561,7 +2561,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       v = Math.max(50, Math.min(100, Math.round(n / 5) * 5));
       document.documentElement.style.setProperty('--ancho-partitura', v / 100);
       $('anchoVal').value = v; $('anchoTxt').textContent = v + ' %';
-      $('anchoP').title = 'Ancho de la partitura con la pantalla en horizontal (teclas [ y ]; doble clic: todo el ancho). En vertical va siempre a todo el ancho.';
+      $('anchoP').title = 'Ancho de la partitura con la pantalla en horizontal (doble clic: todo el ancho). En vertical va siempre a todo el ancho.';
       try { if (v === 100) localStorage.removeItem('atril:ancho'); else localStorage.setItem('atril:ancho', v); } catch (e) {}
       if (avisar) aviso('Ancho de la partitura: ' + v + ' %');
     }
@@ -4241,8 +4241,6 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (e.code === 'Space') { e.preventDefault(); alternar(); }
     else if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey) plegarMezclador();
     else if ((e.key === 'k' || e.key === 'K') && !e.metaKey && !e.ctrlKey && !e.altKey && !$('metro').hidden) metro.alternarClic();
-    else if (e.key === '[' && !e.metaKey && !e.ctrlKey && !e.altKey) anchoP.menos();
-    else if (e.key === ']' && !e.metaKey && !e.ctrlKey && !e.altKey) anchoP.mas();
     else if ((e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey && !$('metro').hidden) metro.alternarCuenta();
     else if (e.key === 'L' && e.shiftKey && !e.metaKey && !e.ctrlKey && document.body.classList.contains('es-admin')) cambiarLetra();   // (24-12) ⇧L y S: solo la cuenta admin (están en Dev)
     else if ((e.key === 's' || e.key === 'S') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && document.body.classList.contains('es-admin')) ponerSeguir(!seguir, true);
@@ -4422,7 +4420,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     <ul>
       <li><b>Volumen:</b> el de todo a la vez.</li>
       <li><b>Seguimiento:</b> cómo se marca por dónde va la música: una <b>Línea</b> roja que avanza de nota en nota, una <b>Banda</b> dorada sobre el compás entero, o <b>Ninguno</b> (sin banda ni línea; la nota que suena sigue en rojo).</li>
-      <li><b>Ancho apaisado:</b> con la pantalla en horizontal, lo ancha que se ve la partitura, del 50 % al 100 % de la pantalla (en vertical va siempre a todo el ancho). Doble clic: todo el ancho (en el ordenador, también las teclas <kbd>[</kbd> y <kbd>]</kbd>).</li>
+      <li><b>Ancho apaisado:</b> con la pantalla en horizontal, lo ancha que se ve la partitura, del 50 % al 100 % de la pantalla (en vertical va siempre a todo el ancho). Doble clic: todo el ancho.</li>
       <li><b>Tema:</b> los colores del mezclador, <b>Nocturno</b> (oscuro, el de serie) o <b>Perla</b> (claro). Se recuerda en tu dispositivo.</li>
     </ul>
     <h3>Atajos de teclado (en ordenador)</h3>
