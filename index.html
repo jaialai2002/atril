@@ -1051,7 +1051,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-08';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -4286,6 +4286,21 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // estados del mezclador
     estado(); const capEnsayo = clon(document.querySelector('.ensayo')), capTira = clon(yo.el), capGeneral = clon(document.querySelector('.general'));
     estado(() => { muda.muda = true; }); const capMuda = clon(muda.el);
+    // (24-12) Sonido con «Notas» elegido (tempo 75 %, piano) y General con la descarga en MP3 abierta
+    const capSonido = clon($('sonido')); capSonido.hidden = false;
+    capSonido.querySelectorAll('[data-sonido]').forEach(x => x.classList.toggle('on', x.dataset.sonido === 'notas'));
+    capSonido.querySelector('#notasOpc').hidden = false; capSonido.querySelector('#sonMsg').hidden = true;
+    capSonido.querySelector('#tempoV').value = 75; capSonido.querySelector('#tempoTxt').textContent = '75 %';
+    capSonido.querySelectorAll('[data-tempo]').forEach(x => x.classList.toggle('on', x.dataset.tempo === '75'));
+    capSonido.querySelectorAll('[data-timbre]').forEach(x => x.classList.toggle('on', x.dataset.timbre === 'piano'));
+    const capMP3 = clon(document.querySelector('.general')), dc = capMP3.querySelector('#descarga');
+    if (dc) {
+      dc.hidden = false; dc.querySelector('#dcRes').textContent = 'Lo que tienes puesto ahora en el mezclador: ' + (voces.length ? 'todas las voces, como en la mezcla original.' : 'la mezcla original.');
+      dc.querySelector('#dcDe').value = 1; dc.querySelector('#dcA').value = compases.length;
+      ['#dcBarra', '#dcOtra'].forEach(q => { const e = dc.querySelector(q); if (e) e.hidden = true; }); dc.querySelector('#dcMsg').textContent = '';
+      const bm = capMP3.querySelector('#verDescarga'); if (bm) bm.classList.add('on');
+    }
+    [capGeneral, capMP3].forEach(c => { const bm = c.querySelector('#verDescarga'); if (bm) bm.hidden = false; const dv = c.querySelector('#verDev'); if (dv) dv.remove(); });   // MP3 sí (no se monta en el manual); Dev, no
     estado(() => { sola.solo = true; }); const capSolo = clon($('tiras'));
     estado(() => { $('miVoz').value = resal.id; modo = 'resaltar'; });
     const capResaltar = document.createElement('div'); capResaltar.className = 'm-pila';
@@ -4386,10 +4401,33 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       <li><b>Volumen:</b> el de todo a la vez.</li>
       <li><b>Seguimiento:</b> cómo se marca por dónde va la música: una <b>Línea</b> roja que avanza de nota en nota, una <b>Banda</b> dorada sobre el compás entero, o <b>Ninguno</b> (sin banda ni línea; la nota que suena sigue en rojo).</li>
       <li><b>Pasar página:</b> <b>Sola</b>, la partitura avanza con la música; <b>A mano</b>, se queda quieta y la mueves tú.</li>
+      <li><b>Tema:</b> los colores del mezclador, <b>Nocturno</b> (oscuro, el de serie) o <b>Perla</b> (claro). Se recuerda en tu dispositivo.</li>
     </ul>
     <h3>Atajos de teclado (en ordenador)</h3>
     <p><kbd>Espacio</kbd> reproducir / parar &nbsp; <kbd>←</kbd> <kbd>→</kbd> compás anterior / siguiente<br><kbd>M</kbd> abrir / cerrar el mezclador &nbsp; <kbd>B</kbd> Banda o Línea &nbsp; <kbd>S</kbd> pasar página sola o a mano</p>
     <div class="m-consejo"><b>En la tablet o el móvil</b> todo funciona tocando con el dedo. Si el mezclador tapa la partitura, ciérralo con su pestaña (<b>6</b>) o tocando sobre la partitura.</div>
+  </div></div>
+</section>
+<section class="m-hoja">
+  <h2><span class="m-n">4</span>Sonido: voces o notas</h2>
+  <div class="m-dos"><div class="m-panel" id="mSonido"></div><div>
+    <ul>
+      <li><b>Voces:</b> lo de siempre, las voces cantadas, cada una en su pista del mezclador.</li>
+      <li><b>Notas:</b> suenan las notas de la partitura con un instrumento, como un MIDI. Sirve para oír las notas limpias y para <b>ensayar más despacio</b>.</li>
+      <li><b>Tempo</b> (con Notas): del 50 % al 120 %; con los botones 60 %, 75 % y 100 % vas directo.</li>
+      <li><b>Timbre:</b> piano, coro u órgano.</li>
+    </ul>
+    <p>Con las notas el mezclador sigue funcionando igual: «Mi voz», los volúmenes, el balance y el silencio de cada voz.</p>
+  </div></div>
+  <h2><span class="m-n">5</span>Descargar en MP3</h2>
+  <div class="m-dos"><div class="m-panel" id="mMP3"></div><div>
+    <p>El botón <b>MP3</b> del pie del mezclador abre la descarga: un archivo con <b>la mezcla que tienes puesta</b> en ese momento (tu voz destacada o quitada, los volúmenes, el balance… y voces o notas, al tempo elegido).</p>
+    <ul>
+      <li><b>Toda la obra</b> o solo un tramo (<b>del compás … al …</b>).</li>
+      <li><b>Calidad:</b> normal (128 kbps) o alta (192 kbps).</li>
+      <li>Si tienes puesto el metrónomo, puedes añadir el <b>clic</b> y la <b>cuenta previa</b>.</li>
+    </ul>
+    <p>Pulsa <b>Generar MP3</b>: al terminar se guarda en tu dispositivo, para escucharlo sin conexión, en el coche o donde quieras.</p>
   </div></div>
   <div class="m-final">Atril · ${esc(location.host || 'atril')}</div>
 </section>`;
@@ -4400,6 +4438,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     $('mEnsayo').appendChild(capEnsayo); $('mResaltar').appendChild(capResaltar); $('mTira').appendChild(capTira);
     $('mMuda').appendChild(capMuda); $('mSolo').appendChild(capSolo);
     const tg = document.createElement('h2'); tg.textContent = 'General'; $('mGeneral').append(tg, capGeneral);
+    $('mSonido').appendChild(capSonido);
+    const tg2 = document.createElement('h2'); tg2.textContent = 'General'; $('mMP3').append(tg2, capMP3);
     // números de la barra, debajo de cada elemento
     await espera(30);
     const zona = $('mBarra'), z = zona.getBoundingClientRect();
