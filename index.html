@@ -950,6 +950,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           <button data-tamtitulo="g" title="Título un poco más grande">Grande</button>
         </div>
       </div>
+      <div class="seguim" id="filaTamLetra"><span>Cuerpo letra</span>
+        <div class="seg" role="group" aria-label="Tamaño de la letra cantada">
+          <button data-tamletra="p" title="Letra cantada un poco más pequeña (esta obra o todas, según «Guardar en»)">Pequeña</button>
+          <button data-tamletra="n" title="El tamaño de siempre">Normal</button>
+          <button data-tamletra="g" title="Letra cantada un poco más grande (esta obra o todas, según «Guardar en»)">Grande</button>
+        </div>
+      </div>
       <p class="nota" id="tiemposCarga"></p>
       </div>
       <div id="descarga" class="descarga" hidden>
@@ -1060,7 +1067,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-20';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-21';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2177,6 +2184,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   ponerTema(AJ.tema || 'nocturno'); fondoHoja(AJ.fondoHoja);
   if (AJ.cabecera === 'completa') CABECERA = 'completa';
   if (TAM_TITULO[AJ.tamTitulo]) TITULO = AJ.tamTitulo;
+  // (24-12) cuerpo de la letra cantada (Dev): lyricSize de Verovio; 4.2 es el de siempre
+  const TAM_LETRA = { p: 3.6, n: 4.2, g: 4.8 }, CUERPO_LETRA = TAM_LETRA[AJ.tamLetra] ? AJ.tamLetra : 'n';
+  OPC.lyricSize = TAM_LETRA[CUERPO_LETRA];
   const letraElegida = LETRAS[AJ.fuente] ? AJ.fuente : 'termes';
   const LETRA = LETRAS[letraElegida];
   // el «‿» de Termes (y Times) ya es estrecho; el de Tinos, Gelasio y Georgia es ancho y se dibuja más pequeño
@@ -4063,7 +4073,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           $('verDev').onclick = () => { const v = $('zonaDev').hidden; $('zonaDev').hidden = !v; $('verDev').classList.toggle('on', v); $('verDev').setAttribute('aria-pressed', v); if (v) $('verDev').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
           sel.onchange = () => guardarAjuste({ fuente: sel.value }, true);
           (() => {   // (23-12) Dev › Guardar en: esta obra o todas; y qué tiene propio esta obra
-            const NOMBRES = { cabecera: 'cabecera', tamTitulo: 'título', fondoHoja: 'fondo', tema: 'tema', fuente: 'letra' };
+            const NOMBRES = { cabecera: 'cabecera', tamTitulo: 'título', tamLetra: 'cuerpo de letra', fondoHoja: 'fondo', tema: 'tema', fuente: 'letra' };
             pintarAmbito = () => {
               document.querySelectorAll('[data-ambito]').forEach(b => b.classList.toggle('on', b.dataset.ambito === AMBITO));
               const k = Object.keys(PROPIOS), n = $('ambitoNota');
@@ -4082,6 +4092,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
             r.onchange = () => guardarAjuste({ fondoHoja: +r.value });
             r.ondblclick = () => { pon(null); guardarAjuste({ fondoHoja: null }); };
           })();
+          document.querySelectorAll('[data-tamletra]').forEach(b => {
+            b.classList.toggle('on', b.dataset.tamletra === CUERPO_LETRA);
+            b.onclick = () => { if (b.dataset.tamletra !== CUERPO_LETRA) guardarAjuste({ tamLetra: b.dataset.tamletra }, true); };
+          });
           document.querySelectorAll('[data-tamtitulo]').forEach(b => {
             b.classList.toggle('on', b.dataset.tamtitulo === TITULO);
             b.onclick = () => { if (b.dataset.tamtitulo !== TITULO) guardarAjuste({ tamTitulo: b.dataset.tamtitulo }, true); };
