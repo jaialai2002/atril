@@ -598,8 +598,12 @@ body.con-manual { overflow: hidden; }
 #manual h3 { font-size: 11pt; margin: 4mm 0 1.2mm; color: #16181d; }
 #manual p { margin: 0 0 2.4mm; }
 .m-n { display: inline-flex; box-sizing: border-box; width: 7mm; height: 7mm; border-radius: 50%; background: none; border: .45mm solid #1d1f24; color: #1d1f24; font-size: 10.5pt; align-items: center; justify-content: center; }   /* (24-12) hueco y en negro: el rojo es de las bolitas de la barra */
-.m-cab { display: flex; align-items: center; gap: 5mm; border-bottom: 2px solid #d4b064; padding-bottom: 4mm; margin-bottom: 5mm; }
+.m-cab { display: flex; align-items: flex-start; gap: 10mm; border-bottom: 2px solid #d4b064; padding-bottom: 4mm; margin-bottom: 5mm; }
 .m-logo svg { height: 12mm; width: auto; display: block; color: #1d1f24; }
+/* (24-12) «Manual de uso» en el gris del texto de debajo; el logo, subido para que «tril» apoye en la misma línea
+   de base que el título (la margen la ajusta construirManual midiendo los dos) */
+#manual .m-cabt h1 { color: #5b5f69; }
+.m-cab .m-qr { align-self: center; }
 .m-sub { color: #5b5f69; font-size: 10.5pt; }
 .m-url { font-family: var(--mono); background: #f3efe4; padding: .4mm 1.6mm; border-radius: 1.2mm; font-size: 9.4pt; }
 .m-qr { margin-left: auto; text-align: center; }
@@ -1055,7 +1059,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-12';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-13';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -4351,7 +4355,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 <section class="m-hoja">
   <div class="m-cab">
     <div class="m-logo"></div>
-    <div><h1>Cómo usar el Atril</h1><div class="m-sub">${esc(cfg.obra)}${autor}<br><span class="m-url">${esc(url.replace(/^https?:\/\//, ''))}</span></div></div>
+    <div class="m-cabt"><h1>Manual de uso</h1><div class="m-sub">${esc(cfg.obra)}${autor}<br><span class="m-url">${esc(url.replace(/^https?:\/\//, ''))}</span></div></div>
     <div class="m-qr"><div id="mQR"></div><span>Escanéalo con el móvil</span></div>
   </div>
   <p>El Atril es una página web para ensayar: ves la partitura y escuchas a la vez cada voz por separado, con un <b>mezclador</b> para subir, bajar, mover o apagar cada una. Funciona en el ordenador, la tablet y el móvil, sin instalar nada. Ábrela en el navegador (Chrome o Safari); la primera vez tarda unos segundos en preparar la partitura.</p>
@@ -4449,6 +4453,16 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     document.body.appendChild(m);
     document.body.classList.add('modo-manual'); document.documentElement.classList.add('modo-manual');
     m.querySelector('.m-logo').innerHTML = document.querySelector('.marca svg') ? document.querySelector('.marca svg').outerHTML : '';
+    try {
+      const lg = m.querySelector('.m-logo'), h1 = m.querySelector('.m-cabt h1'), sv = lg.querySelector('svg');
+      // línea de base del título: un elemento en línea vacío al final del h1 cae sobre ella
+      const ref = document.createElement('span'); ref.style.cssText = 'display:inline-block;width:0;height:0'; h1.appendChild(ref);
+      const yBase = ref.getBoundingClientRect().top; ref.remove();
+      // línea de base del logo: lo más bajo de su texto («tril»), sin el círculo de la @
+      const txt = [...sv.querySelectorAll('[fill="currentColor"]')];   // las letras de «tril» (la @ va en naranja)
+      const fondo = txt.length ? Math.max(...txt.map(e => e.getBoundingClientRect().bottom)) : sv.getBoundingClientRect().bottom;
+      lg.style.marginTop = (yBase - fondo) + 'px';
+    } catch (e) {}
     $('mPart').appendChild(capPartitura); $('mBarra').appendChild(capBarra);
     $('mEnsayo').appendChild(capEnsayo); $('mResaltar').appendChild(capResaltar); $('mTira').appendChild(capTira);
     $('mMuda').appendChild(capMuda); $('mSolo').appendChild(capSolo);
