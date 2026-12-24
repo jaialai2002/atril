@@ -1059,7 +1059,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-13';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-14';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -4419,11 +4419,10 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     <ul>
       <li><b>Volumen:</b> el de todo a la vez.</li>
       <li><b>Seguimiento:</b> cómo se marca por dónde va la música: una <b>Línea</b> roja que avanza de nota en nota, una <b>Banda</b> dorada sobre el compás entero, o <b>Ninguno</b> (sin banda ni línea; la nota que suena sigue en rojo).</li>
-      <li><b>Pasar página:</b> <b>Sola</b>, la partitura avanza con la música; <b>A mano</b>, se queda quieta y la mueves tú.</li>
       <li><b>Tema:</b> los colores del mezclador, <b>Nocturno</b> (oscuro, el de serie) o <b>Perla</b> (claro). Se recuerda en tu dispositivo.</li>
     </ul>
     <h3>Atajos de teclado (en ordenador)</h3>
-    <p><kbd>Espacio</kbd> reproducir / parar &nbsp; <kbd>←</kbd> <kbd>→</kbd> compás anterior / siguiente<br><kbd>M</kbd> abrir / cerrar el mezclador &nbsp; <kbd>B</kbd> Banda o Línea &nbsp; <kbd>S</kbd> pasar página sola o a mano</p>
+    <p><kbd>Espacio</kbd> reproducir / parar &nbsp; <kbd>←</kbd> <kbd>→</kbd> compás anterior / siguiente<br><kbd>M</kbd> abrir / cerrar el mezclador &nbsp; <kbd>B</kbd> Banda o Línea</p>
     <div class="m-consejo"><b>En la tablet o el móvil</b> todo funciona tocando con el dedo. Si el mezclador tapa la partitura, ciérralo con su pestaña (<b>6</b>) o tocando sobre la partitura.</div>
   </div></div>
 </section>
