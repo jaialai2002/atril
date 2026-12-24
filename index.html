@@ -1059,7 +1059,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-14';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-15';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -4331,6 +4331,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const capPartitura = clon(document.querySelector('.pagina'));
     ir(duracion * .35); pintar(true); await espera(30); pintar(false); await espera(30);   // (24-12) barra con parte en rojo
     const capBarra = clon(document.querySelector('header'));
+    { const n = capBarra.querySelector('#verNotas'); if (n) { n.hidden = false; n.classList.remove('on'); } }   // (24-12) se enseña siempre en el manual
     if (compases.length > 1) ir(compases[1].t + arranque); pintar(true);
 
     // textos que dependen de la obra
@@ -4368,6 +4369,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   <div class="m-leyenda">
     <div><b>1</b>Logo: vuelve a la lista de obras</div><div><b>2</b>Volver al principio</div><div><b>3</b>Reproducir / parar (o la barra espaciadora)</div>
     <div><b>4</b>Tiempo y número de compás</div><div><b>5</b>Barra de progreso: en rojo, lo que ya ha sonado; pulsa para saltar</div><div><b>6</b>Pestaña ⚙ con el nombre de la obra: abre y cierra el mezclador</div>
+    <div><b>7</b>Anotaciones: escribe o dibuja sobre la partitura (si has entrado con tu cuenta)</div>
   </div>
   <p><b>Para ir a un sitio concreto</b>, pulsa sobre cualquier nota o compás de la partitura: la música salta ahí.</p>
 </section>
@@ -4471,7 +4473,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // números de la barra, debajo de cada elemento
     await espera(30);
     const zona = $('mBarra'), z = zona.getBoundingClientRect();
-    [['.marca', 1], ['#inicio', 2], ['#play', 3], ['.reloj', 4], ['#hecho', 5], ['#pastilla', 6]].forEach(([sel, n]) => {
+    [['.marca', 1], ['#inicio', 2], ['#play', 3], ['.reloj', 4], ['#hecho', 5], ['#pastilla', 6], ['#verNotas', 7]].forEach(([sel, n]) => {
       const e = capBarra.querySelector(sel); if (!e) return;
       const r = e.getBoundingClientRect(), i = document.createElement('i');
       i.className = 'm-num'; i.textContent = n; i.style.left = (r.left + r.width / 2 - z.left) + 'px'; zona.appendChild(i);
