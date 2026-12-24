@@ -433,7 +433,7 @@ body.tema-claro .descarga input[type=number], body.tema-claro .descarga select {
   border-radius: 7px; background: #0e1116; color: #fff; font: 500 11px var(--cuerpo); box-shadow: 0 4px 14px rgba(0,0,0,.4); pointer-events: none; }
 .pop-atajos { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 30; background: var(--laton); border: 0; border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,.55); font: 11.5px/1.5 var(--cuerpo); color: #16181d; }
 .pop-atajos[hidden] { display: none; }
-body:not(.con-notas) .pop-atajos .at-notas { display: none; }   /* (24-12) las teclas de anotaciones, solo a quien las tiene */
+body:not(.con-notas) .pop-atajos .tecla-notas { display: none; }   /* (24-12) las teclas de anotaciones, solo a quien las tiene */
 .pop-atajos table { border-collapse: collapse; width: 100%; }
 .pop-atajos td { padding: 2px 0; vertical-align: top; }
 .pop-atajos td:first-child { white-space: nowrap; padding-right: 10px; color: #16181d; font-weight: 700; }
@@ -1060,7 +1060,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-17';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-18';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1136,7 +1136,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const filas = [['Clic', 'en una nota o un compás: ir ahí'], ['Espacio', 'reproducir / parar'], ['← →', 'compás anterior / siguiente'], ['M', 'abrir / cerrar el mezclador'],
       ['B', 'seguimiento: Banda o Línea'], ['K', 'metrónomo: clic'], ['C', 'metrónomo: cuenta previa'], ['[  ]', 'ancho de la partitura en horizontal'],
       ['Esc', 'cerrar o salir de las anotaciones'], ['⌘ Z', 'deshacer en las anotaciones'], ['Supr', 'borrar las anotaciones seleccionadas'], ['Doble clic', 'en un control: volver a su valor']];
-    d.innerHTML = '<table>' + filas.map(f => '<tr' + (/anotaciones/.test(f[1]) ? ' class="at-notas"' : '') + '><td>' + f[0] + '</td><td>' + f[1] + '</td></tr>').join('') + '</table>';
+    d.innerHTML = '<table>' + filas.map(f => '<tr' + (/anotaciones/.test(f[1]) ? ' class="tecla-notas"' : '') + '><td>' + f[0] + '</td><td>' + f[1] + '</td></tr>').join('') + '</table>';
     const flecha = () => d.style.setProperty('--flecha', (b.offsetLeft + b.offsetWidth / 2) + 'px');   // el pico, sobre «Atajos»
     const cerrar = () => { d.hidden = true; b.setAttribute('aria-expanded', 'false'); b.classList.remove('on'); };
     b.onclick = e => { e.stopPropagation(); flecha(); const abrir = d.hidden; d.hidden = !abrir; b.setAttribute('aria-expanded', abrir); b.classList.toggle('on', abrir); };
