@@ -1051,7 +1051,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-06';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-07';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -4254,6 +4254,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const y = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
     const voces = enMezclador.filter(p => p.voz), inst = enMezclador.filter(p => !p.voz);
     document.body.classList.remove('plegado'); await espera(30);
+    // (24-12) en el manual se ven el rotulador y la línea melódica de «mi voz» (la primera), con sus botones encendidos
+    conRotulador = conLinea = true; ['rotulador', 'lineaMel'].forEach(id => { $(id).classList.add('on'); $(id).setAttribute('aria-pressed', 'true'); });
     // copia de un trozo de la interfaz tal como se ve (los valores de inputs y selects no viajan con cloneNode)
     function clon(el) {
       const c = el.cloneNode(true), a = el.querySelectorAll('input, select'), b = c.querySelectorAll('input, select');
@@ -4291,7 +4293,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     estado();
     // partitura sonando (compás 2) y barra de arriba
     if (compases.length > 1) ir(compases[1].t + arranque);
-    pintar(true); await espera(30); pintar(false); await espera(30);
+    rotular(); pintar(true); await espera(30); pintar(false); await espera(30);
     const capPartitura = clon(document.querySelector('.pagina'));
     ir(duracion * .35); pintar(true); await espera(30); pintar(false); await espera(30);   // (24-12) barra con parte en rojo
     const capBarra = clon(document.querySelector('header'));
@@ -4326,7 +4328,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   <p>Esta obra es para ${tipoObra}.</p>
   ${callados.length ? '<div class="m-consejo"><b>Atención:</b> en la mezcla original ' + y(callados.map(p => b(p.nombre))) + (callados.length > 1 ? ' empiezan' : ' empieza') + ' apagado o muy bajo. Usa su altavoz y su volumen para oírlo.</div>' : ''}
   <div class="m-fig m-partitura" id="mPart"></div>
-  <div class="m-pie">La partitura mientras suena: una línea roja vertical (o, si lo eliges, una banda que sombrea el compás entero) marca por dónde va la música, y la página avanza sola. Se elige en <b>General › Seguimiento</b>.</div>
+  <div class="m-pie">La partitura mientras suena: una línea roja vertical (o, si lo eliges, una banda que sombrea el compás entero) marca por dónde va la música, y la página avanza sola. Se elige en <b>General › Seguimiento</b>. En color, tu voz (<b>${esc((voces[0] || pistas[0]).nombre)}</b>) con el rotulador y la línea melódica de «Mi voz».</div>
   <h3>La barra de arriba</h3>
   <div class="m-barra" id="mBarra"></div>
   <div class="m-leyenda">
@@ -4345,6 +4347,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     <tr><td>Todas</td><td>Todo suena tal cual, como en el concierto.</td></tr>
     <tr class="m-par"><td>Excluir</td><td>Suena todo <b>menos tu voz</b>: la cantas tú. Es el ensayo «de verdad».</td></tr>
     <tr><td>Rotulador</td><td>El botón del lápiz, junto a tu voz, <b>marca su letra</b> en la partitura con un rotulador de su color. Vale con cualquiera de los cuatro modos.</td></tr>
+    <tr class="m-par"><td>Línea melódica</td><td>El botón de la línea quebrada, junto al lápiz, <b>une las notas de tu voz</b> con una línea de su color, para ver de un vistazo cuándo sube y cuándo baja. Si tu voz se divide (div.), la línea se abre en dos.</td></tr>
   </table>
   <div class="m-dos">
     <div class="m-panel" id="mResaltar"></div>
