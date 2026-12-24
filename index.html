@@ -690,6 +690,18 @@ body.con-fondo .obra:hover, body.con-fondo .obra:focus-visible { border-color: v
 /* ---------- índice: lista compacta por categorías (vista) y modo Organizar (solo admin) */
 .obras.ix { max-width: 700px; width: calc(100% - 64px); display: block; margin: 24px auto; }   /* siempre 32 px de aire a cada lado */
 .ix-barra { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; flex-wrap: wrap; }
+/* (24-12) la fila del buscador siempre a la vista: en pantallas anchas va dentro de la barra del logo; en las estrechas,
+   fija justo debajo de ella, con su mismo fondo */
+.cab-barra { display: none; }
+body.indice .cab-barra:not(:empty) { display: flex; flex: 1 1 auto; min-width: 0; justify-content: center; }
+body.indice .cab-barra .ix-barra { margin: 0; flex: 0 1 900px; flex-wrap: nowrap; min-width: 0; }
+body.indice .cab-barra .ix-buscar { flex: 1 1 160px; min-width: 120px; }
+body.indice:has(.cab-barra:not(:empty)) .transporte { display: none; }
+@media (max-width: 860px) {
+  body.indice #hoja { padding-top: 0; }
+  .obras.ix > .ix-barra { position: sticky; top: var(--alto-cab, 52px); z-index: 5; margin: -28px 0 4px; padding: 12px 0 10px;
+    background: var(--barra, #101e30); box-shadow: 0 0 0 100vmax var(--barra, #101e30); clip-path: inset(0 -100vmax); }
+}
 .ix-buscar { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; background: rgba(34,35,39,.82); border: 1px solid rgba(255,255,255,.08); border-radius: 9px; padding: 0 12px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: var(--tenue); }
 .ix-buscar svg { width: 15px; height: 15px; flex: none; }
 .ix-buscar input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--texto); font: 13.5px var(--cuerpo); padding: 9px 0; }
@@ -837,6 +849,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 <header>
   <div id="pastilla" role="button" tabindex="0" aria-label="Mezclador y ajustes (tecla M)" hidden><svg class="ico-engr" viewBox="0 0 472.615 472.615" aria-hidden="true"><path d="M472.615,274.117V198.4l-55.335-9.255c-4.332-16.64-10.929-32.492-19.692-47.458L430.178,96l-53.563-53.563 l-45.686,32.591c-14.966-8.763-30.917-15.36-47.557-19.692L274.215,0H198.4l-9.157,55.335 c-16.64,4.332-32.591,10.929-47.557,19.692L96,42.437L42.437,96l32.591,45.686c-8.763,14.966-15.36,30.818-19.692,47.458L0,198.4 v75.717l55.335,9.255c4.332,16.64,10.929,32.591,19.692,47.557l-32.591,45.686L96,430.178l45.686-32.689 c14.966,8.862,30.917,15.458,47.557,19.791l9.157,55.335h75.815l9.157-55.335c16.64-4.332,32.591-10.929,47.557-19.791 l45.686,32.689l53.563-53.563l-32.591-45.686c8.763-14.966,15.36-30.917,19.692-47.557L472.615,274.117z M236.308,334.769 c-54.252,0-98.462-44.209-98.462-98.462c0-54.351,44.209-98.462,98.462-98.462s98.462,44.111,98.462,98.462 C334.769,290.56,290.56,334.769,236.308,334.769z"/></svg><span id="pastillaTxt"></span></div>
   <div class="marca" aria-label="Atril"><svg class="logo-n" viewBox="0 0 64.2 30.2" aria-hidden="true"><path fill="currentColor" d="M36.5,6.9l-1.1,3.7h2.2l-0.2,0.9h-2.1l-2.4,8.1c-0.3,0.9-0.4,1.4-0.4,1.7c0,0.2,0,0.3,0.1,0.4 c0.1,0.1,0.2,0.1,0.3,0.1c0.2,0,0.5-0.2,0.9-0.5c0.2-0.2,0.7-0.7,1.5-1.7l0.5,0.3c-0.8,1.2-1.6,2.1-2.4,2.6c-0.5,0.3-1,0.5-1.6,0.5 c-0.4,0-0.7-0.1-1-0.4c-0.3-0.3-0.4-0.6-0.4-1c0-0.5,0.1-1.3,0.4-2.3l2.3-8H31l0.1-0.5c1-0.3,1.9-0.7,2.5-1.2s1.4-1.5,2.2-2.8H36.5 z"/><path fill="currentColor" d="M38.5,11.1l4.8-0.8l-2,6.7c1.6-2.7,3.1-4.7,4.4-5.8c0.7-0.6,1.4-0.9,1.8-0.9c0.3,0,0.5,0.1,0.7,0.3 c0.2,0.2,0.3,0.4,0.3,0.8c0,0.6-0.2,1.2-0.5,1.7c-0.2,0.4-0.5,0.6-1,0.6c-0.2,0-0.4-0.1-0.5-0.2c-0.2-0.1-0.2-0.3-0.3-0.6 c0-0.2-0.1-0.3-0.1-0.3c-0.1-0.1-0.2-0.1-0.3-0.1c-0.2,0-0.3,0-0.4,0.1c-0.2,0.1-0.6,0.5-1.1,1.1c-0.8,0.9-1.6,2.1-2.5,3.5 c-0.4,0.6-0.7,1.3-1,2.1c-0.4,1-0.6,1.7-0.7,1.9l-0.4,1.7h-2.1l2.5-8.6c0.3-1,0.4-1.7,0.4-2.1c0-0.2-0.1-0.3-0.2-0.4 c-0.2-0.1-0.4-0.2-0.7-0.2c-0.2,0-0.5,0-1.1,0.1L38.5,11.1z"/><path fill="currentColor" d="M54.5,10.3L51.7,20c-0.2,0.7-0.3,1-0.3,1.2c0,0.1,0,0.3,0.1,0.4c0.1,0.1,0.2,0.1,0.3,0.1 c0.1,0,0.3-0.1,0.5-0.2c0.5-0.4,1.1-1,1.6-1.8l0.5,0.3c-0.6,1-1.4,1.8-2.2,2.4c-0.6,0.5-1.2,0.7-1.8,0.7c-0.4,0-0.7-0.1-0.9-0.3 c-0.2-0.2-0.4-0.5-0.4-0.8c0-0.3,0.1-0.9,0.3-1.7l1.8-6.2c0.3-1,0.4-1.6,0.4-1.9c0-0.2-0.1-0.4-0.2-0.5c-0.1-0.1-0.3-0.2-0.6-0.2 c-0.2,0-0.6,0.1-1.3,0.2v-0.5L54.5,10.3z M54.3,4.8c0.4,0,0.7,0.1,1,0.4c0.3,0.3,0.4,0.6,0.4,1c0,0.4-0.1,0.7-0.4,1 c-0.3,0.3-0.6,0.4-1,0.4c-0.4,0-0.7-0.1-1-0.4c-0.3-0.3-0.4-0.6-0.4-1c0-0.4,0.1-0.7,0.4-1C53.6,5,53.9,4.8,54.3,4.8z"/><path fill="currentColor" d="M64.2,3.2l-4.7,16.4c-0.2,0.8-0.3,1.3-0.3,1.5c0,0.1,0,0.3,0.1,0.3c0.1,0.1,0.2,0.1,0.3,0.1 c0.2,0,0.4-0.1,0.6-0.2c0.5-0.4,1-1,1.5-1.8l0.4,0.4c-0.9,1.2-1.7,2.1-2.4,2.6c-0.5,0.3-1.1,0.5-1.5,0.5c-0.3,0-0.6-0.1-0.9-0.4 c-0.2-0.2-0.4-0.5-0.4-0.8c0-0.3,0.1-1,0.4-2L61.1,7c0.3-1.1,0.5-1.7,0.5-1.8c0-0.2-0.1-0.4-0.3-0.5c-0.2-0.1-0.4-0.2-0.8-0.2 c-0.2,0-0.5,0-1,0.1V4L64.2,3.2z"/><path fill="#EF7B09" d="M25.3,19.7c1.3-1.7,2.3-3.5,2.8-5.4c0.5-2,0.5-3.9,0-5.9c-0.5-2-1.5-3.7-3-5C23.5,2,21.6,1,19.5,0.5 C18.2,0.2,16.9,0,15.7,0c-1.4,0-2.8,0.2-4.2,0.6c-2.7,0.8-5,2.2-7,4.2c-1.9,2.1-3.2,4.5-4,7.3c-0.7,2.6-0.7,5.2-0.1,7.7 c0.6,2.5,1.9,4.6,3.7,6.3c1.8,1.7,4,2.9,6.5,3.6c1.3,0.3,2.6,0.5,3.9,0.5c1.8,0,3.6-0.3,5.3-1c2.9-1.2,5.3-3.1,7-5.7l0.1-0.2 l-1.3-0.3L25.7,23c-1.9,2.5-4.1,4.2-6.7,5.1c-1.4,0.5-2.9,0.8-4.4,0.8c-1.1,0-2.3-0.2-3.5-0.5c-2.2-0.6-4.1-1.6-5.7-3 c-1.6-1.5-2.7-3.3-3.3-5.5c-0.5-2.2-0.5-4.5,0.1-6.8c0.7-2.5,1.9-4.9,3.7-6.9C7.7,4,9.8,2.6,12.2,1.9c1.3-0.4,2.6-0.6,3.9-0.6 c1.1,0,2.1,0.1,3.2,0.4C21.1,2.2,22.7,3,24,4.2c1.3,1.2,2.2,2.6,2.7,4.3c0.5,1.7,0.5,3.4,0,5.2c-0.5,1.8-1.3,3.5-2.5,5 c-1.2,1.5-2.4,2.5-3.6,2.9c-0.9,0.3-1.6,0.5-2.3,0.5c-0.2,0-0.5,0-0.7-0.1c-0.3-0.1-0.6-0.2-0.7-0.4c-0.1-0.2-0.2-0.5-0.1-0.8 c0.1-0.4,0.2-1.1,0.6-1.7c0.3-0.5,0.9-1.3,1.8-2.8c0.2-0.3,0.4-0.6,0.6-1c0,0,0,0,0-0.1l0,0c1.3-2.4,1.3-4.9,0-6.4 c-2-2.3-6.6-1.6-10.1,1.5c-3.5,3.1-4.7,7.5-2.7,9.8c1.7,1.9,5,1.8,8.1,0c0.2-0.1,0.3-0.2,0.6-0.4c-0.1,0.2-0.2,0.4-0.3,0.7 c0,0,0,0,0,0c0,0,0,0,0,0c0,0,0,0,0,0.1c0,0,0,0.1,0,0.1c-0.2,0.6-0.3,1.1-0.3,1.5c0,0,0,0,0,0.1c0,0.1,0,0.1,0,0.1c0,0,0,0,0,0.1 c0,0.2,0.1,1.2,2.3,1.3c1.6,0.1,3.1-0.4,4.3-1.1c0.1,0,0.2-0.1,0.2-0.1c0.4-0.2,0.7-0.4,1-0.6c0,0,0,0,0.1,0c0.1,0,0.1-0.1,0.2-0.1 l0,0C24,21.1,24.6,20.5,25.3,19.7z"/></svg></div>
+  <div class="cab-barra" id="cabBarra"></div>
   <div class="transporte">
     <button class="redondo" id="inicio" title="Al principio (Inicio)" aria-label="Al principio"><svg viewBox="0 0 16 16"><path d="M2 2h2v12H2zM14 2v12L5 8z"/></svg></button>
     <button class="redondo" id="play" title="Reproducir (espacio)" aria-label="Reproducir" disabled><svg viewBox="0 0 16 16"><path id="icoPlay" d="M3 1.5v13L14 8z"/></svg></button>
@@ -1075,7 +1088,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.24-22';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.24-23';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1487,6 +1500,19 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     const plegadas = new Set(leer('indice-plegadas', []));
     const raiz = document.createElement('div'); raiz.className = 'obras ix';
     $('paginas').innerHTML = ''; $('paginas').appendChild(raiz);
+    // (24-12) la fila de arriba (buscador, Ordenar, Organizar…) a la barra del logo en pantallas anchas; en las estrechas
+    // se queda en su sitio, fija (CSS). Se recoloca cada vez que se pinta el índice y al cambiar el ancho.
+    { const ancha = matchMedia('(min-width: 861px)'), slot = $('cabBarra');
+      const colocar = () => {
+        if (!raiz.isConnected) return;   // un índice anterior ya sustituido
+        const b = raiz.querySelector(':scope > .ix-barra');
+        if (ancha.matches) { if (b) slot.replaceChildren(b); }
+        else if (!b && slot.firstElementChild) raiz.prepend(slot.firstElementChild);
+        else slot.replaceChildren();
+      };
+      slot.replaceChildren();
+      new MutationObserver(colocar).observe(raiz, { childList: true });
+      ancha.addEventListener('change', colocar); }
     const cmp = (a, b) => String(a || '').localeCompare(String(b || ''), 'es', { sensitivity: 'base' });
     const ORDENES = { propio: 'Orden propio', titulo: 'Título', autor: 'Compositor', recientes: 'Más recientes' };
     function ordenar(lista, modo) {
