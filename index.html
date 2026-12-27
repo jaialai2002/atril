@@ -1107,7 +1107,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.27-1';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.27-2';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2293,8 +2293,8 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // (27-12) sala (reverberación) de las pistas secas (MP3 de cada voz bajados de Cantāmus; obra.json «pistasSecas»).
   // Las capturadas con mixdown ya la traen de Cantāmus y no se tocan.
   const SALAS = { seca: { wet: 0 }, suave: { wet: -12, rt: 0.6 }, cantamus: { wet: -6, rt: 0.8 }, amplia: { wet: -3, rt: 1.6 } };
-  const SALA = SALAS[AJ.sala] ? AJ.sala : 'cantamus';
-  let PISTAS_SECAS = false;
+  let SALA = SALAS[AJ.sala] ? AJ.sala : 'cantamus';
+  let PISTAS_SECAS = false, ponerSalaVivo = null;
   const letraElegida = LETRAS[AJ.fuente] ? AJ.fuente : 'termes';
   const LETRA = LETRAS[letraElegida];
   // el «‿» de Termes (y Times) ya es estrecho; el de Tinos, Gelasio y Georgia es ancho y se dibuja más pequeño
@@ -2503,26 +2503,30 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   }
   const guardadas = leer('mezcla', null);
   if (guardadas) pistas.forEach(p => { const g = guardadas[p.id]; if (g) Object.assign(p, g); });
-  async function conSala(buf, sala) {
-    const G0 = 0.708, sr = buf.sampleRate;
-    const w = sala.wet ? Math.pow(10, sala.wet / 20) : 0, k = G0 / Math.sqrt(1 + w * w);
-    const largo = buf.length + (w ? Math.ceil(sala.rt * 2 * sr) : 0);
-    const oc = new OfflineAudioContext(1, largo, sr), f = oc.createBufferSource(); f.buffer = buf;
-    const seco = oc.createGain(); seco.gain.value = k; f.connect(seco); seco.connect(oc.destination);
-    if (w) {
-      const n = Math.ceil(sala.rt * 2 * sr), ir = oc.createBuffer(1, n, sr), d = ir.getChannelData(0);
-      let a = 0x9e3779b9, e = 0;                                   // ruido con semilla: la misma sala siempre
-      const azar = () => { a |= 0; a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 * 2 - 1; };
-      const pre = Math.round(0.012 * sr);                           // 12 ms hasta la primera reflexión
-      for (let i = pre; i < n; i++) { d[i] = azar() * Math.exp(-6.9 * (i / sr) / sala.rt); e += d[i] * d[i]; }
-      const nrm = 1 / Math.sqrt(e || 1); for (let i = pre; i < n; i++) d[i] *= nrm;
-      const cv = oc.createConvolver(); cv.normalize = false; cv.buffer = ir;
-      const mojado = oc.createGain(); mojado.gain.value = k * w; f.connect(cv); cv.connect(mojado); mojado.connect(oc.destination);
-    }
-    f.start(0);
-    const r = await oc.startRendering();
-    if (r.length === buf.length) return r;
-    const c = ctx.createBuffer(1, buf.length, sr); c.copyToChannel(r.getChannelData(0).subarray(0, buf.length), 0); return c;   // misma duración
+  // (27-12) respuesta al impulso de la sala: ruido con semilla (la misma sala siempre) que cae en rt segundos,
+  // tras 12 ms hasta la primera reflexión; con energía 1 (el nivel lo pone la ganancia «mojado»)
+  function irSala(c, sala) {
+    const sr = c.sampleRate, n = Math.ceil(sala.rt * 2 * sr), ir = c.createBuffer(1, n, sr), d = ir.getChannelData(0);
+    let a = 0x9e3779b9, e = 0;
+    const azar = () => { a |= 0; a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 * 2 - 1; };
+    const pre = Math.round(0.012 * sr);
+    for (let i = pre; i < n; i++) { d[i] = azar() * Math.exp(-6.9 * (i / sr) / sala.rt); e += d[i] * d[i]; }
+    const k = 1 / Math.sqrt(e || 1); for (let i = pre; i < n; i++) d[i] *= k;
+    return ir;
+  }
+  // la sala en directo: entrada -> seco (k) + convolución (k·w) -> salida. Con pistas secas el nivel se iguala al de
+  // los mixdown de Cantāmus (la pista sola en el centro: -3 dB); sin pistas secas, entrada -> salida tal cual.
+  function montarSala(c, entrada, salida, nombre) {
+    const seco = c.createGain(), cv = c.createConvolver(), moj = c.createGain();
+    cv.normalize = false; entrada.connect(seco); seco.connect(salida); entrada.connect(cv); cv.connect(moj); moj.connect(salida);
+    const poner = nom => {
+      const sala = PISTAS_SECAS ? (SALAS[nom] || SALAS.cantamus) : null;
+      const w = sala && sala.wet ? Math.pow(10, sala.wet / 20) : 0, k = sala ? 0.708 / Math.sqrt(1 + w * w) : 1;
+      seco.gain.value = k; moj.gain.value = k * w;
+      if (w) { const ir = irSala(c, sala); cv.buffer = ir; }
+    };
+    poner(nombre);
+    return poner;
   }
   const decodificar = buf => new Promise((ok, mal) => { const r = ctx.decodeAudioData(buf, ok, mal); if (r && r.then) r.then(ok, mal); });
   // 1) se bajan todas a la vez (rápido); 2) se decodifican de dos en dos. Decodificadas ocupan mucho (~11 MB por minuto
@@ -2561,10 +2565,6 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   // (27-12) pistas secas: la sala se «hornea» en el audio de cada pista (y el nivel se iguala al de los mixdown de
   // Cantāmus, que dejaban la pista sola en el centro, -3 dB). Así suena igual en directo, en el MP3 descargado y en todo.
   PISTAS_SECAS = !!cfg.pistasSecas;
-  if (PISTAS_SECAS && !modoManual) {
-    carga('Preparando la sala…', 1);
-    for (const p of pistas) p.buf = await conSala(p.buf, SALAS[SALA]);
-  }
   duracion = Math.max(...pistas.map(p => p.buf.duration));
   if (modoManual) duracion = Math.max(duracion, (tm.length ? tm[tm.length - 1].tstamp / 1000 : 0) + 2);   // sin audio: la duración de la partitura
   $('total').textContent = fmt(duracion);
@@ -2578,11 +2578,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     arranque = primero / sr - primeraNota - 0.012;   // el ataque se oye un pelín después de la primera muestra
   })();
 
+  const busSala = ctx.createGain();   // (27-12) todas las pistas pasan por la sala (si son secas) camino del maestro
+  ponerSalaVivo = montarSala(ctx, busSala, maestro, SALA);
   pistas.forEach(p => {
     p.gan = ctx.createGain(); p.pan_ = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     p.ana = ctx.createAnalyser(); p.ana.fftSize = 512; p.datos = new Float32Array(512);
     p.gan.connect(p.ana);
-    if (p.pan_) { p.gan.connect(p.pan_); p.pan_.connect(maestro); } else p.gan.connect(maestro);
+    if (p.pan_) { p.gan.connect(p.pan_); p.pan_.connect(busSala); } else p.gan.connect(busSala);
   });
 
   // ---------- metrónomo: un clic por pulso. Los pulsos se reparten dentro de cada compás según su compás escrito
@@ -2979,11 +2981,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       const largo = fin - ini, len = Math.ceil((musica + largo / velo + (notasSi ? 0.8 : 0.4)) * SR);
       const oc = new OfflineAudioContext(2, len, SR);
       const mae = oc.createGain(); mae.gain.value = db2g(+$('maestro').value); mae.connect(oc.destination);
+      const bus = oc.createGain(); montarSala(oc, bus, mae, SALA);   // (27-12) con la misma sala que se oye
       const lista = referencia && bufRef && !notasSi ? [{ buf: bufRef, g: 1, pan: null }] : pistas.map(p => ({ id: p.id, buf: p.buf, g: nivel(p), pan: p.pan })).filter(x => x.g > 0);
       const entrada = {};
       lista.forEach(x => {
         const g = oc.createGain(); g.gain.value = x.g; entrada[x.id] = g;
-        if (x.pan != null && oc.createStereoPanner) { const pn = oc.createStereoPanner(); pn.pan.value = x.pan; g.connect(pn); pn.connect(mae); } else g.connect(mae);
+        if (x.pan != null && oc.createStereoPanner) { const pn = oc.createStereoPanner(); pn.pan.value = x.pan; g.connect(pn); pn.connect(bus); } else g.connect(bus);
         if (notasSi) return;
         const f = oc.createBufferSource(); f.buffer = x.buf; f.connect(g);
         f.start(musica, Math.max(0, ini), largo + 0.4);
@@ -4230,7 +4233,12 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
           })();
           document.querySelectorAll('[data-sala]').forEach(b => {
             b.classList.toggle('on', b.dataset.sala === SALA); b.disabled = !PISTAS_SECAS;
-            b.onclick = () => { if (b.dataset.sala !== SALA) guardarAjuste({ sala: b.dataset.sala }, true); };
+            b.onclick = () => {   // en directo: sin recargar
+              if (b.dataset.sala === SALA) return;
+              SALA = b.dataset.sala; if (ponerSalaVivo) ponerSalaVivo(SALA);
+              document.querySelectorAll('[data-sala]').forEach(x => x.classList.toggle('on', x.dataset.sala === SALA));
+              guardarAjuste({ sala: SALA }, false);
+            };
           });
           if ($('notaSala')) $('notaSala').hidden = PISTAS_SECAS;
           document.querySelectorAll('[data-tamletra]').forEach(b => {
