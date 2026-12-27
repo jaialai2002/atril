@@ -441,6 +441,8 @@ body.tema-claro .descarga input[type=number], body.tema-claro .descarga select {
   border-radius: 7px; background: #0e1116; color: #fff; font: 500 11px var(--cuerpo); box-shadow: 0 4px 14px rgba(0,0,0,.4); pointer-events: none; }
 .pop-atajos { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 30; background: var(--laton); border: 0; border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,.55); font: 11.5px/1.5 var(--cuerpo); color: #16181d; }
 .pop-atajos[hidden] { display: none; }
+.ix-fila.org .formato { flex: 0 0 auto; font-size: 11px; letter-spacing: .04em; padding: 2px 6px; border-radius: 5px; color: #8d919a; border: 1px solid #3a3f4a; white-space: nowrap; }
+.ix-fila.org .formato.seca { color: var(--laton); border-color: color-mix(in srgb, var(--laton) 55%, transparent); }
 .nota-sala { margin: 2px 0 6px; font-size: 11.5px; color: #8d919a; }
 [data-sala]:disabled { opacity: .45; cursor: default; }
 body:not(.con-notas) .pop-atajos .tecla-notas { display: none; }   /* (24-12) las teclas de anotaciones, solo a quien las tiene */
@@ -1107,7 +1109,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.27-3';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.27-4';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1789,6 +1791,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
             + '<input class="voces" aria-label="Voces" title="Cómo se describen sus voces en el índice. Vacío: la que calcula el Atril (' + esc(etiquetaVoces(o.pistas) || 'ninguna') + ')" maxlength="60" placeholder="' + esc(etiquetaVoces(o.pistas) || 'Voces') + '" value="' + esc(o.voces || '') + '">'
             + '<input class="voces autor" aria-label="Autor" title="Autor en el índice. Vacío: el de la partitura (' + esc(o.autor_partitura || 'ninguno') + ')" maxlength="80" placeholder="' + esc(o.autor_partitura || 'Autor') + '" value="' + esc(o.autor_org || '') + '">'
             + '<input class="voces idioma" aria-label="Idioma" title="Idioma de la letra original. Vacío: el que diga la partitura (' + esc(o.idioma_auto || 'ninguno') + ')" maxlength="30" placeholder="' + esc(o.idioma_auto || 'Idioma') + '" value="' + esc(o.idioma || '') + '">'
+            + (o.secas != null ? '<span class="formato' + (o.secas ? ' seca' : '') + '" title="' + (o.secas ? 'Pistas MP3 de Cantāmus, secas: la sala la pone el Atril (Dev › Sala)' : 'Pistas m4a de mixdown: ya traen la sala de Cantāmus. Vuelve a capturarla con ⇧+REC para pasarla a MP3') + '">' + (o.secas ? 'MP3 · sala' : 'm4a') + '</span>' : '')
             + '<span class="subida' + (o.medida === false ? ' sin' : '') + '" title="' + esc(fechas(o) || 'Sin fecha') + '">' + (o.medida === false ? '⚠ ' : '') + esc(diaCorto(o.fecha || o.subida) || '—') + '</span>'
             + '<button class="acceso acc-' + (o.acceso || 'yo') + '" title="' + esc(textoAcceso(o)) + '">' + iconoAcceso(o) + '</button>'
             + '<select aria-label="Categoría">' + opciones(o.cat) + '</select><button class="ojo" title="' + (o.oculta ? 'Oculta: pulsa para mostrarla' : 'Visible: pulsa para ocultarla') + '">' + (o.oculta ? OJO_NO : OJO) + '</button><button class="ojo papelera" title="Borrar del Atril (va a la papelera del servidor 30 días)">' + PAPELERA + '</button></div>').join('');

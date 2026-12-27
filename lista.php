@@ -262,6 +262,10 @@ function entregar_lista($correo, $admin) {
     $t = @filemtime(__DIR__ . '/obras/' . $id . '/obra.json');   // cuándo llegó al servidor (la última subida)
     $o['subida'] = $t ? date('c', $t) : '';
     $o['pistas'] = pistas_de($id);
+    if ($esAdmin) {   // (27-12) de dónde salen sus pistas: MP3 secos de Cantāmus (el Atril pone la sala) o m4a de mixdown
+      $oj = json_decode((string) @file_get_contents(__DIR__ . '/obras/' . $id . '/obra.json'), true);
+      $o['secas'] = is_array($oj) && !empty($oj['pistasSecas']);
+    }
     $vista = (int) $ix['vistas'][$id]; $fecha = isset($o['fecha']) ? strtotime((string) $o['fecha']) : false;
     $o['nueva'] = $ahora - $vista < $SEMANA;
     $o['actualizada'] = !$o['nueva'] && $fecha && $fecha > $vista + 86400 && $ahora - $fecha < $SEMANA;
