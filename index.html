@@ -816,7 +816,15 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
 .tit-barra[hidden] { display: none; }
 .tit-barra button { background: #2a2e37; border: 1px solid var(--surco); border-radius: 6px; color: var(--texto); font: 12px var(--cuerpo); padding: 3px 9px; cursor: pointer; }
 .tit-barra button:hover { border-color: var(--laton); }
-.ix-fila.org input.autor { width: 130px; color: var(--texto); } .ix-fila.org input.idioma { width: 80px; }
+.ix-fila.org input.autor { width: 112px; color: var(--texto); } .ix-fila.org input.idioma { width: 62px; }
+/* (28-12) Organizar: más sitio para el título (más ancho en pantallas grandes) y campos más justos, para que todo
+   quepa dentro de la tarjeta */
+.obras.ix.organizando { max-width: 1120px; }
+.ix .ix-fila.org { gap: 8px; }
+.ix-fila.org input.voces { width: 112px; }
+.ix-fila.org input.titulo { min-width: 220px; }
+.ix-fila.org select { max-width: 130px; }
+@media (max-width: 960px) { .ix .ix-fila.org { flex-wrap: wrap; row-gap: 6px; } }   /* si no cabe, a dos líneas antes que salirse */
 .ix-marca { font: 600 9.5px var(--cuerpo); font-style: normal; letter-spacing: .1em; color: var(--tinta); background: var(--laton); border-radius: 4px; padding: 1px 5px; align-self: center; flex: none; }
 .ix-marca.act { background: none; color: var(--laton); border: 1px solid var(--laton); }
 @media (max-width: 600px) { .obras.ix { width: calc(100% - 28px); } .ix .ix-fila { flex-wrap: wrap; row-gap: 2px; } .ix .ix-fila b { white-space: normal; } .ix .ix-fila .ix-autor { margin: 0; max-width: 100%; text-align: left; flex-basis: 100%; } }
@@ -1109,7 +1117,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.27-4';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.28-1';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
