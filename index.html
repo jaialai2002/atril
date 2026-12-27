@@ -1107,7 +1107,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · solistas ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.27-2';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.27-3';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -1288,6 +1288,25 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       document.head.appendChild(s);
     });
   }
+  // (27-12) en la letra original, una sílaba vacía (espacio duro, ver conLetraOriginal) deja dos guiones seguidos
+  // («zpě - - vy»): se quita el de antes y el suyo se pone en medio, como en MuseScore («zpě - vy»)
+  function guionUnico(svg) {
+    if (svg.indexOf('\u00a0') < 0) return svg;
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml'), syls = [...doc.querySelectorAll('g.syl')];
+    let cambio = false;
+    syls.forEach((g, i) => {
+      if ((g.textContent || '').replace(/\s/g, '') !== '' || (g.textContent || '').indexOf('\u00a0') < 0) return;
+      const r = g.querySelector(':scope > rect'); if (!r) return;
+      const y = r.getAttribute('y'), x = +r.getAttribute('x');
+      for (let j = i - 1; j >= 0 && j >= i - 40; j--) {   // el guion de la sílaba anterior de esa misma línea de letra
+        const q = syls[j].querySelector(':scope > rect');
+        if (q && q.getAttribute('y') === y && +q.getAttribute('x') < x) {
+          r.setAttribute('x', Math.round((+q.getAttribute('x') + x) / 2)); q.remove(); cambio = true; break;
+        }
+      }
+    });
+    return cambio ? new XMLSerializer().serializeToString(doc.documentElement) : svg;
+  }
   // la letra original va escondida en el MusicXML cantado (TRANS): se pone en cada <lyric>, por orden, parte a parte
   function conLetraOriginal(x, d) {
     let idx = -1;
@@ -1295,7 +1314,9 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
       if (/^<part id="/.test(tr)) { idx++; return tr; }
       if (idx < 0) return tr;
       const lista = d.partes[idx] || []; let k = 0;
-      return tr.replace(/<lyric[\s>][\s\S]*?<\/lyric>/g, ly => { const par = lista[k++]; return par ? ly.replace(/<text\b[^>]*>[\s\S]*?<\/text>/, () => '<text>' + esc(par[1]) + '</text>') : ly; });
+      // (27-12) sílaba que en la original no existe (TRANS repartió «pie | é» en un melisma de «zpě»): un espacio duro
+      // en vez de nada, para que Verovio no pierda el guion (y los ids sigan siendo los mismos); guionUnico lo arregla
+      return tr.replace(/<lyric[\s>][\s\S]*?<\/lyric>/g, ly => { const par = lista[k++]; return par ? ly.replace(/<text\b[^>]*>[\s\S]*?<\/text>/, () => '<text>' + (par[1] === '' ? '\u00a0' : esc(par[1])) + '</text>') : ly; });
     }).join('');
   }
   // TRANS separa como palabras sueltas las sílabas con un silencio entre medias, para que Cantāmus no alargue la sílaba
@@ -2328,6 +2349,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     // texto de la partitura (letra, títulos, indicaciones) en LETRA (Termes por defecto), la misma en todos los
     // sistemas (Android no trae Times); la música sigue en Leipzig
     const paginas = []; for (let i = 1, n = tk.getPageCount(); i <= n; i++) paginas.push(numeroPagina(elisiones(tk.renderToSVG(i).replace(/font-family="Times, serif"/g, "font-family='" + LETRA + ", Times, serif'"))));
+    if (v === 'orig') for (let i = 0; i < paginas.length; i++) paginas[i] = guionUnico(paginas[i]);
     if (paginas.length) paginas[0] = tamTitulo(paginas[0], fT);
     if (cab && paginas.length) paginas[0] = nombresEnCabecera(paginas[0], cab, LETRA.replace(/"/g, "'"));
     return { tk, paginas };
