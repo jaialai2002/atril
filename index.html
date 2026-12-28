@@ -184,7 +184,7 @@ body.seg-linea .pagina .at-cabeza { display: inline; fill: var(--rojo); opacity:
 .pagina g.measure.actual > .staff > path { opacity: 1; }
 /* aviso de carga: flota encima de la partitura sin ocupar sitio (alto 0), para que nada se desplace al terminar */
 main { position: relative; }
-#cargando { position: absolute; top: 24px; left: 22px; right: 22px; z-index: 41; margin: 0 auto; max-width: 560px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
+#cargando { position: absolute; top: 84px; left: 22px; right: 22px; z-index: 41; margin: 0 auto; max-width: 560px; pointer-events: none; }   /* fuera de la hoja: no mueve nada */
 #cargando .cg { background: rgba(91,95,105,.94); color: #eeebe4; border-radius: 12px; padding: 11px 18px; display: flex; gap: 14px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.3); }   /* barrita común: carga de la obra y «Preparando el manual…» */
 #cargando .riel { background: rgba(0,0,0,.22); }
 #cargando.solo-txt .cg { justify-content: center; font-weight: 600; pointer-events: auto; cursor: pointer; }
@@ -1146,7 +1146,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · sol. ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.28-4';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.28-5';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
