@@ -154,6 +154,23 @@ body.zoom-p #paginas { width: calc(100% * var(--zoom-p, 1)); }
 body.zoom-p .pagina { max-width: none; margin-left: 0; margin-right: 0; }
 body.zoom-p { overflow-x: auto; }
 #paginas.pellizco { transition: none; will-change: transform; }
+/* (28-12) esqueleto de la partitura mientras carga */
+.pagina.esqueleto { position: relative; overflow: hidden; padding: 84px 6% 40px; min-height: 70vh; }
+.esq-cab { position: relative; height: 70px; margin-bottom: 26px; }
+.esq-cab b, .esq-cab span, .esq-cab em { position: absolute; display: block; border-radius: 4px; background: rgba(40, 44, 52, .09); }
+.esq-cab b { left: 33%; right: 33%; top: 4px; height: 24px; }
+.esq-cab span { left: 42%; right: 42%; top: 40px; height: 11px; }
+.esq-cab em { right: 0; width: 15%; top: 40px; height: 11px; }
+.esq-sistema { border-left: 2px solid rgba(40, 44, 52, .1); margin-bottom: 64px; }
+.esq-sistema i { display: block; height: 29px; margin-bottom: 34px;
+  background: repeating-linear-gradient(to bottom, rgba(40, 44, 52, .12) 0 1px, transparent 1px 7px); }
+.esq-sistema i.esq-piano { margin-bottom: 18px; }
+.esq-sistema i:last-child { margin-bottom: 0; }
+.pagina.esqueleto::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+  transform: translateX(-100%); animation: esq-brillo 1.8s ease-in-out infinite; }
+@keyframes esq-brillo { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .pagina.esqueleto::after { animation: none; display: none; } }
 .pagina { background: var(--papel); border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: calc(var(--ancho-partitura, 1) * min(1400px, 100%)); margin: 0 auto 22px; padding: 10px 16px; }   /* --ancho-partitura: control «Ancho» del mezclador */
 .pagina svg { display: block; width: 100%; height: auto; }
 .pagina .note, .pagina .measure { cursor: pointer; }
@@ -1120,7 +1137,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · sol. ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.28-2';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.28-3';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2108,6 +2125,13 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     if (r.ok) { const t = await r.json(); if (t.titulo) cfg.obra = t.titulo; if (t.autor) cfg.autor = t.autor; }
   } catch (e) {}
   PFX = 'atril:' + cfg.id + ':';
+  // (28-12) mientras carga: la hoja ya en su sitio, con la forma de una partitura (cabecera y sistemas de pentagramas
+  // vacíos) y un brillo leve que la recorre. La partitura de verdad la sustituye al dibujarse.
+  try {
+    const nP = Math.max(1, Math.min(4, (cfg.pistas || []).filter(x => x && x.voz !== false).length || 4));
+    const sis = '<div class="esq-sistema">' + '<i></i>'.repeat(nP) + '<i class="esq-piano"></i><i></i></div>';
+    $('paginas').innerHTML = '<div class="pagina esqueleto" aria-hidden="true"><div class="esq-cab"><b></b><span></span><em></em></div>' + sis.repeat(3) + '</div>';
+  } catch (e) {}
   $('verManual').href = (/claude/.test(location.hostname) ? '#manual-' : /(^|\.)sigan\.me$/.test(location.hostname) ? '/?manual#' : '?manual#') + encodeURIComponent(cfg.id);
   let precargarManual = () => {};
   // El manual se abre en una capa (iframe) encima de la obra: la obra sigue cargada debajo y volver es inmediato.
