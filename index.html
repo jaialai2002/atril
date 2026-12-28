@@ -594,7 +594,7 @@ body:not(.seg-voces) .leyenda { display: none; }
   /* en pantallas estrechas (iPad vertical, móvil) se desplaza la ventana: la barra va fija arriba y siempre se ve */
   header { position: fixed; top: 0; left: 0; right: 0; z-index: 6; }
   main { padding-top: var(--alto-cab, 52px); }
-  #cargando { top: calc(var(--alto-cab, 52px) + 20px); left: 12px; right: 12px; }
+  #cargando { top: calc(var(--alto-cab, 52px) + 84px); left: 12px; right: 12px; }   /* por debajo del título y el subtítulo */
   #hoja { padding: 12px; overflow: visible; }
 }
 /* ---------- índice de obras */
@@ -1148,7 +1148,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · sol. ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.28-11';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.28-12';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
