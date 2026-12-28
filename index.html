@@ -1146,7 +1146,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · sol. ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.28-6';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.28-7';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
@@ -2139,7 +2139,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   try {
     const nP = Math.max(1, Math.min(4, (cfg.pistas || []).filter(x => x && x.voz !== false).length || 4));
     const sis = '<div class="esq-sistema">' + '<i></i>'.repeat(nP) + '<i class="esq-piano"></i><i></i></div>';
-    $('paginas').innerHTML = '<div class="pagina esqueleto" aria-hidden="true"><div class="esq-cab"><b></b><span></span><em></em></div>' + sis.repeat(3) + '</div>';
+    $('paginas').innerHTML = '<div class="pagina esqueleto" aria-hidden="true"><div class="esq-cab"></div>' + sis.repeat(3) + '</div>';
   } catch (e) {}
   $('verManual').href = (/claude/.test(location.hostname) ? '#manual-' : /(^|\.)sigan\.me$/.test(location.hostname) ? '/?manual#' : '?manual#') + encodeURIComponent(cfg.id);
   let precargarManual = () => {};
