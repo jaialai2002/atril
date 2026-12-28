@@ -192,6 +192,15 @@ main { position: relative; }
 #cargando .riel { flex: 1; height: 4px; background: var(--surco); border-radius: 2px; overflow: hidden; }
 #cargando .riel i { display: block; height: 100%; width: 0; background: var(--laton); transition: width .2s; }
 #cargando.fuera { display: none; }
+/* (28-12) ecualizador: una barrita por voz que «canta» mientras carga */
+#cargando .eq { display: flex; gap: 3px; align-items: flex-end; height: 20px; flex: none; }
+#cargando .eq i { width: 4px; height: 4px; border-radius: 2px; background: var(--laton); animation: cg-eq 1.1s ease-in-out infinite; }
+#cargando .eq i:nth-child(2) { animation-delay: .15s; } #cargando .eq i:nth-child(3) { animation-delay: .3s; }
+#cargando .eq i:nth-child(4) { animation-delay: .45s; } #cargando .eq i:nth-child(5) { animation-delay: .6s; }
+#cargando .eq i:nth-child(6) { animation-delay: .75s; }
+@keyframes cg-eq { 0%, 100% { height: 4px; } 50% { height: 20px; } }
+#cargando.solo-txt .eq, #cargando.error .eq { display: none; }
+@media (prefers-reduced-motion: reduce) { #cargando .eq i { animation: none; height: 10px; } }
 #cargando.error .cg { background: rgba(192,40,63,.94); }
 
 /* mezclador: cajón superpuesto a la derecha, como el de Cantāmus; la partitura no se encoge */
@@ -904,7 +913,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
   </div>
 </header>
 <main>
-  <div id="cargando"><div class="cg"><span id="cargaTxt">Cargando la partitura…</span><div class="riel"><i id="cargaRiel"></i></div></div></div>
+  <div id="cargando"><div class="cg"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="cargaTxt">Cargando la partitura…</span><div class="riel"><i id="cargaRiel"></i></div></div></div>
   <div id="hoja">
     <div id="paginas"></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="brillo" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="55" flood-color="#c0283f" flood-opacity=".8"/></filter></svg>
@@ -1137,7 +1146,7 @@ body.en-concierto #notasBarra { bottom: calc(66px + env(safe-area-inset-bottom, 
     return grupo(coro) + ' · sol. ' + (ls.includes(null) ? solos.length : ls.sort((a, b) => 'SATB'.indexOf(a) - 'SATB'.indexOf(b)).join(''));
   }
   function desentidad(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  const VERSION = '2026.12.28-3';   // se ve al pie del índice: sirve para saber qué programa tiene la web
+  const VERSION = '2026.12.28-4';   // se ve al pie del índice: sirve para saber qué programa tiene la web
   // ¿Hay un programa nuevo (index.html) con la página ya abierta? Pasa sobre todo en la ventana del Atril de Repertoriüm,
   // que se queda abierta para volver a la misma obra. Al volver a la página (como mucho cada 2 min) se mira la VERSION de
   // index.html en el servidor: en una obra, si no suena, se recarga sola (la dirección mantiene la obra); en el índice
